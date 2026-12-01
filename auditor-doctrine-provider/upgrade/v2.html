@@ -20,7 +20,7 @@
 <link rel="icon" type="image/svg+xml" href="/auditor-docs/img/favicon.svg">
 <link rel="alternate icon" type="image/x-icon" href="/auditor-docs/img/favicon.ico">
 <link rel="apple-touch-icon" sizes="180x180" href="/auditor-docs/img/apple-touch-icon.png"><link rel="stylesheet" href="/auditor-docs/assets/css/styles.a6590af6.css">
-<script src="/auditor-docs/assets/js/runtime~main.98ddbf98.js" defer="defer"></script>
+<script src="/auditor-docs/assets/js/runtime~main.57d57e91.js" defer="defer"></script>
 <script src="/auditor-docs/assets/js/main.9c4dd279.js" defer="defer"></script>
 </head>
 <body>
@@ -61,11 +61,12 @@ stores audits when you use a <code>storage_mapper</code>. For example:</p>
 <p>Restore a recent copy of your production database on a staging environment, install 2.0 there (step 5) and run
 the whole procedure. It tells you how long your maintenance window must be, and that the migration goes through
 on your data.</p>
-<p>The migration rewrites every audit row, so its duration grows linearly with the size of the audit tables. As an
-order of magnitude, <strong>count 3 to 5 minutes per million audit rows</strong> (a 1,000,000-row table took 4 min 59 s on
-MySQL 8.0 and 3 min 13 s on PostgreSQL 15 on a developer laptop, see
-<a class="" href="/auditor-docs/auditor-doctrine-provider/providers/doctrine/performance#-schema-v2-migration">Performance</a>), plus the time <code>audit:schema:update</code>
-takes to apply the rest of the schema (step 7).</p>
+<p>The migration rewrites every audit row, so its duration grows linearly with the size of the audit tables, and with
+the number of legacy transactions. As an order of magnitude, <strong>count 3 to 5 minutes per million audit rows</strong>: a
+1,000,000-row table took 4 min 59 s on MySQL 8.0 and 3 min 13 s on PostgreSQL 15 on a developer laptop, and the 67
+audit tables of an application (284,539 rows, 125,904 transactions) took 1 minute on MySQL 8.4 (see
+<a class="" href="/auditor-docs/auditor-doctrine-provider/providers/doctrine/performance#-schema-v2-migration">Performance</a>). Add the time <code>audit:schema:update</code> takes
+to apply the rest of the schema (step 7).</p>
 <p>To measure it on your own data without running the whole migration, convert a sample with <code>--limit</code>, <strong>on the
 copy</strong>:</p>
 <div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">bin/console audit:schema:migrate </span><span class="token parameter variable" style="color:#36acaa">--force</span><span class="token plain"> --convert-all </span><span class="token parameter variable" style="color:#36acaa">--limit</span><span class="token operator" style="color:#393A34">=</span><span class="token number" style="color:#36acaa">10000</span><br></div></code></pre></div></div>
@@ -77,6 +78,16 @@ estimate of the remaining time, and keeps the legacy columns, so that a later ru
 <p>Do not run <code>--limit</code> on production while 1.x still writes to it: it already adds the v2 columns and converts
 rows. Rehearse and estimate on a copy.</p>
 </div>
+<p>Two things can make a rehearsal slower than the real migration, or make it fail:</p>
+<ul>
+<li class=""><strong>The table statistics of a freshly restored dump can be missing or stale</strong> on MySQL and MariaDB: the query
+planner then reads whole tables where it would use an index, and the migration took about twice as long (270 s
+instead of 137 s) on a copy of an application&#x27;s audit tables. Run <code>ANALYZE TABLE</code> on the audit tables after the
+restore, before timing anything.</li>
+<li class=""><strong>The debug mode</strong> of a Symfony application keeps a trace of every query (DoctrineBundle&#x27;s debug middleware), and
+the migration runs hundreds of thousands of them: on a large table, the command runs out of memory. Run it with
+<code>--no-debug</code>, or in the <code>prod</code> environment.</li>
+</ul>
 <p>Also check the free disk space: rows are rewritten in place, so the audit tables grow during the migration, up to
 4 times their initial size on PostgreSQL in the measurement above, until the space is reused or reclaimed.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="4⃣-stop-writing-audits-during-the-migration">4️⃣ Stop writing audits during the migration<a href="#4⃣-stop-writing-audits-during-the-migration" class="hash-link" aria-label="Direct link to 4️⃣ Stop writing audits during the migration" title="Direct link to 4️⃣ Stop writing audits during the migration" translate="no">​</a></h3>
@@ -184,7 +195,10 @@ these names, and for paths into the <code>diffs</code> JSON, before the maintena
 <table><thead><tr><th>1.x</th><th>2.0, MySQL / MariaDB</th><th>2.0, PostgreSQL</th><th>2.0, SQLite</th></tr></thead><tbody><tr><td><code>transaction_hash</code></td><td><code>transaction_id</code></td><td><code>transaction_id</code></td><td><code>transaction_id</code></td></tr><tr><td><code>blame_user</code></td><td><code>JSON_VALUE(blame, &#x27;$.username&#x27;)</code></td><td><code>blame-&gt;&gt;&#x27;username&#x27;</code></td><td><code>json_extract(blame, &#x27;$.username&#x27;)</code></td></tr><tr><td><code>blame_user_fqdn</code></td><td><code>JSON_VALUE(blame, &#x27;$.user_fqdn&#x27;)</code></td><td><code>blame-&gt;&gt;&#x27;user_fqdn&#x27;</code></td><td><code>json_extract(blame, &#x27;$.user_fqdn&#x27;)</code></td></tr><tr><td><code>blame_user_firewall</code></td><td><code>JSON_VALUE(blame, &#x27;$.user_firewall&#x27;)</code></td><td><code>blame-&gt;&gt;&#x27;user_firewall&#x27;</code></td><td><code>json_extract(blame, &#x27;$.user_firewall&#x27;)</code></td></tr><tr><td><code>ip</code></td><td><code>JSON_VALUE(blame, &#x27;$.ip&#x27;)</code></td><td><code>blame-&gt;&gt;&#x27;ip&#x27;</code></td><td><code>json_extract(blame, &#x27;$.ip&#x27;)</code></td></tr><tr><td><code>blame_id</code>, <code>object_id</code>, <code>type</code>, <code>discriminator</code>, <code>extra_data</code>, <code>created_at</code></td><td>unchanged</td><td>unchanged</td><td>unchanged</td></tr></tbody></table>
 <ul>
 <li class=""><code>transaction_id</code> holds a ULID, not the SHA-1 of 1.x: the conversion gives one ULID per legacy hash across all audit
-tables, so joins and <code>GROUP BY</code> between audit tables keep working once the column is renamed. A transaction hash
+tables, so joins and <code>GROUP BY</code> between audit tables keep working once the column is renamed. The ULID of a legacy
+transaction is dated by its entries (the <code>created_at</code> of its earliest entry in the first audit table converted,
+read in the configured timezone); an unreadable or pre-1970 date falls back to the time of the migration. A
+transaction hash
 stored <strong>outside</strong> the audit tables (in your own tables, logs, URLs) no longer matches anything.</li>
 <li class=""><code>blame</code> is <code>NULL</code> when an entry has no blame at all (no user, no IP, no blame context). Otherwise each key is
 present, set to JSON <code>null</code> when unknown, so <code>blame_user_firewall IS NOT NULL</code> becomes
