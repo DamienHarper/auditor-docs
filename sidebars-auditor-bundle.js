@@ -42,6 +42,7 @@ const sidebars = {
       ],
     },
     'viewer/index',
+    'testing',
     'contributing',
     {
       type: 'category',
