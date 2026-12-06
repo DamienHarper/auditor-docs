@@ -55,6 +55,19 @@ See [Schema Management](schema.md) for the details and the audit root index.
 | `associate`   | A many-to-many relationship was attached       |
 | `dissociate`  | A many-to-many relationship was detached       |
 
+### Transactions
+
+- **Inside a database transaction** (`DB::transaction()`, `beginTransaction()` / `commit()`), the changes are buffered
+  and their audit entries are written in that same transaction, just before its `COMMIT`. If writing them fails, the
+  transaction is rolled back and the exception is thrown: neither the changes nor their audit entries are committed.
+- **Nested transactions** (savepoints) belong to the outermost one. The changes made inside a nested transaction that
+  is rolled back are not audited.
+- **Outside a transaction** (auto-commit), the audit entry is written right after the save, in a statement of its own:
+  if it fails, the change is already written. Wrap the changes in a transaction when both must succeed or fail
+  together.
+- When the audit entries are stored on another connection (see [Multi-Database](multi-database.md)), they are written
+  before the `COMMIT` of the audited connection, but outside its transaction.
+
 ## 🏗️ Architecture
 
 ```mermaid

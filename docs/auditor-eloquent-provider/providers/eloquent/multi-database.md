@@ -163,7 +163,7 @@ $provider->setStorageMapper(function (string $entity, array $services) {
 ## ⚠️ Transactions and Multi-Database
 
 > [!WARNING]
-> When using separate databases, the audit write and the application write happen in **different** transactions. If the application transaction is rolled back after an audit entry is written, the audit entry will **not** be rolled back. Design your application accordingly.
+> When using separate databases, the audit write and the application write happen in **different** transactions. The audit entries are written just before the application transaction is committed: if writing them fails, the application transaction is rolled back, but if its `COMMIT` then fails, the audit entries are **not** rolled back. Design your application accordingly.
 
 For strict transactional consistency, keep auditing and storage on the same database connection.
 
