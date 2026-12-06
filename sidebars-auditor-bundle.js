@@ -42,6 +42,7 @@ const sidebars = {
       ],
     },
     'viewer/index',
+    'mcp/index',
     'contributing',
     {
       type: 'category',
