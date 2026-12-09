@@ -5,7 +5,7 @@ import headingIdsWithoutVariationSelector from './src/remark/heading-ids-without
 import { createRequire } from 'module';
 const require = createRequire(import.meta.url);
 
-const docsPluginIds = ['auditor', 'auditor-bundle', 'auditor-doctrine-provider', 'auditor-eloquent-provider'];
+const docsPluginIds = ['auditor', 'auditor-bundle', 'auditor-doctrine-provider', 'auditor-eloquent-provider', 'auditor-laravel'];
 
 // Frozen versions of a docs plugin, most recent first (e.g. ['3.x']).
 const frozenVersions = (pluginId) => require(`./${pluginId}_versions.json`);
@@ -181,6 +181,23 @@ const config = {
         },
       },
     ],
+    [
+      '@docusaurus/plugin-content-docs',
+      {
+        id: 'auditor-laravel',
+        path: 'docs/auditor-laravel',
+        routeBasePath: 'auditor-laravel',
+        sidebarPath: require.resolve('./sidebars-auditor-laravel.js'),
+        beforeDefaultRemarkPlugins: [remarkGithubBlockquoteAlert, headingIdsWithoutVariationSelector],
+        lastVersion: 'current',
+        versions: {
+          current: {
+            label: currentVersions['auditor-laravel'],
+            badge: true,
+          },
+        },
+      },
+    ],
     // llms.txt / llms-full.txt (https://llmstxt.org) for AI agents and LLMs.
     // Current docs only: the frozen versions live in *_versioned_docs/ and stay out.
     [
@@ -190,12 +207,14 @@ const config = {
         description:
           'auditor is a family of PHP packages for audit logs: auditor (provider-agnostic core), ' +
           'auditor-doctrine-provider (Doctrine ORM change tracking and audit tables), ' +
-          'auditor-eloquent-provider (Eloquent ORM change tracking and audit tables) and ' +
-          'auditor-bundle (Symfony integration and audit viewer, formerly DoctrineAuditBundle).',
+          'auditor-eloquent-provider (Eloquent ORM change tracking and audit tables), ' +
+          'auditor-bundle (Symfony integration and audit viewer, formerly DoctrineAuditBundle) and ' +
+          'auditor-laravel (Laravel integration and audit viewer).',
         rootContent:
-          'Symfony applications install damienharper/auditor-bundle; Doctrine ORM applications without ' +
-          'Symfony install damienharper/auditor-doctrine-provider; Eloquent ORM applications (Laravel or ' +
-          'standalone Illuminate Database) install damienharper/auditor-eloquent-provider; ' +
+          'Symfony applications install damienharper/auditor-bundle; Laravel applications install ' +
+          'damienharper/auditor-laravel; Doctrine ORM applications without ' +
+          'Symfony install damienharper/auditor-doctrine-provider; Eloquent ORM applications without Laravel ' +
+          '(standalone Illuminate Database) install damienharper/auditor-eloquent-provider; ' +
           'damienharper/auditor alone is the core. ' +
           'These docs describe the latest line of each package; older lines are listed on the site.',
         docsDir: [
@@ -203,6 +222,7 @@ const config = {
           { path: 'docs/auditor-doctrine-provider', routeBasePath: 'auditor-doctrine-provider', label: 'auditor-doctrine-provider' },
           { path: 'docs/auditor-eloquent-provider', routeBasePath: 'auditor-eloquent-provider', label: 'auditor-eloquent-provider' },
           { path: 'docs/auditor-bundle', routeBasePath: 'auditor-bundle', label: 'auditor-bundle' },
+          { path: 'docs/auditor-laravel', routeBasePath: 'auditor-laravel', label: 'auditor-laravel' },
         ],
         ignoreFiles: ['**/changelogs/**', '**/contributing.md'],
         // Introduction and getting started first in each package, the rest after.
@@ -319,6 +339,18 @@ const config = {
             activeBaseRegex: '/auditor-eloquent-provider/',
           },
           {
+            type: 'docsVersionDropdown',
+            docsPluginId: 'auditor-laravel',
+            position: 'left',
+            dropdownActiveClassDisabled: true,
+          },
+          {
+            to: '/auditor-laravel/',
+            label: 'auditor-laravel',
+            position: 'left',
+            activeBaseRegex: '/auditor-laravel/',
+          },
+          {
             href: 'https://github.com/DamienHarper/auditor',
             label: 'GitHub',
             position: 'right',
@@ -354,6 +386,13 @@ const config = {
             items: [
               { label: `Documentation (${currentVersions['auditor-eloquent-provider']})`, to: '/auditor-eloquent-provider/' },
               { label: 'GitHub', href: 'https://github.com/DamienHarper/auditor-eloquent-provider' },
+            ],
+          },
+          {
+            title: 'auditor-laravel',
+            items: [
+              { label: `Documentation (${currentVersions['auditor-laravel']})`, to: '/auditor-laravel/' },
+              { label: 'GitHub', href: 'https://github.com/DamienHarper/auditor-laravel' },
             ],
           },
         ],

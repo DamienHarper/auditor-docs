@@ -75,6 +75,16 @@ const groups = [
         githubHref: 'https://github.com/DamienHarper/auditor-bundle',
         features: ['Symfony integration', 'Audit viewer', 'Runtime controls'],
       },
+      {
+        name: 'auditor-laravel',
+        icon: (
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+        ),
+        description: 'A Laravel package that integrates the auditor library with the Eloquent provider. Model discovery, Artisan commands, Gate-based access control and a built-in audit log viewer.',
+        docsHref: '/auditor-laravel/',
+        githubHref: 'https://github.com/DamienHarper/auditor-laravel',
+        features: ['Laravel integration', 'Audit viewer', 'Artisan commands'],
+      },
     ],
   },
   {
@@ -142,7 +152,7 @@ export default function Home() {
   return (
     <Layout
       title={siteConfig.title}
-      description="The missing PHP audit log library — auditor, its providers and auditor-bundle documentation">
+      description="The missing PHP audit log library — auditor, its providers, auditor-bundle and auditor-laravel documentation">
       <HomepageHeader />
       <main className={styles.main}>
         <div className="container">
