@@ -15,7 +15,7 @@ This guide covers the installation of the auditor-eloquent-provider library.
 | illuminate/events        | >= 11.0  |
 | illuminate/container     | >= 11.0  |
 | symfony/event-dispatcher | >= 8.1   |
-| damienharper/auditor     | >= 5.0   |
+| damienharper/auditor     | >= 5.1   |
 
 ## 📦 Install via Composer
 
