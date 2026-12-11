@@ -5,7 +5,7 @@ import headingIdsWithoutVariationSelector from './src/remark/heading-ids-without
 import { createRequire } from 'module';
 const require = createRequire(import.meta.url);
 
-const docsPluginIds = ['auditor', 'auditor-bundle', 'auditor-doctrine-provider'];
+const docsPluginIds = ['auditor', 'auditor-bundle', 'auditor-doctrine-provider', 'auditor-eloquent-provider'];
 
 // Frozen versions of a docs plugin, most recent first (e.g. ['3.x']).
 const frozenVersions = (pluginId) => require(`./${pluginId}_versions.json`);
@@ -68,9 +68,9 @@ const config = {
         highlightSearchTermsOnTargetPage: true,
         explicitSearchResultPath: true,
         searchResultLimits: 10,
-        // Deux instances plugin-content-docs : auditor, auditor-bundle et auditor-doctrine-provider
+        // Une instance plugin-content-docs par package
         docsRouteBasePath: docsPluginIds,
-        docsDir: ['docs/auditor', 'docs/auditor-bundle', 'docs/auditor-doctrine-provider'],
+        docsDir: docsPluginIds.map((id) => `docs/${id}`),
         // Version préférée tirée du plugin auditor (pour le sélecteur de version)
         docsPluginIdForPreferredVersion: 'auditor',
         // Exclure les anciennes versions (gelées) de l'index
@@ -164,6 +164,23 @@ const config = {
         },
       },
     ],
+    [
+      '@docusaurus/plugin-content-docs',
+      {
+        id: 'auditor-eloquent-provider',
+        path: 'docs/auditor-eloquent-provider',
+        routeBasePath: 'auditor-eloquent-provider',
+        sidebarPath: require.resolve('./sidebars-auditor-eloquent-provider.js'),
+        beforeDefaultRemarkPlugins: [remarkGithubBlockquoteAlert, headingIdsWithoutVariationSelector],
+        lastVersion: 'current',
+        versions: {
+          current: {
+            label: currentVersions['auditor-eloquent-provider'],
+            badge: true,
+          },
+        },
+      },
+    ],
     // llms.txt / llms-full.txt (https://llmstxt.org) for AI agents and LLMs.
     // Current docs only: the frozen versions live in *_versioned_docs/ and stay out.
     [
@@ -172,15 +189,19 @@ const config = {
         title: 'auditor',
         description:
           'auditor is a family of PHP packages for audit logs: auditor (provider-agnostic core), ' +
-          'auditor-doctrine-provider (Doctrine ORM change tracking and audit tables) and ' +
+          'auditor-doctrine-provider (Doctrine ORM change tracking and audit tables), ' +
+          'auditor-eloquent-provider (Eloquent ORM change tracking and audit tables) and ' +
           'auditor-bundle (Symfony integration and audit viewer, formerly DoctrineAuditBundle).',
         rootContent:
           'Symfony applications install damienharper/auditor-bundle; Doctrine ORM applications without ' +
-          'Symfony install damienharper/auditor-doctrine-provider; damienharper/auditor alone is the core. ' +
+          'Symfony install damienharper/auditor-doctrine-provider; Eloquent ORM applications (Laravel or ' +
+          'standalone Illuminate Database) install damienharper/auditor-eloquent-provider; ' +
+          'damienharper/auditor alone is the core. ' +
           'These docs describe the latest line of each package; older lines are listed on the site.',
         docsDir: [
           { path: 'docs/auditor', routeBasePath: 'auditor', label: 'auditor (core)' },
           { path: 'docs/auditor-doctrine-provider', routeBasePath: 'auditor-doctrine-provider', label: 'auditor-doctrine-provider' },
+          { path: 'docs/auditor-eloquent-provider', routeBasePath: 'auditor-eloquent-provider', label: 'auditor-eloquent-provider' },
           { path: 'docs/auditor-bundle', routeBasePath: 'auditor-bundle', label: 'auditor-bundle' },
         ],
         ignoreFiles: ['**/changelogs/**', '**/contributing.md'],
@@ -286,6 +307,18 @@ const config = {
             activeBaseRegex: '/auditor-doctrine-provider/',
           },
           {
+            type: 'docsVersionDropdown',
+            docsPluginId: 'auditor-eloquent-provider',
+            position: 'left',
+            dropdownActiveClassDisabled: true,
+          },
+          {
+            to: '/auditor-eloquent-provider/',
+            label: 'auditor-eloquent-provider',
+            position: 'left',
+            activeBaseRegex: '/auditor-eloquent-provider/',
+          },
+          {
             href: 'https://github.com/DamienHarper/auditor',
             label: 'GitHub',
             position: 'right',
@@ -314,6 +347,13 @@ const config = {
             items: [
               { label: `Documentation (${currentVersions['auditor-doctrine-provider']})`, to: '/auditor-doctrine-provider/' },
               { label: 'GitHub', href: 'https://github.com/DamienHarper/auditor-doctrine-provider' },
+            ],
+          },
+          {
+            title: 'auditor-eloquent-provider',
+            items: [
+              { label: `Documentation (${currentVersions['auditor-eloquent-provider']})`, to: '/auditor-eloquent-provider/' },
+              { label: 'GitHub', href: 'https://github.com/DamienHarper/auditor-eloquent-provider' },
             ],
           },
         ],

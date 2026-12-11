@@ -90,6 +90,16 @@ const groups = [
         githubHref: 'https://github.com/DamienHarper/auditor-doctrine-provider',
         features: ['Doctrine ORM', 'Multi-database', 'Schema management'],
       },
+      {
+        name: 'auditor-eloquent-provider',
+        icon: (
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4.03 3-9 3S3 13.66 3 12"/><path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/></svg>
+        ),
+        description: 'Eloquent ORM provider for the auditor library. Tracks model changes and pivot relationships in Laravel or standalone Illuminate Database applications.',
+        docsHref: '/auditor-eloquent-provider/',
+        githubHref: 'https://github.com/DamienHarper/auditor-eloquent-provider',
+        features: ['Eloquent ORM', 'Laravel or standalone', 'Schema management'],
+      },
     ],
   },
 ];
@@ -132,7 +142,7 @@ export default function Home() {
   return (
     <Layout
       title={siteConfig.title}
-      description="The missing PHP audit log library — auditor and auditor-bundle documentation">
+      description="The missing PHP audit log library — auditor, its providers and auditor-bundle documentation">
       <HomepageHeader />
       <main className={styles.main}>
         <div className="container">

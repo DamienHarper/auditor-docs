@@ -1,8 +1,8 @@
 # Release Guide
 
 Ce document décrit le processus de publication d'une nouvelle version des packages **auditor**,
-**auditor-doctrine-provider** et **auditor-bundle**, et comment la documentation est mise à jour
-automatiquement.
+**auditor-doctrine-provider**, **auditor-eloquent-provider** et **auditor-bundle**, et comment la documentation
+est mise à jour automatiquement.
 
 ---
 
@@ -13,25 +13,29 @@ flowchart TD
     A["auditor\n(tag x.y.z)"]
     B["auditor-doctrine-provider\n(tag x.y.z)"]
     C["auditor-bundle\n(tag x.y.z)"]
+    G["auditor-eloquent-provider\n(tag x.y.z)"]
 
     A --> SA["sync-docs.yml\n(GitHub Actions)"]
     B --> SB["sync-docs.yml\n(GitHub Actions)"]
     C --> SC["sync-docs.yml\n(GitHub Actions)"]
+    G --> SG["sync-docs.yml\n(GitHub Actions)"]
 
     SA --> D["auditor-docs (master)"]
     SB --> D
     SC --> D
+    SG --> D
 
     D --> DA["docs/auditor/\n← doc courante auditor"]
     D --> DB["docs/auditor-doctrine-provider/\n← doc courante doctrine-provider"]
     D --> DC["docs/auditor-bundle/\n← doc courante auditor-bundle"]
+    D --> DG["docs/auditor-eloquent-provider/\n← doc courante eloquent-provider"]
     D --> DD["[versioned snapshots]"]
 
     D --> E["deploy.yml\n(GitHub Actions)"]
     E --> F["GitHub Pages\n(production)"]
 ```
 
-**Tout est automatisé** à partir du moment où un tag est poussé sur l'un des trois repos.
+**Tout est automatisé** à partir du moment où un tag est poussé sur l'un des quatre repos.
 
 ---
 
@@ -39,13 +43,13 @@ flowchart TD
 
 ### Secret GitHub requis
 
-Les workflows `sync-docs.yml` des trois repos ont besoin d'un **Personal Access Token (PAT)**
+Les workflows `sync-docs.yml` des quatre repos ont besoin d'un **Personal Access Token (PAT)**
 pour pouvoir écrire dans ce repo (`auditor-docs`).
 
 1. Créer un PAT sur GitHub : **Settings → Developer settings → Personal access tokens → Fine-grained tokens**
    - Repository : `DamienHarper/auditor-docs`
    - Permissions : `Contents: Read and Write`
-2. Ajouter ce token comme secret dans **chacun** des trois repos :
+2. Ajouter ce token comme secret dans **chacun** des quatre repos :
    - **Settings → Secrets and variables → Actions → New repository secret**
    - Nom : `AUDITOR_DOCS_PAT`
    - Valeur : le token créé ci-dessus
@@ -143,6 +147,22 @@ git push origin 2.0.0
 # https://github.com/DamienHarper/auditor-doctrine-provider/actions
 ```
 
+### Pour `auditor-eloquent-provider`
+
+```bash
+cd /path/to/auditor-eloquent-provider
+
+git tag 1.0.0
+git push origin 1.0.0
+
+# Surveiller :
+# https://github.com/DamienHarper/auditor-eloquent-provider/actions
+```
+
+> [!NOTE]
+> `auditor-eloquent-provider_versions.json` est vide : aucune version gelée, la doc courante est étiquetée `1.x`.
+> Le premier tag `2.0.0` gèlera `1.x`.
+
 ### Pour `auditor-bundle`
 
 ```bash
@@ -174,7 +194,7 @@ Si tu dois corriger une faute ou améliorer la doc sans pousser de nouvelle vers
 ```bash
 cd /path/to/auditor-docs
 
-# Modifier directement docs/auditor/, docs/auditor-doctrine-provider/
+# Modifier directement docs/auditor/, docs/auditor-doctrine-provider/, docs/auditor-eloquent-provider/
 # ou docs/auditor-bundle/ (ou les versioned_docs pour une ancienne version)
 
 git add -A
@@ -219,6 +239,7 @@ auditor-docs/
 ├── docs/
 │   ├── auditor/                          ← doc COURANTE auditor (en développement)
 │   ├── auditor-doctrine-provider/        ← doc COURANTE doctrine-provider (en développement)
+│   ├── auditor-eloquent-provider/        ← doc COURANTE eloquent-provider (en développement)
 │   └── auditor-bundle/                   ← doc COURANTE auditor-bundle (en développement)
 │
 ├── auditor_versioned_docs/
@@ -232,6 +253,7 @@ auditor-docs/
 │
 ├── auditor_versions.json                  ← liste des versions gelées de auditor
 ├── auditor-doctrine-provider_versions.json ← liste des versions gelées de doctrine-provider
+├── auditor-eloquent-provider_versions.json ← liste des versions gelées de eloquent-provider (vide)
 ├── auditor-bundle_versions.json           ← liste des versions gelées de auditor-bundle
 │
 ├── src/
