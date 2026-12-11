@@ -289,66 +289,48 @@ const config = {
           alt: 'auditor logo',
           src: 'img/logo.svg',
         },
+        // Packages grouped as on the home page, and one version dropdown: the one of the package being read.
+        // Five package links with a version dropdown each did not fit below ~1600px.
         items: [
           {
-            type: 'docsVersionDropdown',
-            docsPluginId: 'auditor',
-            position: 'left',
-            dropdownActiveClassDisabled: true,
-          },
-          {
             to: '/auditor/',
-            label: 'auditor',
+            label: 'Core',
             position: 'left',
-            activeBaseRegex: '/auditor/',
+            activeBaseRegex: '/auditor(/|$)',
           },
           {
-            type: 'docsVersionDropdown',
-            docsPluginId: 'auditor-bundle',
+            type: 'dropdown',
+            label: 'Integrations',
+            className: 'navbar__package-group',
+            position: 'left',
+            items: [
+              { to: '/auditor-bundle/', label: 'auditor-bundle (Symfony)', activeBaseRegex: '/auditor-bundle(/|$)' },
+              { to: '/auditor-laravel/', label: 'auditor-laravel (Laravel)', activeBaseRegex: '/auditor-laravel(/|$)' },
+            ],
+          },
+          {
+            type: 'dropdown',
+            label: 'Providers',
+            className: 'navbar__package-group',
+            position: 'left',
+            items: [
+              {
+                to: '/auditor-doctrine-provider/',
+                label: 'auditor-doctrine-provider (Doctrine ORM)',
+                activeBaseRegex: '/auditor-doctrine-provider(/|$)',
+              },
+              {
+                to: '/auditor-eloquent-provider/',
+                label: 'auditor-eloquent-provider (Eloquent ORM)',
+                activeBaseRegex: '/auditor-eloquent-provider(/|$)',
+              },
+            ],
+          },
+          {
+            // src/theme/NavbarItem/ComponentTypes.js: nothing outside the docs of a package.
+            type: 'custom-activeDocsVersionDropdown',
             position: 'left',
             dropdownActiveClassDisabled: true,
-          },
-          {
-            to: '/auditor-bundle/',
-            label: 'auditor-bundle',
-            position: 'left',
-            activeBaseRegex: '/auditor-bundle/',
-          },
-          {
-            type: 'docsVersionDropdown',
-            docsPluginId: 'auditor-doctrine-provider',
-            position: 'left',
-            dropdownActiveClassDisabled: true,
-          },
-          {
-            to: '/auditor-doctrine-provider/',
-            label: 'auditor-doctrine-provider',
-            position: 'left',
-            activeBaseRegex: '/auditor-doctrine-provider/',
-          },
-          {
-            type: 'docsVersionDropdown',
-            docsPluginId: 'auditor-eloquent-provider',
-            position: 'left',
-            dropdownActiveClassDisabled: true,
-          },
-          {
-            to: '/auditor-eloquent-provider/',
-            label: 'auditor-eloquent-provider',
-            position: 'left',
-            activeBaseRegex: '/auditor-eloquent-provider/',
-          },
-          {
-            type: 'docsVersionDropdown',
-            docsPluginId: 'auditor-laravel',
-            position: 'left',
-            dropdownActiveClassDisabled: true,
-          },
-          {
-            to: '/auditor-laravel/',
-            label: 'auditor-laravel',
-            position: 'left',
-            activeBaseRegex: '/auditor-laravel/',
           },
           {
             href: 'https://github.com/DamienHarper/auditor',
