@@ -1,8 +1,8 @@
 # auditor
 
-> auditor is a family of PHP packages for audit logs: auditor (provider-agnostic core), auditor-doctrine-provider (Doctrine ORM change tracking and audit tables) and auditor-bundle (Symfony integration and audit viewer, formerly DoctrineAuditBundle).
+> auditor is a family of PHP packages for audit logs: auditor (provider-agnostic core), auditor-doctrine-provider (Doctrine ORM change tracking and audit tables), auditor-eloquent-provider (Eloquent ORM change tracking and audit tables) and auditor-bundle (Symfony integration and audit viewer, formerly DoctrineAuditBundle).
 
-Symfony applications install damienharper/auditor-bundle; Doctrine ORM applications without Symfony install damienharper/auditor-doctrine-provider; damienharper/auditor alone is the core. These docs describe the latest line of each package; older lines are listed on the site.
+Symfony applications install damienharper/auditor-bundle; Doctrine ORM applications without Symfony install damienharper/auditor-doctrine-provider; Eloquent ORM applications (Laravel or standalone Illuminate Database) install damienharper/auditor-eloquent-provider; damienharper/auditor alone is the core. These docs describe the latest line of each package; older lines are listed on the site.
 
 ## auditor (core)
 
@@ -48,6 +48,26 @@ Symfony applications install damienharper/auditor-bundle; Doctrine ORM applicati
 - [Querying Audits](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying.md): Query Doctrine audit entries with the Reader and Query APIs: createQuery() options, pagination by entries or by transactions, entries of a transact...
 - [Upgrade Guide](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/upgrade.md): Upgrade guides between major versions of auditor-doctrine-provider, the support status of the 1.x and 2.x lines, and the general upgrade procedure.
 - [Upgrading to 2.0](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/upgrade/v2.md): Upgrade auditor-doctrine-provider from 1.x to 2.0: back up, migrate audit tables to schema v2 with audit:schema:migrate or Doctrine Migrations, the...
+
+## auditor-eloquent-provider
+
+- [Introduction](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider.md): > **Eloquent ORM provider for the auditor audit-log library**
+- [Installation](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/getting-started/installation.md): > **Install auditor-eloquent-provider using Composer**
+- [Quick Start Guide](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/getting-started/quick-start.md): > **Set up auditing for your Eloquent models in minutes**
+- [Configuration Reference](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/configuration.md): > **All configuration options available in auditor**
+- [Role Checker Configuration](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/configuration/role-checker.md): > **Control access to audit logs with fine-grained permissions**
+- [Security Provider Configuration](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/configuration/security-provider.md): > **Capture contextual security information for each audit event**
+- [User Provider Configuration](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/configuration/user-provider.md): > **Identify who made changes to audited models**
+- [Extra Data](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/extra-data.md): > **Attach custom contextual information to audit entries**
+- [Attributes Reference](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/attributes.md): > **Configure model auditing with PHP 8 attributes**
+- [EloquentProvider Configuration](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/configuration.md): > **All configuration options for the EloquentProvider**
+- [EloquentProvider](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent.md): > **The Eloquent ORM provider for the auditor library**
+- [Multi-Database Setup](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/multi-database.md): > **Store audit entries in a separate database**
+- [Schema Management](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/schema.md): > **Create and manage audit tables in your database**
+- [Services](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/services.md): > **AuditingService and StorageService — the building blocks of the EloquentProvider**
+- [Entry Reference](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/querying/entry.md): > **The audit log entry model**
+- [Filters Reference](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/querying/filters.md): > **Fine-grained control over audit queries**
+- [Querying Audits](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/querying.md): > **Read and query audit entries with the Reader and Query APIs**
 
 ## auditor-bundle
 
