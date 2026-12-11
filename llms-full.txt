@@ -272,7 +272,7 @@ flowchart TD
 
 | Version | Status                | Requirements                                                               |
 |---------|-----------------------|----------------------------------------------------------------------------|
-| 2.x     | Active development 🚀 | PHP >= 8.4, Doctrine DBAL >= 4.6, Doctrine ORM >= 3.7, auditor >= 5.0     |
+| 2.x     | Active development 🚀 | PHP >= 8.4, Doctrine DBAL >= 4.6, Doctrine ORM >= 3.7, auditor >= 5.1     |
 | 1.x     | Bug and security fixes | PHP >= 8.4, Doctrine DBAL >= 4.3, Doctrine ORM >= 3.2, auditor >= 4.1     |
 
 ### Quick Links
@@ -898,7 +898,7 @@ See [Coming from DoctrineAuditBundle](coming-from-doctrine-audit-bundle.md).
 | doctrine/orm              | >= 3.7   |
 | symfony/cache             | >= 8.1   |
 | symfony/lock              | >= 8.1   |
-| damienharper/auditor      | >= 5.0   |
+| damienharper/auditor      | >= 5.1   |
 
 Tested with PHP 8.4, 8.5 and 8.6, and Symfony 8.1 and 8.2.
 
@@ -6280,7 +6280,7 @@ $query->addFilter(new JsonFilter('extra_data', 'department', 'IT%', 'LIKE'));
 // Filter by multiple values (IN)
 $query->addFilter(new JsonFilter('extra_data', 'status', ['active', 'pending'], 'IN'));
 
-// Filter where value is NULL
+// Key missing, set to null, or no extra data at all
 $query->addFilter(new JsonFilter('extra_data', 'deleted_by', null, 'IS NULL'));
 
 // Nested JSON path
@@ -6294,13 +6294,16 @@ $entries = $query->execute();
 | Operator | Description | Example |
 |----------|-------------|---------|
 | `=` | Exact match (default) | `new JsonFilter('extra_data', 'dept', 'IT')` |
-| `!=` or `<>` | Not equal | `new JsonFilter('extra_data', 'dept', 'IT', '!=')` |
+| `!=` or `<>` | Not equal, key present and not null | `new JsonFilter('extra_data', 'dept', 'IT', '!=')` |
 | `LIKE` | Pattern matching | `new JsonFilter('extra_data', 'dept', 'IT%', 'LIKE')` |
 | `NOT LIKE` | Negative pattern | `new JsonFilter('extra_data', 'dept', '%temp%', 'NOT LIKE')` |
 | `IN` | Multiple values | `new JsonFilter('extra_data', 'dept', ['IT', 'HR'], 'IN')` |
-| `NOT IN` | Exclude values | `new JsonFilter('extra_data', 'dept', ['IT'], 'NOT IN')` |
-| `IS NULL` | Value is null | `new JsonFilter('extra_data', 'dept', null, 'IS NULL')` |
-| `IS NOT NULL` | Value exists | `new JsonFilter('extra_data', 'dept', null, 'IS NOT NULL')` |
+| `NOT IN` | Exclude values, key present and not null | `new JsonFilter('extra_data', 'dept', ['IT'], 'NOT IN')` |
+| `IS NULL` | Key missing, JSON `null` or no extra data | `new JsonFilter('extra_data', 'dept', null, 'IS NULL')` |
+| `IS NOT NULL` | Key holds a value other than `null` | `new JsonFilter('extra_data', 'dept', null, 'IS NOT NULL')` |
+
+Values are compared as JSON writes them: `3` and `'3'` both match the number `3` and the string `"3"`, `true` matches
+the boolean `true`. See the [Filters Reference](querying/filters.md#-jsonfilter) for the details.
 
 #### Supported Databases
 
@@ -6308,12 +6311,14 @@ $entries = $query->execute();
 |------------|-----------------|-------------------|
 | MySQL      | 5.7.0           | `JSON_UNQUOTE(JSON_EXTRACT())` |
 | MariaDB    | 10.2.3          | `JSON_UNQUOTE(JSON_EXTRACT())` |
-| PostgreSQL | 9.4.0           | `->>` operator |
+| PostgreSQL | 9.4.0           | `#>>` operator |
 | SQLite     | 3.38.0          | `json_extract()` |
 
 #### Strict Mode
 
-By default, if the database doesn't support JSON functions, the filter falls back to `LIKE` pattern matching with a warning. To enforce JSON support and throw an exception instead:
+By default, if the database doesn't support JSON functions, the filter falls back to `LIKE` pattern matching on the
+raw JSON text with a warning: the patterns look for the last key of the path anywhere in the document and compare
+typed values (`3` no longer matches `"3"`). To enforce JSON support and throw an exception instead:
 
 ```php
 $filter = new JsonFilter('extra_data', 'department', 'IT', '=', strict: true);
@@ -6981,6 +6986,26 @@ $configuration = new Configuration([
 ]);
 ```
 
+#### Ignored Associations
+
+Ignoring an association property also silences its `associate` / `dissociate` entries. This matters for the
+inverse side of a bidirectional relation: when an audited entity owns a collection of children that are not audited
+themselves, every child created, moved or removed would otherwise write an entry on the parent.
+
+```php
+// Invoice::$lines is the inverse side of InvoiceLine::$invoice (ManyToOne), and InvoiceLine is not audited.
+$configuration = new Configuration([
+    'entities' => [
+        App\Entity\Invoice::class => [
+            'ignored_columns' => ['lines'],
+        ],
+    ],
+]);
+```
+
+Only the ignored side is silenced: for a many-to-many relation, the other side is still audited unless it is ignored
+too. The `audited_columns` allowlist does not apply to association entries.
+
 #### Audited Properties (Allowlist)
 
 When only a few properties of an entity matter, list them with `audited_columns` instead of ignoring all the others:
@@ -7128,6 +7153,11 @@ $configuration = new Configuration([
     ],
 ]);
 ```
+
+In the array form, the viewer is enabled only when `enabled` is the boolean `true`. `page_size` must be an integer:
+another type falls back to the default (50). A value below 1, in the option or `setViewerPageSize()`, is deprecated
+since 2.1 and will throw an exception in 3.0: `0` falls back to the default, a negative value counts as its absolute
+value. `Reader::paginate()` throws an `InvalidArgumentException` (`DH\Auditor\Exception`) on a page size below 1.
 
 ### 🌐 UTF-8 Conversion
 
@@ -7281,6 +7311,11 @@ $configuration = new Configuration([
   they are: drop them yourself if you no longer need them.
 - `enableAuditFor()` throws a `LogicException` for these entities, instead of a failing flush later on. Entities
   enabled by their configuration and disabled at runtime with `disableAuditFor()` keep their audit table.
+- `enableAuditFor()` and `disableAuditFor()` called before the provider has loaded the attributes (before it is
+  built, or before an auditing service is registered) are applied once they are loaded, also to the entities that
+  only `#[Auditable]` declares; the configuration, attributes included, still decides which entities have an audit
+  table. Enabling that way an entity that `#[Auditable(enabled: false)]` disables is left out, with a warning in the
+  logger of the provider.
 - The `Reader` refuses to query these entities and ignores them when reading a transaction.
 - Entities configured without an `enabled` key are enabled, so they are never skipped.
 
@@ -8391,6 +8426,18 @@ php bin/console audit:export --blame-id=7
 
 Each line or row is an `Entry::toArray()`: the same columns for legacy and schema v2 entries.
 
+- The entries are read through the reader: the `view` roles and the `read_scope` option apply. Without an entity
+  argument, the entities the current user may not view are left out, with a warning (a console command usually runs
+  without a user: with the bundle, entities with `roles.view` are then left out); an entity named that they may not
+  view fails the command before anything is written.
+- Warnings and errors go to the error output, so that the standard output holds the entries only.
+- `--from` and `--to` are read in the timezone of the auditor, in which the entries are stored; a date with an offset
+  (`2026-01-01T00:00:00+02:00`) is converted to it. A `--to` date without a time includes the whole day; a
+  `--from` later than `--to` is refused.
+- CSV follows RFC 4180: quotes are doubled, without an escape character (`fgetcsv($handle, escape: '')` reads it back).
+  Cells are written as they are: a value starting with `=`, `+`, `-` or `@` (a user name, a field value) is read as a
+  formula by spreadsheet applications. Import the file as text rather than opening it directly.
+
 ##### `audit:roots:rebuild`
 
 Indexes the existing audit entries under their audit roots (`#[AuditRoot]`, `roots` entity option), in the
@@ -9092,6 +9139,9 @@ $query->addFilter(new SimpleFilter(Query::USER_ID, 'user-42'));
 $query->addFilter(new SimpleFilter(Query::OBJECT_ID, '100'));
 ```
 
+Several `SimpleFilter`s on the same column are merged into one `IN` clause (either value matches), except those of the
+read scope, which are ANDed with them (see [Read scope](history.md#-read-scope)).
+
 #### Supported Columns
 
 | Constant                    | Column           |
@@ -9139,6 +9189,11 @@ $query->addFilter(new DateRangeFilter(
 ));
 ```
 
+Both bounds are inclusive and compared as they are, without conversion: give them in the timezone of the auditor.
+The bounds are compared to the microsecond: `2024-01-31` alone stops at midnight, so end the range at
+`23:59:59.999999` (`->setTime(23, 59, 59, 999_999)`) to include a whole day. SQLite keeps the microseconds of
+`created_at`; MySQL, MariaDB and PostgreSQL store whole seconds.
+
 ### 🔢 RangeFilter
 
 Filters entries by a numeric range (e.g., `id` between two values).
@@ -9178,7 +9233,7 @@ $query->addFilter(new NullFilter(Query::USER_ID));
 
 ### 🔍 JsonFilter
 
-Filters entries on a value inside a JSON column, typically `extra_data`:
+Filters entries by a scalar value inside a JSON column, typically `extra_data`:
 `new JsonFilter($column, $path, $value = null, $operator = '=', $strict = false)`.
 
 #### Usage
@@ -9186,16 +9241,52 @@ Filters entries on a value inside a JSON column, typically `extra_data`:
 ```php
 use DH\Auditor\Provider\Doctrine\Persistence\Reader\Filter\JsonFilter;
 
-// Entries whose extra_data.department is 'IT'
+// Entries whose extra data has "department": "IT"
 $query->addFilter(new JsonFilter('extra_data', 'department', 'IT'));
 
-// Entries whose extra_data has a non-null 'route'
-$query->addFilter(new JsonFilter('extra_data', 'route', null, 'IS NOT NULL'));
+// Nested key: {"user": {"role": "admin"}}
+$query->addFilter(new JsonFilter('extra_data', 'user.role', 'admin'));
+
+// One of several values
+$query->addFilter(new JsonFilter('extra_data', 'status', ['active', 'pending'], 'IN'));
+
+// Entries whose extra data has a non-null 'route'
+$query->addFilter(new JsonFilter('extra_data', 'route', operator: 'IS NOT NULL'));
 ```
 
-Operators: `=`, `!=`, `<>`, `LIKE`, `NOT LIKE`, `IN`, `NOT IN`, `IS NULL`, `IS NOT NULL`. On a platform without JSON
-support, the filter falls back to `LIKE` unless `$strict` is `true` (it then throws). See
-[Extra Data](../extra-data.md#filtering-by-extra-data) for the platforms and indexing.
+#### Parameters
+
+| Parameter  | Description                                                                                       |
+|------------|---------------------------------------------------------------------------------------------------|
+| `column`   | JSON column of the audit table, optionally qualified by the alias of its table (`at.extra_data`) |
+| `path`     | Key of the value, nested keys separated by dots (`user.role`), without double quotes, backslashes nor brackets |
+| `value`    | Scalar (or `Stringable`) to compare with; a non-empty array for `IN` and `NOT IN`; ignored by `IS NULL` and `IS NOT NULL` |
+| `operator` | `=` (default), `!=`, `<>`, `LIKE`, `NOT LIKE`, `IN`, `NOT IN`, `IS NULL`, `IS NOT NULL`          |
+| `strict`   | `true` to throw when the database has no JSON support, instead of falling back to `LIKE` patterns |
+
+The column and the path are checked when the filter is built (an `InvalidArgumentException` otherwise), and the path
+is bound as a parameter. The value at the path is read as text with the JSON functions of the database
+(`JSON_EXTRACT()` on MySQL and MariaDB, `#>>` on PostgreSQL, `json_extract()` on SQLite), then compared with the value
+as JSON writes it: a number as its JSON text, a boolean as `true` or `false`. So `3` and `'3'` both match the number `3`
+and the string `"3"`. A missing key, a JSON `null` and a `NULL` column only match `IS NULL`: they never match `!=`,
+`NOT IN` nor `NOT LIKE`. `LIKE` follows the database (case-insensitive on SQLite for ASCII letters). Only
+scalar values can be compared: a key holding an object or an array is read as its JSON text. Floats are compared as
+text too: one that JSON writes with an exponent (`1.0e+20`) may not match. The keys of the path address the members of
+objects: a key made of digits (`tags.0`) reads an element of an array on PostgreSQL only (counted from the end when
+negative); the `items[0]` syntax is refused.
+
+> [!WARNING]
+> A `null` value (or a `null` item of `IN` and `NOT IN`) and an empty list are deprecated since 2.1 and will throw an
+> exception in 3.0. Until then they match as in SQL: nothing, a `null` item of `IN` is ignored, and a `null` item of
+> `NOT IN` leaves no match. Use `IS NULL` or `IS NOT NULL` to look for null values.
+
+> [!NOTE]
+> Native JSON support is needed: MySQL 5.7, MariaDB 10.2.3, PostgreSQL 9.4 or SQLite 3.38. Otherwise the filter
+> triggers a warning (`E_USER_WARNING`) and falls back to `LIKE` patterns on the raw JSON text: they look for the last
+> key of the path anywhere in the document (a `null` under the same key elsewhere leaves the row out of `!=`, `NOT IN`
+> and `NOT LIKE`), compare typed values (`3` matches the number `3` only, not `"3"`), and `LIKE` only matches string
+> values. Pass `strict: true` to throw an `InvalidArgumentException` instead. See
+> [Extra Data](../extra-data.md#filtering-by-extra-data) for the platforms and indexing.
 
 > [!TIP]
 > To find the entries that changed a field, use [`ChangedFieldFilter`](#-changedfieldfilter) rather than a
@@ -9370,6 +9461,9 @@ $configuration->setRootResolver(static fn (object $entity): array => match (true
 });
 ```
 
+An entity the resolver returns as its own root is indexed under itself: its history still reads each of its entries
+once.
+
 ### 🗂️ The audit root index
 
 When at least one entity has roots, `audit:schema:update` creates one more table per storage, `audit_root` (with the
@@ -9496,7 +9590,10 @@ change is the creation of the object, which holds the requested fields: read the
 than `new`. For a JSON field changed since, `getValue()` returns the deep diff tree of the last change, not the whole
 value (`ChangeKind::Json`). It reads the entries that
 changed one of the fields when the platform has native JSON support, and scans the history of the object otherwise.
-`getFieldHistory()` returns a `Query` with a `ChangedFieldFilter`, which needs native JSON support.
+Its `$options` (those of `createQuery()`, such as `blame_id` or `blame_origin`) apply to the creation too, except
+`type`: a field the matching entries never changed comes with a creation that matches them, or is null.
+The field names are checked on every platform (`InvalidArgumentException`). `getFieldHistory()` returns a `Query`
+with a `ChangedFieldFilter`, which needs native JSON support.
 
 The `changed_field` option of `createQuery()` also takes a list of fields (entries that changed any of them), and
 `blame_origin` keeps the entries of some origins (`BlameOriginFilter`).
@@ -9512,6 +9609,11 @@ $configuration->setReadScope(static function (Query $query, string $entity) use 
     $query->addFilter(new JsonFilter('extra_data', 'tenant', $tenant->getId()));
 });
 ```
+
+The filters of the scope are kept apart (`Query::constrain()`): they are ANDed with the other filters of the query, even
+a `SimpleFilter` on the same column (which would otherwise be merged into one `IN` clause), and
+`resetQueryPart('filters')` keeps them. The callable sees the filters of the query (`getFilters()`), which does not
+list those of the scope afterwards.
 
 ### 🏷️ Entity labels
 
@@ -9723,6 +9825,47 @@ foreach ($byEntity as $entityClass => $entries) {
 > `getAuditsByTransactionHash()` is deprecated: it forwards to `getAuditsByTransactionId()`, which also finds the
 > rows of tables not migrated yet by their legacy `transaction_hash`.
 
+### 🧩 Provider-agnostic reading (`find()`)
+
+`Reader` implements the core read contract `DH\Auditor\Reader\AuditReaderInterface`: code that must work with any
+provider (such as an MCP server) reads entries by criteria, across audit tables, most recent first, by
+cursor pages.
+
+```php
+<?php
+
+use DH\Auditor\Reader\EntryCriteria;
+
+$reader->getReadableEntities(); // audited entities whose "view" role the current user has, sorted
+
+// what a user did last week, across all readable entities
+$criteria = new EntryCriteria(blameIds: ['42'], since: new \DateTimeImmutable('-7 days'));
+$page = $reader->find($criteria, limit: 20);
+
+while (true) {
+    foreach ($page->entries as $entry) { /* Entry */ }
+    if (!$page->hasMore()) {
+        break;
+    }
+    $page = $reader->find($criteria, 20, $page->nextCursor);
+}
+
+// history of an object, or of an audit root
+$reader->find(new EntryCriteria(entities: [Post::class], objectId: '42', types: ['update']));
+$reader->find(new EntryCriteria(rootClass: Author::class, rootId: '1', rootPaths: ['post.author']));
+```
+
+- A page is extended past `limit` to keep its last transaction whole.
+- Without `entities`, the entities the current user cannot read are skipped, in the history of a root too; naming one
+  throws `AccessDeniedException`. The read scope applies to every audit table read.
+- The audit tables read must be migrated to schema v2 (`audit:schema:migrate`), otherwise `find()` throws an
+  `InvalidArgumentException`; during the migration, `transactionId` also finds the rows not converted yet. The
+  history of a root reads the table of the root (without `rootPaths`) and those of the entities with roots only.
+- `since` is inclusive and `until` exclusive, compared to the microsecond in the auditor timezone. `changedFields`
+  needs a platform with JSON search, like `ChangedFieldFilter`.
+- An entity of a single table inheritance hierarchy reads its own entries only. With a root, `entities` narrows the
+  entities read (the root's own included), as the `include` option of `createRootQuery()`.
+
 ### 🔍 Filtering Examples
 
 #### Filter by Entity ID
@@ -9836,11 +9979,53 @@ try {
 
 > **Navigate between major versions of auditor-doctrine-provider**
 
-This section contains upgrade guides for major versions.
+This section contains the upgrade guides between versions.
 
 ### 📚 Upgrade Guides
 
 - ⬆️ [Upgrading to 2.0](v2.md) - From 1.x to 2.0
+- ⬆️ Upgrading to 2.1 - From 2.0 to 2.1, below
+
+### ⬆️ Upgrading to 2.1
+
+2.1 needs `damienharper/auditor` 5.1 and no schema change: update the packages, then check the points below.
+
+#### Behaviour changes
+
+- **Ignored association fields**: an association field listed in `ignored_columns` (global, per entity,
+  `#[Ignore]`, `ignored_columns_resolver`) no longer writes associate and dissociate entries, including on the inverse
+  side of a bidirectional association.
+- **`audit:export`**: the CSV follows RFC 4180 (a backslash is no longer an escape character), `--from` and `--to` are
+  read in the auditor timezone and `--from` after `--to` is refused, the entities the user cannot read are left out
+  with a warning instead of stopping the export, and the messages go to stderr (see
+  [Console Commands](../providers/doctrine/schema.md#console-commands)).
+- **`DateRangeFilter`**: the bounds are compared to the microsecond, so a `to` bound of `23:59:59` takes the whole last
+  second (see [DateRangeFilter](../querying/filters.md#-daterangefilter)).
+- **Read scope**: the filters added by the `read_scope` callable are ANDed apart from the filters of the query (a
+  `SimpleFilter` of the scope is no longer merged with one of the query on the same column), and kept by
+  `Query::resetQueryPart('filters')` (see [Read scope](../querying/history.md#-read-scope)).
+- **`enableAuditFor()` / `disableAuditFor()`** called before the provider has loaded the attributes are applied once
+  they are loaded, instead of being lost (see
+  [Configuration](../providers/doctrine/configuration.md)).
+- **`JsonFilter`**: the path is bound as a parameter and the value at the path is compared as text, the same way on
+  every platform: numbers now match on PostgreSQL, booleans on SQLite, a JSON `null` only matches `IS NULL`. A column
+  that is not an identifier and a path with brackets (`items[0]`), double quotes or backslashes throw an
+  `InvalidArgumentException`. The LIKE fallback (databases without JSON support) escapes its patterns. See
+  [JsonFilter](../querying/filters.md#-jsonfilter).
+
+#### Deprecations
+
+Each triggers an `E_USER_DEPRECATED` and will throw or be removed in 3.0:
+
+- A viewer page size below 1 (`viewer.page_size`, `setViewerPageSize()`).
+- A `null` value, a `null` item of `IN` / `NOT IN` and an empty list given to `JsonFilter`: use `IS NULL` or
+  `IS NOT NULL`.
+- `JsonPlatformHelper::buildJsonExtractSql()` and `JsonPlatformHelper::buildFallbackLikePattern()`: use `JsonFilter`.
+
+#### New
+
+`Reader` implements the core read contract `DH\Auditor\Reader\AuditReaderInterface` (see
+[Querying](../querying/index.md)).
 
 ### 📋 Version Support
 
