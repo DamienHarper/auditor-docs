@@ -1,6 +1,6 @@
 // @ts-check
 const path = require('path');
-const {onlyExistingDocs} = require('./sidebars-utils');
+const {onlyExistingDocs} = require('./sidebars-utils.cjs');
 
 /** @type {import('@docusaurus/plugin-content-docs').SidebarsConfig} */
 const sidebars = {

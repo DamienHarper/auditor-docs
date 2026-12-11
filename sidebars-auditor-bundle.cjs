@@ -1,10 +1,10 @@
 // @ts-check
 const path = require('path');
-const {onlyExistingDocs} = require('./sidebars-utils');
+const {onlyExistingDocs} = require('./sidebars-utils.cjs');
 
 /** @type {import('@docusaurus/plugin-content-docs').SidebarsConfig} */
 const sidebars = {
-  auditorLaravelSidebar: onlyExistingDocs(path.join(__dirname, 'docs/auditor-laravel'), [
+  auditorBundleSidebar: onlyExistingDocs(path.join(__dirname, 'docs/auditor-bundle'), [
     {
       type: 'doc',
       id: 'index',
@@ -15,7 +15,6 @@ const sidebars = {
       label: 'Getting Started',
       items: [
         'getting-started/installation',
-        'getting-started/quick-start',
       ],
     },
     {
@@ -38,20 +37,22 @@ const sidebars = {
         'customization/extra-data',
         'customization/blame-context',
         'customization/diff-label-resolvers',
+        'customization/histories',
+        'customization/custom-provider',
       ],
     },
-    'histories',
     'viewer/index',
+    'testing',
+    'contributing',
     {
       type: 'category',
-      label: 'Maintenance',
+      label: 'Upgrade Guide',
       items: [
-        'maintenance/retention',
-        'maintenance/snapshots',
-        'maintenance/export',
+        'upgrade/index',
+        'upgrade/v7',
+        'upgrade/v8',
       ],
     },
-    'testing',
   ]),
 };
 module.exports = sidebars;

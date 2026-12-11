@@ -1,0 +1,165 @@
+/*
+ * auditor theme for Starlight: colours of the logo (#0ebaa1 → #0a6d82) and of the former site (#0a9e8a).
+ */
+:root {
+  --sl-font: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --sl-font-mono: ui-monospace, 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  --sl-content-width: 46rem;
+  --sl-sidebar-width: 18rem;
+  --sl-nav-height: 4rem;
+  --sl-line-height: 1.7;
+
+  /* Dark (Starlight's default theme) */
+  --sl-color-accent-low: #0d2a27;
+  --sl-color-accent: #0ebaa1;
+  --sl-color-accent-high: #5eead4;
+  --sl-color-white: #f1f5f9;
+  --sl-color-gray-1: #e2e8f0;
+  --sl-color-gray-2: #c4ccd8;
+  --sl-color-gray-3: #8b96a8;
+  --sl-color-gray-4: #4b5565;
+  --sl-color-gray-5: #1f2937;
+  --sl-color-gray-6: #11171f;
+  --sl-color-black: #0b0f14;
+
+  --au-gradient: linear-gradient(135deg, #0ebaa1, #0a6d82);
+  --au-border: var(--sl-color-gray-5);
+  --au-surface: #0f141b;
+  --au-card: #11171f;
+}
+
+:root[data-theme='light'] {
+  --sl-color-accent-low: #e7f8f5;
+  --sl-color-accent: #0a9e8a;
+  --sl-color-accent-high: #076f61;
+  --sl-color-white: #0f172a;
+  --sl-color-gray-1: #1e293b;
+  --sl-color-gray-2: #334155;
+  --sl-color-gray-3: #64748b;
+  --sl-color-gray-4: #94a3b8;
+  --sl-color-gray-5: #e2e8f0;
+  --sl-color-gray-6: #f1f5f9;
+  --sl-color-gray-7: #f8fafc;
+  --sl-color-black: #ffffff;
+
+  --au-surface: #f8fafc;
+  --au-card: #ffffff;
+}
+
+/* Header: a light blur over the content, as on the former site. */
+header.header {
+  background-color: color-mix(in srgb, var(--sl-color-black) 88%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--au-border);
+}
+.site-title img {
+  height: 1.25rem;
+  width: auto;
+}
+.site-title {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Content */
+.sl-markdown-content h2 {
+  letter-spacing: -0.015em;
+}
+.sl-markdown-content :not(pre) > code {
+  border: 1px solid var(--au-border);
+  border-radius: 0.375rem;
+  padding: 0.1em 0.35em;
+}
+.sl-markdown-content table {
+  display: table;
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--au-border);
+  border-radius: 0.625rem;
+  overflow: hidden;
+  font-size: var(--sl-text-sm);
+}
+.sl-markdown-content :is(th, td) {
+  border: 0;
+  border-bottom: 1px solid var(--au-border);
+  padding: 0.55rem 0.75rem;
+}
+.sl-markdown-content tr:last-child td {
+  border-bottom: 0;
+}
+.sl-markdown-content th {
+  background: var(--au-surface);
+  text-align: start;
+}
+/* The badges of the package introductions (shields) sit on one line. */
+.sl-markdown-content p > a > img[src*='poser.pugx.org'],
+.sl-markdown-content p > a > img[src*='badge.svg'] {
+  display: inline-block;
+  margin: 0 0.25rem 0 0;
+}
+
+/* Sidebar: current page */
+nav.sidebar a[aria-current='page'] {
+  box-shadow: inset 2px 0 0 var(--sl-color-accent);
+}
+
+/* Mermaid diagrams */
+pre.mermaid {
+  background: transparent;
+  border: 1px solid var(--au-border);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  text-align: center;
+}
+
+/* Asides (GitHub alerts): a light tint of their colour rather than Starlight's saturated blocks. */
+.starlight-aside {
+  --au-aside: var(--sl-color-blue-high);
+  border: 1px solid color-mix(in srgb, var(--au-aside) 30%, transparent);
+  border-inline-start: 3px solid var(--au-aside);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--au-aside) 8%, var(--sl-color-black));
+  color: var(--sl-color-gray-2);
+}
+.starlight-aside--note { --au-aside: #3b82f6; }
+.starlight-aside--tip { --au-aside: var(--sl-color-accent); }
+.starlight-aside--caution { --au-aside: #f59e0b; }
+.starlight-aside--danger { --au-aside: #ef4444; }
+.starlight-aside__title { color: var(--au-aside); }
+
+/* Code in the first column of a table (an attribute, an option) stays on one line: #[Auditable] must not break. */
+.sl-markdown-content td:first-child code {
+  white-space: nowrap;
+}
+
+/* Emojis of the docs drawn as line icons (src/remark/emoji-icons.mjs). */
+.au-icon,
+.sl-markdown-content .au-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-inline-end: 0.4em;
+  vertical-align: -0.125em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--sl-color-text-accent);
+  flex: none;
+  /* Starlight spaces the last non-inline child of a list item: an icon is inline. */
+  margin-block: 0 !important;
+}
+.sl-markdown-content :is(h2, h3, h4) > .au-icon {
+  width: 0.85em;
+  height: 0.85em;
+  vertical-align: -0.08em;
+  margin-inline-end: 0.35em;
+}
+.au-icon--ok { color: #10b981; }
+.au-icon--ko { color: #ef4444; }
+.au-icon--warn { color: #f59e0b; }
+td > .au-icon:only-child,
+td > .au-icon:last-child { margin-inline-end: 0; }

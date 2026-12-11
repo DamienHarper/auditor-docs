@@ -1,0 +1,38 @@
+---
+// Banner of the pages of an older major: link to the same page in the latest version, or to its index.
+import { locate, sameOrIndex } from '../lib/packages';
+
+const where = locate(Astro.locals.starlightRoute.id);
+const latest = where?.pkg.versions.find((v) => v.latest);
+---
+
+{
+  where && latest && !where.version.latest && (
+    <div class="sl-banner au-old">
+      You are reading the documentation of <strong>{where.pkg.label} {where.version.version}</strong>, an older major.{' '}
+      <a href={sameOrIndex(where.pkg, latest, where.path)}>Read it for {latest.version}, the latest version →</a>
+    </div>
+  )
+}
+
+<style>
+  .au-old {
+    --sl-color-banner-bg: #fffbeb;
+    --sl-color-banner-text: #78350f;
+    padding: 0.5rem var(--sl-nav-pad-x);
+    background-color: var(--sl-color-banner-bg);
+    color: var(--sl-color-banner-text);
+    border-bottom: 1px solid #f59e0b;
+    text-align: center;
+    font-size: var(--sl-text-sm);
+    line-height: var(--sl-line-height-headings);
+  }
+  :global([data-theme='dark']) .au-old {
+    --sl-color-banner-bg: #2a1f06;
+    --sl-color-banner-text: #fcd34d;
+  }
+  .au-old a {
+    color: inherit;
+    font-weight: 600;
+  }
+</style>

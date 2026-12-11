@@ -2,46 +2,33 @@
   "name": "auditor-docs",
   "version": "0.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "docusaurus": "docusaurus",
-    "start": "docusaurus start --port 4000",
-    "build": "docusaurus build",
-    "clear": "docusaurus clear",
-    "serve": "docusaurus serve --port 4000"
+    "prepare-content": "node scripts/prepare-content.mjs",
+    "dev": "npm run prepare-content && astro dev --port 4000",
+    "build": "npm run prepare-content && astro build",
+    "preview": "astro preview --port 4000",
+    "astro": "astro",
+    "docusaurus": "node scripts/docusaurus-compat.mjs"
   },
   "dependencies": {
-    "@docusaurus/core": "^3.7.0",
-    "@docusaurus/plugin-client-redirects": "^3.9.2",
-    "@docusaurus/preset-classic": "^3.7.0",
-    "@docusaurus/theme-mermaid": "^3.9.2",
-    "@easyops-cn/docusaurus-search-local": "^0.55.0",
-    "@mdx-js/react": "^3.0.0",
-    "@mermaid-js/layout-elk": "^0.1.9",
-    "clsx": "^2.0.0",
-    "docusaurus-plugin-llms": "0.6.1",
-    "github-slugger": "^1.5.0",
+    "@astrojs/markdown-remark": "^7.4.0",
+    "@astrojs/sitemap": "^3.7.8",
+    "@astrojs/starlight": "^0.43.3",
+    "astro": "^7.5.1",
+    "astro-mermaid": "^2.2.2",
+    "github-slugger": "^2.0.0",
+    "lucide-static": "^1.90.0",
     "mdast-util-to-string": "^4.0.0",
-    "prism-react-renderer": "^2.3.0",
-    "react": "^18.0.0",
-    "react-dom": "^18.0.0",
-    "remark-github-blockquote-alert": "^2.0.1",
-    "unist-util-visit": "^5.2.0"
-  },
-  "devDependencies": {
-    "@docusaurus/module-type-aliases": "^3.7.0"
+    "mermaid": "^12.4.1",
+    "starlight-github-alerts": "^0.5.0",
+    "unist-util-visit": "^5.0.0",
+    "yaml": "^2.8.3"
   },
   "engines": {
-    "node": ">=18.0"
+    "node": ">=22.12"
   },
   "overrides": {
-    "serialize-javascript": "^7.0.4",
-    "minimatch": "^11.0.1",
-    "tinypool": "^2.1.2",
-    "yaml": "^2.8.3",
-    "katex": "^0.18.2",
-    "sockjs": {
-      "uuid": "^11.1.1"
-    },
-    "websocket-driver": "^0.8.3"
+    "css-what": "^8.1.0"
   }
 }

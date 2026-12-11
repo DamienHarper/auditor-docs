@@ -76,7 +76,7 @@ pour pouvoir écrire dans ce repo (`auditor-docs`).
    - Copie `docs/` → `auditor-docs/docs/<plugin>/`
    - Commit + push sur `auditor-docs/master`
 4. Le workflow `deploy.yml` d'`auditor-docs` se déclenche automatiquement :
-   - Build Docusaurus
+   - Build Astro Starlight
    - Déploiement sur GitHub Pages
 
 **Total : ~3 min, zéro intervention.**
@@ -96,7 +96,9 @@ si le run de `X.0.0` a échoué) :
    ```bash
    npm run docusaurus -- docs:version:auditor "5.x"
    ```
-   Cela crée `auditor_versioned_docs/version-5.x/` — snapshot immuable
+   Cela crée `auditor_versioned_docs/version-5.x/` — snapshot immuable. Le site n'utilise plus Docusaurus : le script
+   `docusaurus` de `package.json` (`scripts/docusaurus-compat.mjs`) reproduit `docs:version`, pour que les
+   workflows `sync-docs.yml` des paquets continuent de marcher sans changement
 3. Il remplace ensuite `docs/auditor/` par la nouvelle doc 6.x
 4. Un seul commit est pushé sur `auditor-docs` avec tout ça
 5. `deploy.yml` reconstruit et déploie
@@ -225,12 +227,18 @@ git push
 # → deploy.yml se déclenche automatiquement
 ```
 
-### Modifier le thème / la configuration Docusaurus
+### Modifier le thème / la configuration du site
+
+Le site est construit avec [Astro Starlight](https://starlight.astro.build) (Node ≥ 22.12) :
 
 ```bash
 cd /path/to/auditor-docs
+npm ci
+npm run dev        # http://localhost:4000/auditor-docs
+npm run build      # site statique dans dist/ (index de recherche Pagefind compris)
+npm run preview    # sert dist/
 
-# Modifier src/css/custom.css, src/pages/index.js, docusaurus.config.mjs…
+# Modifier src/styles/theme.css, src/pages/index.astro, src/components/*.astro, astro.config.mjs…
 
 git add -A
 git commit -m "style: update hero dark mode"
@@ -280,11 +288,18 @@ auditor-docs/
 ├── auditor-bundle_versions.json           ← liste des versions gelées de auditor-bundle
 ├── auditor-laravel_versions.json          ← liste des versions gelées de auditor-laravel (vide)
 │
+├── sidebars-*.cjs                         ← barre latérale de la doc courante de chaque paquet
+├── scripts/
+│   ├── prepare-content.mjs                ← docs/ et *_versioned_docs/ → src/content/docs/ (généré, ignoré par git)
+│   └── docusaurus-compat.mjs              ← `npm run docusaurus -- docs:version:<paquet> <N.x>` (gel d'une majeure)
 ├── src/
-│   ├── css/custom.css                     ← thème global
-│   └── pages/index.js                     ← page d'accueil
+│   ├── styles/theme.css                   ← thème global
+│   ├── pages/index.astro                  ← page d'accueil
+│   ├── pages/*.ts                         ← jumeaux Markdown (.md), llms.txt et llms-full.txt
+│   ├── components/                        ← en-tête, barre latérale (paquet, version), titre de page, bandeau
+│   └── routeData.ts                       ← barre latérale, titres, liens pour les agents, par page
 │
-├── docusaurus.config.mjs                  ← configuration Docusaurus
+├── astro.config.mjs                       ← configuration Astro / Starlight, redirections
 └── .github/workflows/
     └── deploy.yml                         ← build + déploiement GitHub Pages (on: push master)
 ```

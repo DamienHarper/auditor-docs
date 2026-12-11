@@ -1,0 +1,171 @@
+---
+// Sidebar: the package being read and its version on top (one switcher each), then the navigation of that version
+// (src/routeData.ts keeps only its group).
+import MobileMenuFooter from 'virtual:starlight/components/MobileMenuFooter';
+import SidebarPersister from '@astrojs/starlight/components/SidebarPersister.astro';
+import SidebarSublist from '@astrojs/starlight/components/SidebarSublist.astro';
+import PackageIcon from './PackageIcon.astro';
+import { locate, pageUrl, PACKAGES, sameOrIndex } from '../lib/packages';
+
+const { sidebar, id } = Astro.locals.starlightRoute;
+const where = locate(id);
+---
+
+{
+  where && (
+    <div class="au-switch">
+      <details class="au-pkg" data-au-menu>
+        <summary>
+          <PackageIcon id={where.pkg.id} />
+          <span class="au-name">
+            <strong>{where.pkg.label}</strong>
+            <span>{where.pkg.short}</span>
+          </span>
+          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 10 10"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+        </summary>
+        <div class="au-panel">
+          {PACKAGES.map((p) => (
+            <a href={pageUrl(p, p.versions.find((v) => v.latest)!)} aria-current={p.id === where.pkg.id ? 'true' : undefined}>
+              <PackageIcon id={p.id} size="1.75rem" />
+              <span class="au-name"><strong>{p.label}</strong><span>{p.short}</span></span>
+            </a>
+          ))}
+        </div>
+      </details>
+      {where.pkg.versions.length > 1 ? (
+        <details class="au-ver" data-au-menu>
+          <summary>
+            <span class="au-ver-label">Version</span>
+            <span class="au-ver-value">{where.version.version}{where.version.latest && <span class="au-latest">latest</span>}</span>
+            <svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+          </summary>
+          <div class="au-panel au-panel-ver">
+            {where.pkg.versions.map((v) => (
+              <a href={sameOrIndex(where.pkg, v, where.path)} aria-current={v.version === where.version.version ? 'true' : undefined}>
+                {v.version}
+                {v.latest && <span class="au-latest">latest</span>}
+              </a>
+            ))}
+          </div>
+        </details>
+      ) : (
+        <span class="au-ver-single"><span class="au-ver-label">Version</span><span class="au-ver-value">{where.version.version}<span class="au-latest">latest</span></span></span>
+      )}
+    </div>
+  )
+}
+
+<SidebarPersister><SidebarSublist sublist={sidebar} /></SidebarPersister>
+
+<div class="md:sl-hidden"><MobileMenuFooter /></div>
+
+<style>
+  .au-switch {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  details {
+    position: relative;
+  }
+  summary {
+    list-style: none;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .au-pkg {
+    flex: 1;
+    min-width: 0;
+  }
+  .au-pkg > summary {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    height: 100%;
+    padding: 0.5rem 0.625rem;
+    border: 1px solid var(--au-border);
+    border-radius: 0.75rem;
+    background: var(--au-surface);
+  }
+  .au-name {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.25;
+  }
+  .au-name strong {
+    display: block;
+    color: var(--sl-color-white);
+    font-size: var(--sl-text-sm);
+    overflow-wrap: anywhere;
+  }
+  .au-name span {
+    display: block;
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-xs);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .au-ver > summary,
+  .au-ver-single {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    height: 100%;
+    padding: 0.5rem 0.625rem;
+    border: 1px solid var(--au-border);
+    border-radius: 0.75rem;
+    background: var(--au-surface);
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .au-ver-value {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-inline-start: auto;
+    font: 600 var(--sl-text-xs) / 1 var(--sl-font-mono);
+    color: var(--sl-color-white);
+  }
+  .au-panel {
+    position: absolute;
+    top: calc(100% + 0.375rem);
+    left: 0;
+    right: 0;
+    z-index: 30;
+    padding: 0.375rem;
+    border: 1px solid var(--au-border);
+    border-radius: 0.75rem;
+    background: var(--au-card);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.18);
+  }
+
+  .au-panel a {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.4rem 0.5rem;
+    border-radius: 0.5rem;
+    color: var(--sl-color-white);
+    text-decoration: none;
+    font-size: var(--sl-text-sm);
+  }
+  .au-panel-ver a {
+    font-family: var(--sl-font-mono);
+    justify-content: space-between;
+  }
+  .au-panel a:hover,
+  .au-panel a[aria-current] {
+    background: var(--sl-color-gray-6);
+  }
+  .au-latest {
+    font: 600 0.625rem var(--sl-font);
+    padding: 0.05rem 0.4rem;
+    border-radius: 999px;
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-accent-high);
+  }
+</style>

@@ -1,0 +1,171 @@
+---
+// Site header: title, the packages grouped as on the home page (Core / Integrations / Providers), search, GitHub and
+// the theme switch.
+import config from 'virtual:starlight/user-config';
+import Search from 'virtual:starlight/components/Search';
+import SiteTitle from 'virtual:starlight/components/SiteTitle';
+import SocialIcons from 'virtual:starlight/components/SocialIcons';
+import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
+import { BASE, locate, PACKAGES } from '../lib/packages';
+
+const current = locate(Astro.locals.starlightRoute.id)?.pkg.id;
+const core = PACKAGES.find((p) => p.group === 'Core')!;
+const groups = (['Integrations', 'Providers'] as const).map((label) => ({
+  label,
+  packages: PACKAGES.filter((p) => p.group === label),
+}));
+---
+
+<div class="header au-header">
+  <div class="title-wrapper sl-flex"><SiteTitle /></div>
+  <nav class="au-nav" aria-label="Packages">
+    <a href={`${BASE}/${core.id}`} aria-current={current === core.id ? 'page' : undefined}>Core</a>
+    {
+      groups.map((group) => (
+        <details class="au-menu" data-au-menu>
+          <summary class:list={{ active: group.packages.some((p) => p.id === current) }}>
+            {group.label}
+            <svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+          </summary>
+          <div class="au-menu-panel">
+            {group.packages.map((p) => (
+              <a href={`${BASE}/${p.id}`} aria-current={current === p.id ? 'page' : undefined}>
+                <strong>{p.label}</strong>
+                <span>{p.short} · {p.latest}</span>
+              </a>
+            ))}
+          </div>
+        </details>
+      ))
+    }
+  </nav>
+  <div class="au-search sl-flex print:hidden">{config.pagefind && <Search />}</div>
+  <div class="sl-hidden md:sl-flex print:hidden right-group">
+    <div class="sl-flex social-icons"><SocialIcons /></div>
+    <ThemeSelect />
+  </div>
+</div>
+
+<script>
+  // One menu open at a time, closed by a click outside or Escape.
+  const menus = [...document.querySelectorAll<HTMLDetailsElement>('[data-au-menu]')];
+  menus.forEach((menu) =>
+    menu.addEventListener('toggle', () => {
+      if (menu.open) menus.filter((m) => m !== menu).forEach((m) => (m.open = false));
+    }),
+  );
+  document.addEventListener('click', (event) => {
+    menus.forEach((m) => {
+      if (m.open && !m.contains(event.target as Node)) m.open = false;
+    });
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') menus.forEach((m) => (m.open = false));
+  });
+</script>
+
+<style>
+  .au-header {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    height: 100%;
+  }
+  .title-wrapper {
+    overflow: clip;
+    padding: 0.25rem;
+    margin: -0.25rem;
+    min-width: 0;
+    flex-shrink: 0;
+  }
+  .au-nav {
+    display: none;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: var(--sl-text-sm);
+    font-weight: 500;
+  }
+  @media (min-width: 72rem) {
+    .au-nav {
+      display: flex;
+    }
+  }
+  .au-nav > a,
+  .au-menu > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.375rem 0.625rem;
+    border-radius: 0.375rem;
+    color: var(--sl-color-gray-2);
+    text-decoration: none;
+    cursor: pointer;
+    list-style: none;
+  }
+  .au-menu > summary::-webkit-details-marker {
+    display: none;
+  }
+  .au-nav > a:hover,
+  .au-menu > summary:hover {
+    color: var(--sl-color-white);
+  }
+  .au-nav > a[aria-current='page'],
+  .au-menu > summary.active {
+    color: var(--sl-color-accent-high);
+    background: var(--sl-color-accent-low);
+  }
+  .au-menu {
+    position: relative;
+  }
+  .au-menu-panel {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 0;
+    z-index: 20;
+    min-width: 17rem;
+    padding: 0.375rem;
+    border: 1px solid var(--au-border);
+    border-radius: 0.75rem;
+    background: var(--au-card);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.18);
+  }
+  .au-menu-panel a {
+    display: block;
+    padding: 0.5rem 0.625rem;
+    border-radius: 0.5rem;
+    color: var(--sl-color-white);
+    text-decoration: none;
+    line-height: 1.35;
+  }
+  .au-menu-panel a:hover,
+  .au-menu-panel a[aria-current='page'] {
+    background: var(--sl-color-gray-6);
+  }
+  .au-menu-panel span {
+    display: block;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+    font-weight: 400;
+  }
+  .au-search {
+    margin-inline-start: auto;
+  }
+  @media (min-width: 50rem) {
+    .au-search {
+      flex: 0 1 22rem;
+    }
+    .au-search :global(button[data-open-modal]) {
+      width: 100%;
+    }
+  }
+  .right-group,
+  .social-icons {
+    gap: 1rem;
+    align-items: center;
+  }
+  .social-icons::after {
+    content: '';
+    height: 2rem;
+    border-inline-end: 1px solid var(--sl-color-gray-5);
+  }
+</style>
