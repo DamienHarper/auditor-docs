@@ -11,8 +11,8 @@ const docsPluginIds = ['auditor', 'auditor-bundle', 'auditor-doctrine-provider',
 const frozenVersions = (pluginId) => require(`./${pluginId}_versions.json`);
 
 // Label of the current (unversioned) docs of a plugin: the major following the latest frozen one.
-// The sync-docs.yml workflow of each package freezes (X-1).x when X.0.0 is tagged, so this label
-// follows major releases without any manual edit.
+// The sync-docs.yml workflow of each package reads the published major the same way and freezes it when a tag of
+// the next major is synced, so this label follows major releases without any manual edit.
 const currentVersionLabel = (pluginId) => {
   const [latestFrozen] = frozenVersions(pluginId);
   return latestFrozen ? `${parseInt(latestFrozen, 10) + 1}.x` : '1.x';

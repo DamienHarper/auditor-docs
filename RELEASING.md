@@ -83,9 +83,11 @@ pour pouvoir écrire dans ce repo (`auditor-docs`).
 
 **Aucune action manuelle non plus**, le versioning est géré automatiquement.
 
-Quand le tag poussé est de la forme `X.0.0` (nouveau major) :
+Quand le tag poussé est d'une majeure plus récente que la doc publiée (`X.0.0`, ou le premier tag `X.y.z` synchronisé
+si le run de `X.0.0` a échoué) :
 
-1. Le workflow `sync-docs.yml` détecte le changement de version majeure
+1. Le workflow `sync-docs.yml` détecte le changement de version majeure (la doc publiée est la majeure qui suit la
+   dernière version gelée, `1.x` quand aucune ne l'est)
 2. Il **gèle automatiquement** la version courante via, ex. pour auditor :
    ```bash
    npm run docusaurus -- docs:version:auditor "5.x"
@@ -102,6 +104,18 @@ Quand le tag poussé est de la forme `X.0.0` (nouveau major) :
 > `(X-1).y.z` n'est plus synchronisé (le workflow le saute pour ne pas écraser la doc de la nouvelle majeure) : sa
 > doc n'arrive sur le site qu'en éditant `*_versioned_docs/version-(X-1).x/` à la main. Exemple : provider `1.4.0`
 > puis bundle `7.3.0`, avant `auditor 5.0.0` → provider `2.0.0` → bundle `8.0.0`.
+
+Le workflow refuse ou saute aussi :
+
+- un tag qui n'est pas `X.Y.Z` (lancement manuel avec `2.0.0-rc1`, par exemple) : échec ;
+- un tag qui n'est pas le plus haut de sa majeure (`1.3.2` après `1.4.0`, branche de maintenance) : sauté, la doc
+  publiée reste celle du tag le plus récent ;
+- un tag qui saute une majeure (`3.0.0` alors que la doc publiée est `1.x`) : échec, il faut geler et étiqueter à
+  la main ;
+- un fichier `*_versions.json` illisible : échec.
+
+S'il ne peut pas pousser parce qu'un autre package a poussé entre-temps, il rebase et réessaie ; si un autre run du
+même package a gelé une version entre-temps, il échoue : le relancer.
 
 ---
 
