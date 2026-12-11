@@ -118,6 +118,26 @@ $configuration = new Configuration([
 ]);
 ```
 
+### Ignored Associations
+
+Ignoring an association property also silences its `associate` / `dissociate` entries. This matters for the
+inverse side of a bidirectional relation: when an audited entity owns a collection of children that are not audited
+themselves, every child created, moved or removed would otherwise write an entry on the parent.
+
+```php
+// Invoice::$lines is the inverse side of InvoiceLine::$invoice (ManyToOne), and InvoiceLine is not audited.
+$configuration = new Configuration([
+    'entities' => [
+        App\Entity\Invoice::class => [
+            'ignored_columns' => ['lines'],
+        ],
+    ],
+]);
+```
+
+Only the ignored side is silenced: for a many-to-many relation, the other side is still audited unless it is ignored
+too. The `audited_columns` allowlist does not apply to association entries.
+
 ### Audited Properties (Allowlist)
 
 When only a few properties of an entity matter, list them with `audited_columns` instead of ignoring all the others:
@@ -265,6 +285,11 @@ $configuration = new Configuration([
     ],
 ]);
 ```
+
+In the array form, the viewer is enabled only when `enabled` is the boolean `true`. `page_size` must be an integer:
+another type falls back to the default (50). A value below 1, in the option or `setViewerPageSize()`, is deprecated
+since 2.1 and will throw an exception in 3.0: `0` falls back to the default, a negative value counts as its absolute
+value. `Reader::paginate()` throws an `InvalidArgumentException` (`DH\Auditor\Exception`) on a page size below 1.
 
 ## 🌐 UTF-8 Conversion
 
@@ -418,6 +443,11 @@ $configuration = new Configuration([
   they are: drop them yourself if you no longer need them.
 - `enableAuditFor()` throws a `LogicException` for these entities, instead of a failing flush later on. Entities
   enabled by their configuration and disabled at runtime with `disableAuditFor()` keep their audit table.
+- `enableAuditFor()` and `disableAuditFor()` called before the provider has loaded the attributes (before it is
+  built, or before an auditing service is registered) are applied once they are loaded, also to the entities that
+  only `#[Auditable]` declares; the configuration, attributes included, still decides which entities have an audit
+  table. Enabling that way an entity that `#[Auditable(enabled: false)]` disables is left out, with a warning in the
+  logger of the provider.
 - The `Reader` refuses to query these entities and ignores them when reading a transaction.
 - Entities configured without an `enabled` key are enabled, so they are never skipped.
 
