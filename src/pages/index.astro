@@ -1,0 +1,524 @@
+---
+// Home page: what auditor does, the package to pick for each stack, what every integration ships, the docs for agents.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { Code, TabItem, Tabs } from '@astrojs/starlight/components';
+import { BASE, PACKAGES, pageUrl } from '../lib/packages';
+
+const latest = (id: string) => {
+  const pkg = PACKAGES.find((p) => p.id === id)!;
+  const version = pkg.versions.find((v) => v.latest)!;
+  return { pkg, version, url: pageUrl(pkg, version) };
+};
+
+const stacks = [
+  { ...latest('auditor-bundle'), name: 'Symfony', mark: 'Sf', color: '#0f172a', text: 'Configuration, viewer, history component, retention, export and test assertions.' },
+  { ...latest('auditor-laravel'), name: 'Laravel', mark: 'L', color: '#f05340', text: 'Model discovery, Artisan commands, Gate-based viewer and Blade history component.' },
+  { ...latest('auditor-doctrine-provider'), name: 'Doctrine ORM', mark: 'D', color: '#fc6a31', text: 'Without Symfony: change detection, audit tables, reader and console commands.' },
+  { ...latest('auditor-eloquent-provider'), name: 'Eloquent', mark: 'E', color: '#e0533f', text: 'Without Laravel: standalone Illuminate Database, pivot events included.' },
+];
+const core = latest('auditor');
+const laravel = latest('auditor-laravel');
+
+const doctrine = `use DH\\Auditor\\Attribute\\Auditable;
+use DH\\Auditor\\Attribute\\Mask;
+use Doctrine\\ORM\\Mapping as ORM;
+
+#[ORM\\Entity]
+#[Auditable]
+class Customer
+{
+    #[ORM\\Column]
+    public string $email;
+
+    #[ORM\\Column]
+    #[Mask]
+    public string $iban;
+}`;
+
+const eloquent = `use DH\\Auditor\\Attribute\\Auditable;
+use DH\\Auditor\\Attribute\\Mask;
+use Illuminate\\Database\\Eloquent\\Model;
+
+#[Auditable]
+#[Mask(field: 'iban')]
+class Customer extends Model
+{
+}`;
+
+const features = [
+  { title: 'Same transaction', text: 'Audit rows are written before the COMMIT: no change without its audit, no audit without its change.', icon: '<path d="M12 2 4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6z"/>' },
+  { title: 'Who, from where', text: 'User, firewall, IP, impersonator, and the origin: web request, command, worker.', icon: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>' },
+  { title: 'Privacy by design', text: '<code>#[Mask]</code> hides or hashes sensitive fields, IPs can be anonymized, retention prunes old entries.', icon: '<rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>' },
+  { title: 'A viewer included', text: 'Overview, object histories, actions, users, revisions compare, export. Access control by role.', icon: '<path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/>' },
+  { title: 'Histories that make sense', text: '<code>#[AuditRoot]</code> gathers the changes of an order and its lines in one readable history.', icon: '<circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M6 9v3a6 6 0 0 0 6 6h3"/>' },
+  { title: 'Your database', text: 'MySQL, MariaDB, PostgreSQL, SQLite. JSON diffs, batch inserts, multi-database storage.', icon: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/>' },
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'auditor: the audit log library for PHP applications',
+    description:
+      'Record every insert, update and delete of your Doctrine entities or Eloquent models, who made it and from where, in the same database transaction. Symfony bundle and Laravel package with a built-in viewer.',
+    template: 'splash',
+    tableOfContents: false,
+    pagefind: false,
+  }}
+>
+  <div class="home not-content">
+    <section class="hero">
+      <div>
+        <a class="pill" href={laravel.url}><b>New</b> auditor-laravel {laravel.version.version.replace('.x', '.0')} and the Eloquent provider are out →</a>
+        <h1>The missing <span class="grad">audit log</span><br />for PHP applications.</h1>
+        <p class="sub">
+          Record every insert, update and delete of your Doctrine entities or Eloquent models, who made it and from
+          where, in the same database transaction. Browse it in a built-in viewer.
+        </p>
+        <div class="ctas">
+          <a class="btn primary" href={`${stacks[0].url}/getting-started/installation`}>Get started <span aria-hidden="true">→</span></a>
+          <a class="btn ghost" href="https://github.com/DamienHarper/auditor">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z" /></svg>
+            Star on GitHub
+          </a>
+        </div>
+      </div>
+      <div class="showcase">
+        <Tabs>
+          <TabItem label="Doctrine entity"><Code code={doctrine} lang="php" title="src/Entity/Customer.php" /></TabItem>
+          <TabItem label="Eloquent model"><Code code={eloquent} lang="php" title="app/Models/Customer.php" /></TabItem>
+        </Tabs>
+        <div class="entry" aria-label="An audit entry, as the viewer shows it">
+          <div class="entry-h"><span class="badge">update</span><b>Customer #42</b> by <b>alice</b> · web · 2 minutes ago</div>
+          <table class="diff">
+            <tr><td>email</td><td><span class="old">a.martin@old.example</span> → <span class="new">a.martin@new.example</span></td></tr>
+            <tr><td>iban</td><td><span class="mask">*** → ***</span> <span class="muted">masked</span></td></tr>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="band">
+      <h2>Pick your stack</h2>
+      <p class="lead">One core, two ORM providers, two framework integrations. Start from the framework you use.</p>
+      <div class="stacks">
+        {
+          stacks.map((s) => (
+            <a class="stack" href={s.url}>
+              <span class="logo" style={`background:${s.color}`}>{s.mark}</span>
+              <h3>{s.name}</h3>
+              <code class="pkg">{s.pkg.composer}</code>
+              <p>{s.text}</p>
+              <span class="meta"><span class="ver">{s.version.version}</span><span class="go">Get started →</span></span>
+            </a>
+          ))
+        }
+      </div>
+      <a class="core" href={core.url}>
+        <img src={`${BASE}/img/logo.svg`} alt="" width="40" height="18" />
+        <span><b>auditor</b> <span class="ver">{core.version.version}</span> · the provider-agnostic core: attributes, entries, histories, reader contract. Build your own provider on it.</span>
+        <span class="go">Core docs →</span>
+      </a>
+    </section>
+
+    <section class="band">
+      <h2>Everything an audit trail needs</h2>
+      <p class="lead">Shipped in every integration, documented once in the core concepts.</p>
+      <div class="features">
+        {
+          features.map((f) => (
+            <div class="feat">
+              <span class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" set:html={f.icon} /></span>
+              <h3>{f.title}</h3>
+              <p set:html={f.text} />
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="band">
+      <h2>Docs for humans and for agents</h2>
+      <p class="lead">Every page exists as clean Markdown. Point your coding agent at it.</p>
+      <div class="agents">
+        <ul>
+          <li><span class="tick">✓</span><span><a href={`${BASE}/llms.txt`}><b>llms.txt</b></a> at the root and per package, following <a href="https://llmstxt.org">llmstxt.org</a></span></li>
+          <li><span class="tick">✓</span><span><b>Markdown twin</b> of every page: append <code>.md</code> to its URL</span></li>
+          <li><span class="tick">✓</span><span><b>Copy page</b>, or open it in Claude or ChatGPT, in one click</span></li>
+          <li><span class="tick">✓</span><span><b>Search</b> that runs in your browser: no account, no tracking of what you look for</span></li>
+        </ul>
+        <pre class="term"><span class="pr">$</span> curl -s {new URL(`${BASE}/auditor-bundle/llms.txt`, Astro.site).href}
+<span class="dim"># auditor-bundle {stacks[0].version.version}</span>
+<span class="dim">&gt; Symfony integration. Composer package: damienharper/auditor-bundle.</span>
+
+## Docs
+- [Introduction](…/auditor-bundle.md)
+- [Installation](…/auditor-bundle/getting-started/installation.md)
+- …</pre>
+      </div>
+    </section>
+  </div>
+</StarlightPage>
+
+<style>
+  .home {
+    --au-ink: var(--sl-color-white);
+    --au-muted: var(--sl-color-gray-3);
+    max-width: 76rem;
+    margin-inline: auto;
+  }
+  .home h2 {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--au-ink);
+    margin: 0;
+  }
+  .home h3 {
+    font-size: 1.05rem;
+    font-weight: 650;
+    color: var(--au-ink);
+    margin: 0;
+  }
+  .lead {
+    color: var(--au-muted);
+    margin: 0.4rem 0 1.75rem;
+    font-size: 1.05rem;
+  }
+
+  /* Hero */
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    align-items: center;
+    padding-block: 1rem 3rem;
+  }
+  @media (min-width: 64rem) {
+    .hero {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: 3rem;
+      padding-block: 2.5rem 4rem;
+    }
+  }
+  .pill {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    font-size: 0.85rem;
+    padding: 0.3rem 0.8rem 0.3rem 0.35rem;
+    border: 1px solid var(--au-border);
+    border-radius: 999px;
+    color: var(--au-muted);
+    text-decoration: none;
+    background: var(--au-surface);
+  }
+  .pill b {
+    background: var(--au-gradient);
+    color: #fff;
+    border-radius: 999px;
+    padding: 0.05rem 0.55rem;
+    font-size: 0.75rem;
+  }
+  .pill:hover {
+    color: var(--au-ink);
+  }
+  .hero h1 {
+    font-size: clamp(2.2rem, 4.2vw, 3.1rem);
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    font-weight: 800;
+    color: var(--au-ink);
+    margin: 1.1rem 0 0;
+  }
+  .grad {
+    white-space: nowrap;
+    background: var(--au-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .sub {
+    font-size: 1.15rem;
+    color: var(--au-muted);
+    max-width: 36rem;
+    margin: 1.1rem 0 0;
+  }
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1.2rem;
+    border-radius: 0.6rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .btn.primary {
+    background: var(--au-gradient);
+    color: #fff;
+    box-shadow: 0 6px 20px -8px rgb(10 158 138 / 0.7);
+  }
+  .btn.ghost {
+    border: 1px solid var(--au-border);
+    color: var(--au-ink);
+    background: var(--au-surface);
+  }
+  .btn:hover {
+    filter: brightness(1.08);
+  }
+  .showcase {
+    min-width: 0;
+  }
+  /* The page title of the splash page is the hero: no empty panel above it. */
+  :global(.content-panel:not(:has(h1, .sl-markdown-content))) {
+    display: none;
+  }
+  .showcase :global(starlight-tabs) {
+    margin: 0;
+  }
+  .entry {
+    margin-top: 0.75rem;
+    border: 1px solid var(--au-border);
+    border-radius: 0.6rem;
+    background: var(--au-card);
+    padding: 0.75rem 0.9rem;
+    font-size: 0.875rem;
+  }
+  .entry-h {
+    color: var(--au-muted);
+  }
+  .entry-h b {
+    color: var(--au-ink);
+  }
+  .badge {
+    display: inline-block;
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 0.1rem 0.45rem;
+    border-radius: 0.3rem;
+    margin-inline-end: 0.5rem;
+    color: #b45309;
+    background: rgb(245 158 11 / 0.15);
+  }
+  .diff {
+    display: table;
+    width: 100%;
+    margin: 0.5rem 0 0;
+    border-collapse: collapse;
+    font-family: var(--sl-font-mono);
+    font-size: 0.8rem;
+  }
+  .diff td {
+    border: 0;
+    border-top: 1px solid var(--au-border);
+    padding: 0.35rem 0.5rem 0.35rem 0;
+    background: none;
+  }
+  .diff td:first-child {
+    color: var(--au-muted);
+    width: 4rem;
+  }
+  .old {
+    color: #dc2626;
+    text-decoration: line-through;
+    opacity: 0.85;
+  }
+  .new {
+    color: #059669;
+  }
+  .mask,
+  .muted {
+    color: var(--au-muted);
+  }
+  .muted {
+    font-family: var(--sl-font);
+    font-size: 0.75rem;
+  }
+
+  /* Bands */
+  .band {
+    padding-block: 3rem;
+    border-top: 1px solid var(--au-border);
+  }
+  .stacks {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  }
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.25rem;
+    border: 1px solid var(--au-border);
+    border-radius: 0.8rem;
+    background: var(--au-card);
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.15s, transform 0.15s;
+  }
+  .stack:hover {
+    border-color: var(--sl-color-accent);
+    transform: translateY(-2px);
+  }
+  .stack .logo {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.55rem;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.9rem;
+  }
+  .stack .pkg {
+    font-size: 0.75rem;
+    color: var(--au-muted);
+    background: none;
+    border: 0;
+    padding: 0;
+    overflow-wrap: anywhere;
+  }
+  .stack p {
+    font-size: 0.9rem;
+    color: var(--au-muted);
+    margin: 0;
+    flex: 1;
+  }
+  .meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+  }
+  .ver {
+    font-family: var(--sl-font-mono);
+    font-size: 0.75rem;
+    padding: 0.05rem 0.45rem;
+    border-radius: 0.3rem;
+    border: 1px solid var(--au-border);
+    color: var(--au-muted);
+  }
+  .go {
+    color: var(--sl-color-text-accent);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .core {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1rem;
+    padding: 1rem 1.25rem;
+    border: 1px dashed var(--au-border);
+    border-radius: 0.8rem;
+    color: var(--au-muted);
+    text-decoration: none;
+    font-size: 0.925rem;
+  }
+  .core b {
+    color: var(--au-ink);
+  }
+  .core .go {
+    margin-inline-start: auto;
+  }
+  .core:hover {
+    border-color: var(--sl-color-accent);
+  }
+  @media (max-width: 40rem) {
+    .core {
+      flex-wrap: wrap;
+    }
+    .core .go {
+      margin-inline-start: 0;
+    }
+  }
+  .features {
+    display: grid;
+    gap: 1.25rem 2rem;
+    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  }
+  .feat .ic {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.55rem;
+    color: var(--sl-color-text-accent);
+    background: var(--sl-color-accent-low);
+    margin-bottom: 0.65rem;
+  }
+  .feat .ic svg {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+  .feat p {
+    color: var(--au-muted);
+    font-size: 0.925rem;
+    margin: 0.35rem 0 0;
+  }
+  .agents {
+    display: grid;
+    gap: 2rem;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+  }
+  @media (min-width: 56rem) {
+    .agents {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    }
+  }
+  .agents ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.9rem;
+  }
+  .agents li {
+    display: flex;
+    gap: 0.75rem;
+    color: var(--au-muted);
+  }
+  .agents li b {
+    color: var(--au-ink);
+  }
+  .tick {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.4rem;
+    height: 1.4rem;
+    border-radius: 999px;
+    background: var(--au-gradient);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .term {
+    margin: 0;
+    padding: 1.1rem 1.25rem;
+    border-radius: 0.8rem;
+    background: #0b1220;
+    color: #e2e8f0;
+    font-family: var(--sl-font-mono);
+    font-size: 0.8rem;
+    line-height: 1.65;
+    overflow-x: auto;
+    border: 1px solid rgb(148 163 184 / 0.2);
+  }
+  .term .pr {
+    color: #2dd4bf;
+  }
+  .term .dim {
+    color: #94a3b8;
+  }
+</style>

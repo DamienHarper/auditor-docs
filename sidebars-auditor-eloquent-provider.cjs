@@ -1,10 +1,10 @@
 // @ts-check
 const path = require('path');
-const {onlyExistingDocs} = require('./sidebars-utils');
+const {onlyExistingDocs} = require('./sidebars-utils.cjs');
 
 /** @type {import('@docusaurus/plugin-content-docs').SidebarsConfig} */
 const sidebars = {
-  auditorDoctrineProviderSidebar: onlyExistingDocs(path.join(__dirname, 'docs/auditor-doctrine-provider'), [
+  auditorEloquentProviderSidebar: onlyExistingDocs(path.join(__dirname, 'docs/auditor-eloquent-provider'), [
     {
       type: 'doc',
       id: 'index',
@@ -19,39 +19,44 @@ const sidebars = {
       ],
     },
     {
-      type: 'doc',
-      id: 'providers/doctrine/index',
-      label: 'DoctrineProvider',
-    },
-    {
-      type: 'doc',
-      id: 'providers/doctrine/configuration',
+      type: 'category',
       label: 'Configuration',
+      items: [
+        'configuration/index',
+        'configuration/user-provider',
+        'configuration/security-provider',
+        'configuration/role-checker',
+      ],
     },
     {
       type: 'doc',
-      id: 'providers/doctrine/schema',
+      id: 'providers/eloquent/index',
+      label: 'EloquentProvider',
+    },
+    {
+      type: 'doc',
+      id: 'providers/eloquent/configuration',
+      label: 'Provider Configuration',
+    },
+    {
+      type: 'doc',
+      id: 'providers/eloquent/schema',
       label: 'Schema',
     },
     {
       type: 'doc',
-      id: 'providers/doctrine/attributes',
+      id: 'providers/eloquent/attributes',
       label: 'Attributes',
     },
     {
       type: 'doc',
-      id: 'providers/doctrine/services',
+      id: 'providers/eloquent/services',
       label: 'Services',
     },
     {
       type: 'doc',
-      id: 'providers/doctrine/multi-database',
+      id: 'providers/eloquent/multi-database',
       label: 'Multi-database',
-    },
-    {
-      type: 'doc',
-      id: 'providers/doctrine/performance',
-      label: 'Performance',
     },
     {
       type: 'category',
@@ -60,19 +65,10 @@ const sidebars = {
         'querying/index',
         'querying/entry',
         'querying/filters',
-        'querying/history',
       ],
     },
     'extra-data',
     'contributing',
-    {
-      type: 'category',
-      label: 'Upgrade Guide',
-      items: [
-        'upgrade/index',
-        'upgrade/v2',
-      ],
-    },
   ]),
 };
 module.exports = sidebars;

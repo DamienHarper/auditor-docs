@@ -3,7 +3,7 @@
 // The slugger keeps the invisible U+FE0F, so such a heading gets the id "️-compression" while the docs link to
 // "#-compression". This plugin computes the id from the heading text without U+FE0F; Docusaurus keeps an id that is
 // already set (and still makes duplicates unique). Other headings are left to Docusaurus.
-import GithubSlugger from 'github-slugger';
+import {slug} from 'github-slugger';
 import {toString} from 'mdast-util-to-string';
 import {visit} from 'unist-util-visit';
 
@@ -19,7 +19,7 @@ export default function headingIdsWithoutVariationSelector() {
       VARIATION_SELECTOR.lastIndex = 0;
       heading.data ??= {};
       heading.data.hProperties ??= {};
-      heading.data.hProperties.id ??= GithubSlugger.slug(text.replace(VARIATION_SELECTOR, ''));
+      heading.data.hProperties.id ??= slug(text.replace(VARIATION_SELECTOR, ''));
     });
   };
 }
