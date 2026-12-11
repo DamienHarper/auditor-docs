@@ -109,6 +109,11 @@ body {
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
+/* backdrop-filter makes the navbar the containing block of the fixed mobile sidebar, cut to the navbar height */
+.navbar.navbar-sidebar--show {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
 
 .navbar__brand {
   gap: 0.6rem;
@@ -140,6 +145,13 @@ body {
 }
 .navbar__link:hover { background: rgba(14,186,161,.08); color: var(--ifm-color-primary); }
 .navbar__link--active { color: var(--ifm-color-primary) !important; font-weight: 600; }
+/* Dropdowns (package groups, version): same spacing as the plain links, whose padding is on the link */
+.navbar__item.dropdown { padding-left: 0; padding-right: 0; }
+/* A package group is active while one of its packages is (the theme only marks the package link) */
+.navbar__item.dropdown:has(.dropdown__link--active) > .navbar__package-group {
+  color: var(--ifm-color-primary);
+  font-weight: 600;
+}
 
 /* Champ de recherche navbar */
 .navbar__search-input {
