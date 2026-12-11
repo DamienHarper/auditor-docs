@@ -11,7 +11,7 @@ This guide covers the installation of the auditor-eloquent-provider library.
 | Requirement              | Version  |
 |--------------------------|----------|
 | PHP                      | >= 8.4   |
-| illuminate/database      | 11 or 12 |
+| illuminate/database      | 11 to 13 |
 | illuminate/events        | >= 11.0  |
 | illuminate/container     | >= 11.0  |
 | symfony/event-dispatcher | >= 8.1   |
@@ -51,6 +51,11 @@ When using Laravel, the `illuminate/database` package is already part of the fra
 ```bash
 composer require damienharper/auditor-eloquent-provider
 ```
+
+> [!IMPORTANT]
+> A Laravel application needs **Laravel 13**: `damienharper/auditor` 5 requires Symfony 8.1 components
+> (`symfony/uid`, `symfony/event-dispatcher`), while Laravel 11 and 12 pin Symfony 7.
+> Illuminate Database 11 and 12 remain supported for standalone use.
 
 > [!NOTE]
 > Manual service registration is required — there is no auto-discovered service provider at this time.

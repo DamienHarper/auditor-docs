@@ -44,7 +44,7 @@ $configuration->disable();
 $configuration->enable();
 
 // Check if auditing is enabled
-if ($configuration->isEnabled()) {
+if ($configuration->enabled) {
     // ...
 }
 ```
@@ -52,7 +52,7 @@ if ($configuration->isEnabled()) {
 ### Get Timezone
 
 ```php
-$timezone = $configuration->getTimezone();
+$timezone = $configuration->timezone;
 ```
 
 ## 👤 User Provider

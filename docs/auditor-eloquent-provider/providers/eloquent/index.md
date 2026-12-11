@@ -67,6 +67,13 @@ See [Schema Management](schema.md) for the details and the audit root index.
   together.
 - When the audit entries are stored on another connection (see [Multi-Database](multi-database.md)), they are written
   before the `COMMIT` of the audited connection, but outside its transaction.
+- **Test transactions**: Laravel's `RefreshDatabase` and `DatabaseTransactions` traits wrap each test in a transaction
+  that is never committed. The provider treats it like the database itself, as Laravel's after-commit callbacks do: a
+  change made outside any transaction of the application is written right away, and the changes of a transaction of
+  the application are written when it commits, before its `afterCommit` callbacks run. If writing them fails, the
+  changes of that transaction are rolled back and the exception is thrown, as outside a test. The entries are rolled
+  back with the test when they are stored on a connection the test wraps (not on a connection left out of
+  `connectionsToTransact`).
 
 ## 🏗️ Architecture
 

@@ -63,10 +63,12 @@ CREATE TABLE posts_audit (
 ```
 
 - `old` and `new` are always both present (an insert has `old: null`, a field set to null has `new: null`).
-- A removal has empty `changes`.
+- A generated (incrementing) key is not a change, unless the `audited_columns` of the model list it: the `source` block holds it. A natural key is recorded.
+- A removal has empty `changes`, unless `full_snapshot_on_remove` is on: it then records every audited attribute as `old`, with a null `new` (see [Configuration](configuration.md#-full-snapshot-on-remove)).
 - Associations and dissociations (pivot models) carry `source`, `target`, `is_owning_side` and `join_table` instead of `changes`.
-- `source.label` is the string representation of the model when its class defines `__toString()`, `Class#id` otherwise.
-- The values of a `#[Mask]` field are replaced (see [Attributes](attributes.md#-mask)).
+- `source.label` is the label given by the `entity_label_resolver`, or else the string representation of the model when its class defines `__toString()`, or else `Class#id`.
+- The values of a `#[Mask]` field are replaced (see [Attributes](attributes.md#-mask)), the values of a `#[DiffLabel]` field are `{"value": …, "label": …}` (see [Attributes](attributes.md#-difflabel)).
+- A JSON field is recorded as a deep diff, listed under `deep_diffs` (see [Configuration](configuration.md#-json-deep-diffs)).
 
 ### The `blame` column
 
@@ -88,7 +90,7 @@ neither user, IP, firewall nor blame context.
 
 ### The audit root index
 
-When an audited model declares audit roots (`#[AuditRoot]` or the `roots` entity option), `updateAuditSchema()` also
+When an audited model declares audit roots (`#[AuditRoot]`, the `roots` entity option or a `root_resolver`), `updateAuditSchema()` also
 creates a `{table_prefix}audit_root` table in each storage. It indexes the entries under their roots, so that the
 history of a root also shows the changes made to its satellites:
 
@@ -103,6 +105,7 @@ history of a root also shows the changes made to its satellites:
 | `created_at`     | DATETIME(6)   | When the entry was created                               |
 
 A root is indexed once per model and transaction, however many entries the model has in that transaction.
+`RootIndexRebuilder` indexes existing entries (see [Rebuilding the index](attributes.md#rebuilding-the-index)).
 
 ### Upgrading a legacy audit table
 
@@ -189,7 +192,8 @@ $config = new Configuration([
 
 When you add `#[Auditable]` to a new model and add it to the configuration:
 
-1. Call `$schemaManager->updateAuditSchema()` to create the new audit table.
+1. Call `$schemaManager->updateAuditSchema()` to create the new audit table (a model disabled by its configuration
+   gets none with the `skip_disabled_entities` option, see [Configuration](configuration.md#-skipping-disabled-entities)).
 
 ### Removing an Audited Model
 
@@ -207,6 +211,8 @@ When you add `#[Auditable]` to a new model and add it to the configuration:
 
 - Native `JSON` column type is used for `diffs`, `extra_data` and `blame`
 - InnoDB engine is recommended for transactional integrity
+- On MariaDB, the [`compression`](configuration.md#-compression) option stores `diffs` and `extra_data` as compressed
+  columns (`JSON COMPRESSED`); MySQL has no column compression
 
 ### PostgreSQL
 
@@ -218,12 +224,96 @@ When you add `#[Auditable]` to a new model and add it to the configuration:
 > [!NOTE]
 > SQLite supports JSON operations natively from version 3.38+. Older versions store JSON as TEXT. SQLite is recommended for development and testing only.
 
+## 🧹 Retention, snapshots and export
+
+Three services work on the audit tables. They write nothing on their own: call them from a command or a scheduled job
+(auditor-laravel wraps them in Artisan commands).
+
+### Retention: `RetentionPruner`
+
+```php
+use DH\Auditor\Provider\Eloquent\Persistence\Retention\RetentionPruner;
+
+$pruner = new RetentionPruner($provider);
+$entities = $pruner->getAuditableEntities();     // every model with an audit table
+$policies = $pruner->getPolicies($entities);     // throws once, listing every invalid policy
+$defaultCutoff = $pruner->now()->sub(new \DateInterval('P12M'));
+
+foreach ($entities as $entity) {
+    // returns the DELETE statements, parameters inlined; nothing is deleted with $dryRun = true
+    $statements = $pruner->pruneEntity($entity, $policies[$entity] ?? null, $defaultCutoff, dryRun: false);
+}
+```
+
+An entry is deleted when it is older than the model `max_age` (or, without one, than the default cutoff; no cutoff at
+all keeps every entry), or when it is not among the `max_entries` most recent entries of the model (ties on the
+creation date broken by id). Dates are compared in the `timezone` of auditor. The rows of the
+[audit root index](#the-audit-root-index) whose entry is gone are deleted with the entries. Models that share a
+database table share an audit table: the policy of one of them applies to all their entries.
+
+### Snapshots: `Snapshotter`
+
+The history of a model that existed before auditing starts with its first change. A snapshot records its current state
+as an `insert` entry flagged with `"snapshot": true` in the diffs:
+
+```php
+use DH\Auditor\Provider\Eloquent\Auditing\Snapshot\Snapshotter;
+
+$snapshotter = new Snapshotter($provider);
+$snapshotter->count(Post::class);                // rows to read
+$result = $snapshotter->snapshot(Post::class, batchSize: 500, force: false, dryRun: false, onBatch: static function (int $read, int $snapshotted): void {
+    // progress
+});
+$result->snapshotted;                            // entries written (or that would be, in a dry run)
+$result->skipped();                              // models that already have an audit history
+```
+
+The rows are read by key, without the global scopes of the model (soft deleted rows included). The attributes are
+recorded as stored (foreign keys as they are), with the usual ignored columns, masks and labels; a generated key is left
+out of the changes, as for an insert. Each batch is written in its own database transaction of the storage connection,
+with multi-row `INSERT` statements and one transaction id, under the current blame context. Models that already have an
+entry are skipped unless `force` is `true`. Pass `dryRun: true` to count without writing.
+
+### Export: `AuditExporter`
+
+```php
+use DH\Auditor\Provider\Eloquent\Persistence\Export\AuditExporter;
+
+$stream = fopen('audit.ndjson', 'w');
+$count = new AuditExporter($provider)->export(
+    static fn (string $data) => fwrite($stream, $data),
+    format: 'ndjson',                            // or 'json' (one array), 'csv' (diffs and extra data as JSON)
+    entities: [Post::class],                     // every model the user may view when empty
+    objectId: null,
+    from: new \DateTimeImmutable('2026-01-01'),
+    to: null,
+    blameId: null,
+    anonymize: true,                             // leaves the user, impersonator, IP and context out
+);
+```
+
+The entries are read through the `Reader` (the `view` roles and the `read_scope` option apply), model after model, most
+recent first, and hydrated one at a time. An unknown format or a model named in `entities` that cannot be read throws
+before anything is written; without `entities`, the models the current user may not view are left out. Each entry is
+written as `Entry::toArray()`.
+
+- `from` and `to` are converted to the timezone of the auditor, in which the entries are stored.
+- CSV follows RFC 4180 (quotes doubled, no escape character: `fgetcsv($handle, escape: '')` reads it back). An export
+  without any entry writes nothing, not even the header line. Cells are written as they are: a value starting with `=`,
+  `+`, `-` or `@` (a user name, a field value) may be read as a formula by a spreadsheet, so import the file as text.
+- `to` is compared to the microsecond: to include a whole day, pass the end of the day
+  (`->setTime(23, 59, 59, 999_999)`).
+- PDO MySQL buffers the whole result set of a query by default: to keep the memory flat on a large table, give the
+  storage connection `PDO::MYSQL_ATTR_USE_BUFFERED_QUERY => false` (in its `options`).
+
 ## ⚡ Performance Considerations
 
 1. **Indexed columns** - `type`, `transaction_id`, `created_at`, `(object_id, type)` and `(blame_id, created_at)` are indexed at creation time
 2. **JSON storage** - Use native JSON types (MySQL, PostgreSQL) for the best query performance on `diffs`
-3. **Archiving** - Implement a periodic cleanup or archiving strategy for high-volume applications
+3. **Archiving** - Prune old entries on a schedule with [`RetentionPruner`](#retention-retentionpruner), or export them first
 4. **Separate database** - Consider storing audits in a dedicated database to avoid impacting your application's performance
+5. **Batch INSERT** - The [`batch_size`](configuration.md#-batch-insert) option writes the entries of a transaction with
+   multi-row `INSERT` statements
 
 ---
 

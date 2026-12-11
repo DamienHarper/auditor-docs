@@ -124,14 +124,14 @@ When reading audit entries:
 $audits = $reader->createQuery(Post::class)->execute();
 
 foreach ($audits as $entry) {
-    echo 'IP Address: ' . $entry->getIp();
-    echo 'Context:    ' . $entry->getUserFirewall();
+    echo 'IP Address: ' . $entry->ip;           // ?string, shortcut to $entry->blame['ip']
+    echo 'Context:    ' . $entry->userFirewall; // ?string, shortcut to $entry->blame['user_firewall']
 }
 ```
 
 ## 🌐 IP Address Format
 
-The `ip` column supports both IPv4 and IPv6 addresses (max 45 characters):
+The IP address is stored as `ip` in the `blame` JSON column, as returned by the security provider. Both IPv4 and IPv6 addresses are supported:
 
 - IPv4: `192.168.1.1`
 - IPv6: `2001:0db8:85a3:0000:0000:8a2e:0370:7334`

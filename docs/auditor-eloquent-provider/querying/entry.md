@@ -92,6 +92,14 @@ The `diffs` column holds an envelope: `source` (summary of the model) and `chang
 }
 ```
 
+With `full_snapshot_on_remove`, `changes` holds every audited attribute before the deletion:
+```json
+{
+  "source":  { "id": 42, "class": "App\\Model\\Post", "label": "Hello auditor!", "table": "posts" },
+  "changes": { "title": { "new": null, "old": "Hello auditor!" }, "body": { "new": null, "old": "Some text" } }
+}
+```
+
 **`associate` / `dissociate`** (`getDiffs()` returns the whole diff)
 ```json
 {
