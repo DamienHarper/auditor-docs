@@ -1,0 +1,62 @@
+---
+// Mark of a package in a tile: the logo of its framework or ORM (src/lib/brands.ts), the auditor mark for the core.
+import { BRANDS } from '../lib/brands';
+
+interface Props {
+  id: string;
+  size?: string;
+}
+const { id, size = '2rem' } = Astro.props;
+const brand = BRANDS[id];
+---
+
+{
+  brand && (
+    <span class="pkg-icon" style={`--size:${size};color:${brand.color}`} aria-hidden="true">
+      <svg viewBox={brand.viewBox} fill="currentColor" class:list={[id === 'auditor' && 'wide']}>
+        {brand.paths.map((d) => <path d={d} />)}
+      </svg>
+      {brand.badge && (
+        <svg class="badge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <ellipse cx="12" cy="5" rx="9" ry="3" />
+          <path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5" />
+          <path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3" />
+        </svg>
+      )}
+    </span>
+  )
+}
+
+<style>
+  .pkg-icon {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--size);
+    height: var(--size);
+    border-radius: calc(var(--size) * 0.26);
+    border: 1px solid color-mix(in srgb, currentColor 22%, var(--au-border));
+    background: color-mix(in srgb, currentColor 9%, var(--au-surface));
+  }
+  .pkg-icon > svg {
+    width: 58%;
+    height: 58%;
+  }
+  .pkg-icon > svg.wide {
+    width: 78%;
+    height: 78%;
+  }
+  .pkg-icon > .badge {
+    position: absolute;
+    right: -12%;
+    bottom: -12%;
+    width: 46%;
+    height: 46%;
+    padding: 6%;
+    border-radius: 999px;
+    background: var(--au-card);
+    border: 1px solid var(--au-border);
+    color: var(--sl-color-gray-2);
+  }
+</style>

@@ -4,17 +4,11 @@
 import MobileMenuFooter from 'virtual:starlight/components/MobileMenuFooter';
 import SidebarPersister from '@astrojs/starlight/components/SidebarPersister.astro';
 import SidebarSublist from '@astrojs/starlight/components/SidebarSublist.astro';
+import PackageIcon from './PackageIcon.astro';
 import { locate, pageUrl, PACKAGES, sameOrIndex } from '../lib/packages';
 
 const { sidebar, id } = Astro.locals.starlightRoute;
 const where = locate(id);
-const initials: Record<string, string> = {
-  auditor: 'Co',
-  'auditor-bundle': 'Sf',
-  'auditor-laravel': 'Lv',
-  'auditor-doctrine-provider': 'Do',
-  'auditor-eloquent-provider': 'El',
-};
 ---
 
 {
@@ -22,7 +16,7 @@ const initials: Record<string, string> = {
     <div class="au-switch">
       <details class="au-pkg" data-au-menu>
         <summary>
-          <span class="au-icon" aria-hidden="true">{initials[where.pkg.id]}</span>
+          <PackageIcon id={where.pkg.id} />
           <span class="au-name">
             <strong>{where.pkg.label}</strong>
             <span>{where.pkg.short}</span>
@@ -32,7 +26,7 @@ const initials: Record<string, string> = {
         <div class="au-panel">
           {PACKAGES.map((p) => (
             <a href={pageUrl(p, p.versions.find((v) => v.latest)!)} aria-current={p.id === where.pkg.id ? 'true' : undefined}>
-              <span class="au-icon" aria-hidden="true">{initials[p.id]}</span>
+              <PackageIcon id={p.id} size="1.75rem" />
               <span class="au-name"><strong>{p.label}</strong><span>{p.short}</span></span>
             </a>
           ))}
@@ -95,18 +89,6 @@ const initials: Record<string, string> = {
     border: 1px solid var(--au-border);
     border-radius: 0.75rem;
     background: var(--au-surface);
-  }
-  .au-icon {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 2rem;
-    height: 2rem;
-    border-radius: 0.5rem;
-    background: var(--au-gradient);
-    color: #fff;
-    font-size: 0.75rem;
-    font-weight: 800;
   }
   .au-name {
     flex: 1;

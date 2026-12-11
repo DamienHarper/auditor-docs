@@ -2,6 +2,7 @@
 // Home page: what auditor does, the package to pick for each stack, what every integration ships, the docs for agents.
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { Code, TabItem, Tabs } from '@astrojs/starlight/components';
+import PackageIcon from '../components/PackageIcon.astro';
 import { BASE, PACKAGES, pageUrl } from '../lib/packages';
 
 const latest = (id: string) => {
@@ -11,10 +12,10 @@ const latest = (id: string) => {
 };
 
 const stacks = [
-  { ...latest('auditor-bundle'), name: 'Symfony', mark: 'Sf', color: '#0f172a', text: 'Configuration, viewer, history component, retention, export and test assertions.' },
-  { ...latest('auditor-laravel'), name: 'Laravel', mark: 'L', color: '#f05340', text: 'Model discovery, Artisan commands, Gate-based viewer and Blade history component.' },
-  { ...latest('auditor-doctrine-provider'), name: 'Doctrine ORM', mark: 'D', color: '#fc6a31', text: 'Without Symfony: change detection, audit tables, reader and console commands.' },
-  { ...latest('auditor-eloquent-provider'), name: 'Eloquent', mark: 'E', color: '#e0533f', text: 'Without Laravel: standalone Illuminate Database, pivot events included.' },
+  { ...latest('auditor-bundle'), name: 'Symfony', text: 'Configuration, viewer, history component, retention, export and test assertions.' },
+  { ...latest('auditor-laravel'), name: 'Laravel', text: 'Model discovery, Artisan commands, Gate-based viewer and Blade history component.' },
+  { ...latest('auditor-doctrine-provider'), name: 'Doctrine ORM', text: 'Without Symfony: change detection, audit tables, reader and console commands.' },
+  { ...latest('auditor-eloquent-provider'), name: 'Eloquent', text: 'Without Laravel: standalone Illuminate Database, pivot events included.' },
 ];
 const core = latest('auditor');
 const laravel = latest('auditor-laravel');
@@ -104,7 +105,7 @@ const features = [
         {
           stacks.map((s) => (
             <a class="stack" href={s.url}>
-              <span class="logo" style={`background:${s.color}`}>{s.mark}</span>
+              <PackageIcon id={s.pkg.id} size="2.75rem" />
               <h3>{s.name}</h3>
               <code class="pkg">{s.pkg.composer}</code>
               <p>{s.text}</p>
@@ -114,7 +115,7 @@ const features = [
         }
       </div>
       <a class="core" href={core.url}>
-        <img src={`${BASE}/img/logo.svg`} alt="" width="40" height="18" />
+        <PackageIcon id="auditor" size="2.75rem" />
         <span><b>auditor</b> <span class="ver">{core.version.version}</span> · the provider-agnostic core: attributes, entries, histories, reader contract. Build your own provider on it.</span>
         <span class="go">Core docs →</span>
       </a>
@@ -367,16 +368,6 @@ const features = [
   .stack:hover {
     border-color: var(--sl-color-accent);
     transform: translateY(-2px);
-  }
-  .stack .logo {
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: 0.55rem;
-    display: grid;
-    place-items: center;
-    color: #fff;
-    font-weight: 800;
-    font-size: 0.9rem;
   }
   .stack .pkg {
     font-size: 0.75rem;
