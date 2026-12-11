@@ -462,12 +462,15 @@ This library is released under the [MIT License](https://opensource.org/licenses
 - 🌐 **Built-in viewer** - Web interface at `/audit` telling each action as a readable phrase, compare revisions, link to it from your pages
 - 📜 **Histories across entities** - The history of a business object and of the entities attached to it, in the viewer or in your own pages (`<twig:DhAuditor:History>`)
 - 📤 **Export** - Stream audit entries as NDJSON, JSON or CSV (`/audit/export`)
+- 🕵️ **Access log** - Tell who read or exported the audit: one Monolog line per viewer or export request, without filter values (opt-in `viewer.access_log`)
+- 🛡️ **IP anonymization** - Record anonymized client IPs (`anonymize_ip`)
 - 🧭 **Blame contexts** - Record how a change was made (console command, Messenger message, import…)
 - 🗑️ **Scheduled retention** - Prune old audit entries with Symfony Scheduler
 - 🖥️ **Console support** - Tracks changes made via console commands
 - 🌍 **Internationalization** - Translations for 9 languages
 - ⚙️ **YAML configuration** - Simple configuration via `dh_auditor.yaml`
 - 📦 **Extra Data** - Attach custom contextual data to audit entries via event listeners
+- 🧪 **Test assertions** - Assert in your application tests what the audit recorded (`AuditAssertionsTrait`)
 
 ### 🏗️ Architecture Overview
 
@@ -516,6 +519,7 @@ flowchart TB
 | ConsoleUserProvider | (internal)                     | Tracks console command as user        |
 | ViewerController    | (internal)                     | Web UI for audit logs                 |
 | RoutingLoader       | (internal)                     | Loads viewer routes                   |
+| ViewerAccessListener | (internal)                    | Access log of the viewer (opt-in)     |
 
 ### 📋 Version Compatibility
 
@@ -531,6 +535,7 @@ flowchart TB
 - ⚙️ [Configuration Reference](configuration/index.md)
 - 🔧 [Customization](customization/index.md)
 - 👁️ [Audit Viewer](viewer/index.md)
+- 🧪 [Testing](testing.md)
 - ⬆️ [Upgrade Guides](upgrade/index.md)
 
 ### 🔗 Related Projects
@@ -1621,6 +1626,9 @@ This guide covers the installation of auditor-bundle in a Symfony application.
 | `ext-intl`                | *       |
 
 Tested with PHP 8.4, 8.5 and 8.6, and Symfony 8.1 and 8.2.
+
+Optional: `symfony/ux-twig-component` >= 3.8, for the `<twig:DhAuditor:History>` component (see
+[Histories](../customization/histories.md#-in-the-pages-of-your-application)).
 
 #### Previous Versions
 
@@ -15032,6 +15040,7 @@ dh_auditor:
     timezone: 'UTC'                         # Timezone for audit timestamps
     user_provider: 'dh_auditor.user_provider'
     security_provider: 'dh_auditor.security_provider'
+    anonymize_ip: false                     # Store 192.168.1.0 for 192.168.1.42
     role_checker: 'dh_auditor.role_checker'
     extra_data_provider: ~                  # Service adding extra data to audit entries (opt-in)
 
@@ -15113,6 +15122,23 @@ dh_auditor:
 
 > [!TIP]
 > See [Security Provider Customization](../customization/security-provider.md) for creating custom providers.
+
+#### anonymize_ip
+
+| Type   | Default | Description                                               |
+|--------|---------|-----------------------------------------------------------|
+| `bool` | `false` | Anonymize the client IP recorded by the security provider |
+
+The client IP returned by the security provider, built-in or custom, is then recorded through `IpUtils::anonymize()`:
+the last byte of an IPv4 address and the last 8 bytes of an IPv6 address are set to zero (`192.168.1.42` is stored as `192.168.1.0`); an
+IPv4-mapped IPv6 address is treated as IPv4 (`::ffff:192.168.1.42` is stored as `::ffff:192.168.1.0`). A client address
+that is not an IP (`unix:` behind a socket) is recorded as it is. The IP addresses recorded before are left as they
+are.
+
+```yaml
+dh_auditor:
+    anonymize_ip: true
+```
 
 #### role_checker
 
@@ -15521,6 +15547,7 @@ dh_auditor:
 |-------------|--------|---------|---------------------|
 | `enabled`   | `bool` | `false` | Enable the viewer   |
 | `page_size` | `int`  | `50`    | Actions per page of the lists of actions; revisions per page of the revisions of an object; default entries per page of the `<twig:DhAuditor:History>` component |
+| `access_log` | `bool` | `false` | Log each request of the viewer and of the export (`auditor` channel), see [Access Log](../viewer/index.md#access-log) |
 | `activity_graph` | `array` | | Activity graph of the overview (`enabled`, `days`, `layout`, `cache`), see [Activity Graph](../viewer/index.md#-activity-graph) |
 
 #### retention
@@ -17145,10 +17172,10 @@ The templates of the bundle, and the partials of `History/` you may override, re
 
 The `<twig:DhAuditor:History>` component shows the history of an object in your own pages, next to its form for
 instance: the actions on the object and on the entities attached to it, told as phrases, most recent first. It needs
-`symfony/ux-twig-component`; the bundle only registers it when the package is installed.
+`symfony/ux-twig-component` 3.8 or later; the bundle only registers it when the package is installed.
 
 ```bash
-composer require symfony/ux-twig-component
+composer require symfony/ux-twig-component:^3.8
 ```
 
 ```twig
@@ -17316,6 +17343,9 @@ The default `SecurityProvider`:
 
 - ✅ Gets client IP from the current `Request`
 - ✅ Gets firewall name from `FirewallMap`
+
+With [`anonymize_ip: true`](../configuration/index.md#anonymize_ip), the client IP returned by the security
+provider, this one or a custom one, is anonymized (`192.168.1.42` is stored as `192.168.1.0`).
 
 #### RoleChecker
 
@@ -17745,6 +17775,10 @@ public function __invoke(): array
     ];
 }
 ```
+
+With [`anonymize_ip: true`](../configuration/index.md#anonymize_ip), the client IP returned by the security provider,
+this one or a custom one, is recorded through `IpUtils::anonymize()` (`192.168.1.42` is stored as `192.168.1.0`): a
+custom provider has nothing to do for it.
 
 ### 🔧 Creating a Custom Provider
 
@@ -18241,6 +18275,61 @@ class CompositeUserProvider implements UserProviderInterface
 - 🧭 [Blame Context](blame-context.md) - Record how a change was made (import, command, Messenger message…)
 - 🔒 [Security Provider](security-provider.md) - Customize IP/context detection
 - 🛡️ [Role Checker](role-checker.md) - Customize access control
+
+---
+
+## Testing
+
+> **Assert in your tests what the audit recorded**
+
+`DH\AuditorBundle\Test\AuditAssertionsTrait` reads the audit entries written by the code under test. It reads the
+reader from `static::getContainer()`: use it in a `KernelTestCase` or a `WebTestCase`.
+
+```php
+use App\Entity\User;
+use DH\AuditorBundle\Test\AuditAssertionsTrait;
+use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+
+final class RenameUserTest extends KernelTestCase
+{
+    use AuditAssertionsTrait;
+
+    public function testRename(): void
+    {
+        // ... rename user 42 from "John" to "Jane" and flush
+
+        self::assertAuditCount(1, User::class, 42, 'update');
+        self::assertAuditFieldChanged(User::class, 42, 'name', 'John', 'Jane');
+    }
+}
+```
+
+| Method | Description |
+|---|---|
+| `getAuditEntries(string $entity, int\|string\|null $id = null, ?string $type = null)` | Entries of an entity, most recent first, optionally of one object and of one type (`insert`, `update`, `remove`, `associate`, `dissociate`) |
+| `assertAuditCount(int $expected, string $entity, int\|string\|null $id = null, ?string $type = null)` | Number of these entries |
+| `assertAuditFieldChanged(string $entity, int\|string $id, string $field, mixed $old, mixed $new)` | The most recent entry of the object that changed `$field` recorded it from `$old` to `$new` |
+
+Both assertions take an optional last `$message` argument.
+
+- The entries are read from the audit tables of the Doctrine provider of the container, without the role checks nor
+  the `read_scope`: a test does not need a logged-in user to read them.
+- With single table inheritance, only the entries of the given class are read (`Car::class` does not read the
+  entries of `Bike::class`).
+- The values are compared as they are stored in the diff: a `#[DiffLabel]` value is an array with `value` and
+  `label`, a `#[Mask]` value is masked, a date is a string. The keys of array values are compared in any order.
+- `assertAuditFieldChanged()` skips the `associate` and `dissociate` entries, which are not field changes.
+- An entity that is not audited, or has no audit table, fails the assertions with a clear message.
+- A JSON field whose change is recorded as a deep diff has no old and new values: `assertAuditFieldChanged()` fails
+  on it. Read its entry with `getAuditEntries()` and `$entry->getDiffs()`.
+- The audit entries of a flush are written when its database transaction commits: assert after the flush.
+
+### DAMA DoctrineTestBundle
+
+With [DAMA DoctrineTestBundle](https://github.com/dmaicher/doctrine-test-bundle), each test runs in a transaction that
+is rolled back at its end and never committed. The assertions still see the entries: DAMA turns the transactions of
+the application into savepoints, and the auditor middleware writes the entries when the transaction of the
+application commits, before DAMA releases its savepoint. They are rolled back with the rest of the test.
 
 ---
 
@@ -18932,7 +19021,23 @@ None of these features exists in 7.x. They are all optional: a 7.x configuration
 #### Export
 
 `/audit/export` streams audit entries as NDJSON, JSON or CSV, filtered by entity, object, period or user, optionally
-anonymized, and restricted to the entities the user can view. See [Export](../viewer/index.md#-export).
+anonymized, and restricted to the entities the user can view. Like the viewer, it returns a 404 while auditor is
+disabled. See [Export](../viewer/index.md#-export).
+
+Since 8.1 (with auditor-doctrine-provider 2.1), the CSV follows RFC 4180 (read it with `fgetcsv($handle, escape: '')`),
+`from` and `to` are read in the timezone of the auditor, a `to` date without a time includes the whole day, and a
+`from` date later than the `to` date is refused (400).
+
+#### Access log and IP anonymization
+
+`viewer.access_log: true` logs one line per request of the viewer and of the export (Monolog, `auditor` channel):
+the page, the status (denied requests included), the user and the impersonator, the client IP, and the query
+parameters without the values of the filters. It is an application log, not an audit of reads. See
+[Access Log](../viewer/index.md#access-log).
+
+`anonymize_ip: true` records the client IP anonymized (`192.168.1.42` is stored as `192.168.1.0`), whatever the
+security provider, in the audit entries and in the access log. See
+[anonymize_ip](../configuration/index.md#anonymize_ip).
 
 #### Initial snapshot: `audit:snapshot`
 
@@ -18984,6 +19089,12 @@ Audit entries can be pruned on a schedule with Symfony Scheduler, per entity (`r
 `retention.max_entries`, or `#[Auditable(maxAge: …, maxEntries: …)]`), with an optional default. Disabled by default;
 it needs `symfony/scheduler`, `symfony/messenger` and `dragonmantank/cron-expression`. See
 [retention](../configuration/index.md#retention).
+
+#### Client IP anonymization
+
+The opt-in [`anonymize_ip`](../configuration/index.md#anonymize_ip) option records the client IP through
+`IpUtils::anonymize()` (`192.168.1.42` is stored as `192.168.1.0`, the last 8 bytes of an IPv6 address are zeroed),
+whatever the security provider, built-in or custom. Entries recorded before are left as they are.
 
 #### Doctrine provider options
 
@@ -19249,7 +19360,7 @@ revisions, so that the comparison can be moved along the history.
 | `format`    | `ndjson` (default, recommended for large exports), `json` or `csv`           |
 | `entity`    | Entity to export (`App-Entity-User`); all the entities the user can view when omitted |
 | `id`        | Object ID                                                                    |
-| `from`, `to`| Creation date range (ISO 8601, e.g. `2026-01-01`)                            |
+| `from`, `to`| Creation date range (ISO 8601, e.g. `2026-01-01`), see below                 |
 | `blame_id`  | User ID                                                                      |
 | `anonymize` | `1` to remove the user (ID, name, class, firewall, impersonator) and the IP address |
 
@@ -19260,6 +19371,15 @@ revisions, so that the comparison can be moved along the history.
 Each entry carries the blame as flat fields: `blame_id`, `blame_user`, `blame_user_fqdn`, `blame_user_firewall`,
 `blame_impersonator_id`, `blame_impersonator` and `blame_impersonator_fqdn` (the user who impersonated the author, if
 any), `ip` and `blame_via`.
+
+`from` and `to` are read in the timezone of the auditor (`timezone` option), in which the entries are stored; a date
+with an offset is converted to it (`2026-01-01T00:00:00+02:00`, written `2026-01-01T00:00:00%2B02:00` in a URL, where
+`+` stands for a space). A `to` date without a time (`2026-12-31`) includes the whole day; a `from` date later than the
+`to` date is refused (400).
+
+The CSV follows RFC 4180: a quote inside a cell is doubled and the backslash is no escape character (read it with
+`fgetcsv($handle, escape: '')`). Cells are written as they are: a value that starts with `=`, `+`, `-` or `@` may be
+taken for a formula by a spreadsheet, so import the file as text.
 
 The export follows the same access rules as the viewer (see [Access Control](#-access-control)): an entity the user
 cannot view is refused, or left out when no entity is given. From the command line, the provider's `audit:export`
@@ -19443,6 +19563,60 @@ The rule must match the path the viewer is imported at: with `prefix: /admin`, w
 > only when the current user can open it: the entity must be audited and its `view` roles granted.
 > Otherwise it is displayed as plain text. Templates can apply the same rule with the
 > `dh_auditor_is_viewable(entity)` Twig function (an entity object or class name).
+
+#### Access Log
+
+The access log tells who read or exported the audit: one line per request of the viewer and of the export, at the
+`info` level, in the `auditor` channel with MonologBundle. It is off by default:
+
+```yaml
+dh_auditor:
+    providers:
+        doctrine:
+            viewer:
+                enabled: true
+                access_log: true
+```
+
+`access_log` must be a boolean (an environment variable is refused).
+
+```
+Audit viewer request: dh_auditor_export {"route":"dh_auditor_export","route_params":[],"query":{"format":"csv","entity":"App-Entity-User","from":"***"},"unknown_params":0,"status":200,"user":"admin@example.com","impersonator":null,"ip":"192.168.1.42"}
+```
+
+The context holds:
+
+- `route` and `route_params`: the page (the entity, the object id, the transaction or the user it shows);
+- `query`: the parameters of the query string that the viewer and the export read, with the values of the filters
+  replaced with `***`. Only values from a closed set are kept: `format`, `anonymize`, `attached`, `what`, `type`,
+  `origin`, `when`, `sort` and `page` when the value is one they accept, `entity` when it names an audited entity. A
+  searched value, or a value that `#[Mask]` keeps out of the audit, never reaches the log;
+- `unknown_params`: the number of the other parameters, whose names are not logged either;
+- `status`: the status code of the response. A request denied by an `access_control` rule or by the `view` roles is
+  logged (`401`, `403`, or the redirection to the login page). For an export, the status is known when the download
+  starts: a `200` does not tell that the stream ended without error. Nothing is logged while auditor is disabled;
+- `user`: the user identifier, null for an anonymous request; `impersonator`: the identifier of the user who
+  impersonates it (`switch_user`), null otherwise;
+- `ip`: the client IP given by the `security_provider`, as in the audit entries: anonymized when
+  [`anonymize_ip`](../configuration/index.md#anonymize_ip) is on.
+
+To keep these lines apart, route the channel to a handler of its own:
+
+```yaml
+# config/packages/monolog.yaml
+monolog:
+    channels: [auditor]
+    handlers:
+        audit_access:
+            type: stream
+            path: '%kernel.logs_dir%/audit_access.log'
+            level: info
+            channels: [auditor]
+```
+
+> [!NOTE]
+> The access log is an application log, written by Monolog: nothing goes to the audit tables, and reads of the audited
+> entities themselves (outside the viewer, or through the `<twig:DhAuditor:History>` component) are not logged.
 
 ### 🔗 URL Format
 
@@ -19661,7 +19835,8 @@ dh_auditor:
             viewer: false
 ```
 
-Routes are not registered, `/audit` returns 404.
+Routes are not registered, `/audit` returns 404. While auditor itself is disabled (`dh_auditor.enabled: false`, or
+`Configuration::disable()` at runtime), the viewer and the export both return 404.
 
 ---
 
