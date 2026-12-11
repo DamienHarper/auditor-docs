@@ -1,8 +1,13 @@
-# Introduction
-
-> > **Eloquent ORM provider for the auditor audit-log library**
-
+---
+title: "auditor-eloquent-provider"
+package: damienharper/auditor-eloquent-provider
+version: 1.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-eloquent-provider
+source: https://github.com/DamienHarper/auditor-eloquent-provider/blob/main/docs/index.md
+---
 # auditor-eloquent-provider
+
+> **Eloquent ORM provider for the auditor audit-log library**
 
 [![Latest Stable Version](https://poser.pugx.org/damienharper/auditor-eloquent-provider/v/stable)](https://packagist.org/packages/damienharper/auditor-eloquent-provider)
 [![License](https://poser.pugx.org/damienharper/auditor-eloquent-provider/license)](https://packagist.org/packages/damienharper/auditor-eloquent-provider)
@@ -124,12 +129,12 @@ The EloquentProvider supports the following RDBMS:
 
 ## Quick Links
 
-- [Installation Guide](getting-started/installation.md)
-- [Quick Start](getting-started/quick-start.md)
-- [Configuration Reference](configuration/index.md)
-- [EloquentProvider](providers/eloquent/index.md)
-- [Querying Audits](querying/index.md)
-- [Extra Data](extra-data.md)
+- [Installation Guide](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/getting-started/installation.md)
+- [Quick Start](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/getting-started/quick-start.md)
+- [Configuration Reference](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/configuration.md)
+- [EloquentProvider](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent.md)
+- [Querying Audits](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/querying.md)
+- [Extra Data](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/extra-data.md)
 
 ## Related Projects
 

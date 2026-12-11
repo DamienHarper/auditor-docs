@@ -1,6 +1,12 @@
+---
+title: "Role Checker Configuration"
+description: "Restrict who can read audit log entries with a role checker callable, combined with the #[Security] attribute, and handle the AccessDeniedException it triggers."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor/configuration/role-checker
+source: https://github.com/DamienHarper/auditor/blob/master/docs/configuration/role-checker.md
+---
 # Role Checker Configuration
-
-> Restrict who can read audit log entries with a role checker callable, combined with the #[Security] attribute, and handle the AccessDeniedException it triggers.
 
 > **Control access to audit logs with fine-grained permissions**
 
@@ -227,6 +233,6 @@ $configuration = new Configuration([
 
 ## Related
 
-- 🏷️ [Security Attribute](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/attributes#-security)
-- 👤 [User Provider Configuration](user-provider.md)
-- 🔐 [Security Provider Configuration](security-provider.md)
+- 🏷️ [Security Attribute](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/attributes.md#-security)
+- 👤 [User Provider Configuration](https://damienharper.github.io/auditor-docs/auditor/configuration/user-provider.md)
+- 🔐 [Security Provider Configuration](https://damienharper.github.io/auditor-docs/auditor/configuration/security-provider.md)

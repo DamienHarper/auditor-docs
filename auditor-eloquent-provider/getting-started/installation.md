@@ -1,6 +1,13 @@
+---
+title: "Installation"
+package: damienharper/auditor-eloquent-provider
+version: 1.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/getting-started/installation
+source: https://github.com/DamienHarper/auditor-eloquent-provider/blob/main/docs/getting-started/installation.md
+---
 # Installation
 
-> > **Install auditor-eloquent-provider using Composer**
+> **Install auditor-eloquent-provider using Composer**
 
 This guide covers the installation of the auditor-eloquent-provider library.
 
@@ -42,7 +49,7 @@ The provider can be used without Laravel via the Illuminate Database `Capsule` m
 composer require illuminate/database illuminate/events
 ```
 
-See the [Quick Start Guide](quick-start.md) for a complete standalone setup example.
+See the [Quick Start Guide](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/getting-started/quick-start.md) for a complete standalone setup example.
 
 ## 🌐 Laravel Integration
 
@@ -77,6 +84,6 @@ The library automatically installs the following dependencies:
 
 ## Next Steps
 
-- 🚀 [Quick Start Guide](quick-start.md) - Set up auditing in your project
-- ⚙️ [Configuration](../configuration/index.md) - Configure auditor for your needs
-- 🗄️ [EloquentProvider](../providers/eloquent/index.md) - Learn about the provider
+- 🚀 [Quick Start Guide](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/getting-started/quick-start.md) - Set up auditing in your project
+- ⚙️ [Configuration](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/configuration.md) - Configure auditor for your needs
+- 🗄️ [EloquentProvider](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent.md) - Learn about the provider

@@ -1,9 +1,16 @@
+---
+title: "Blame Context"
+package: damienharper/auditor-laravel
+version: 1.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-laravel/customization/blame-context
+source: https://github.com/DamienHarper/auditor-laravel/blob/main/docs/customization/blame-context.md
+---
 # Blame Context
 
-> > **Record how a change was made: an Artisan command, a queued job, an import…**
+> **Record how a change was made: an Artisan command, a queued job, an import…**
 
 A blame context is written in the `via` key of the `blame` JSON of every audit entry, next to the user. See the core
-[Blame Context](https://damienharper.github.io/auditor-docs/auditor/configuration/blame-context) page for the model.
+[Blame Context](https://damienharper.github.io/auditor-docs/auditor/configuration/blame-context.md) page for the model.
 
 ## 🧭 Pushing a context
 
@@ -36,7 +43,7 @@ emptied at the start of every request, task and tick, so a context left behind d
 
 Every command runs in a `console` context labelled with the command name: its audit entries get
 `"via": {"type": "console", "label": "app:import-users"}`, and the command name is the blamed user (see
-[User Provider](user-provider.md#-console-commands)). A command run with `Artisan::call()` from another one is blamed
+[User Provider](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/user-provider.md#-console-commands)). A command run with `Artisan::call()` from another one is blamed
 until it ends, then the outer command again. A command run with `Artisan::call()` from an HTTP request or a queued job
 is not: its changes keep the user and the context of the caller. Contexts that a command pushed and left on the stack
 are dropped when it ends.
@@ -55,7 +62,7 @@ The changes a worker makes while it processes a job are blamed on the user who d
   ends.
 
 The user is stored with the job until it is processed, and in the failed jobs table if it fails. Set
-[`blame_job_dispatcher`](../configuration/index.md#blame_job_dispatcher) to `false` to keep it out: jobs then still run
+[`blame_job_dispatcher`](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration.md#blame_job_dispatcher) to `false` to keep it out: jobs then still run
 in a `queue` context, blamed on the worker command.
 
 Jobs run synchronously (the `sync` connection, `dispatch_sync()`) are not affected: they keep the context and the user
@@ -71,5 +78,5 @@ $entry->via; // ['type' => 'import', 'label' => 'Import batch #42', 'data' => ['
 
 ## 🚀 Next Steps
 
-- 👤 [User Provider](user-provider.md) - Custom user identification
-- 📦 [Extra Data](extra-data.md) - Attach additional context to audit entries
+- 👤 [User Provider](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/user-provider.md) - Custom user identification
+- 📦 [Extra Data](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/extra-data.md) - Attach additional context to audit entries

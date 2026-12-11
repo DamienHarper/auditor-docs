@@ -1,6 +1,12 @@
+---
+title: "Storage Configuration"
+description: "Configure where audit entries are stored: table naming, a separate audit database with several entity managers, storage mapper and schema updates."
+package: damienharper/auditor-bundle
+version: 8.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-bundle/configuration/storage
+source: https://github.com/DamienHarper/auditor-bundle/blob/master/docs/configuration/storage.md
+---
 # Storage Configuration
-
-> Configure where audit entries are stored: table naming, a separate audit database with several entity managers, storage mapper and schema updates.
 
 > **Configure audit storage, including multi-database setups**
 
@@ -254,6 +260,6 @@ flowchart LR
 
 ## 🚀 Next Steps
 
-- ⚙️ [Configuration Reference](index.md) - All options
-- ⬆️ [Upgrade Guide](../upgrade/index.md) - Managing audit tables
-- 🔧 [Customization](../customization/index.md) - Custom providers
+- ⚙️ [Configuration Reference](https://damienharper.github.io/auditor-docs/auditor-bundle/configuration.md) - All options
+- ⬆️ [Upgrade Guide](https://damienharper.github.io/auditor-docs/auditor-bundle/upgrade.md) - Managing audit tables
+- 🔧 [Customization](https://damienharper.github.io/auditor-docs/auditor-bundle/customization.md) - Custom providers

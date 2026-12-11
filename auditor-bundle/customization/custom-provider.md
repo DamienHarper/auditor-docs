@@ -1,6 +1,12 @@
+---
+title: "Custom Audit Provider"
+description: "Register a custom auditor provider in a Symfony application with the dh_auditor.provider service tag, alone or next to the Doctrine ORM provider."
+package: damienharper/auditor-bundle
+version: 8.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-bundle/customization/custom-provider
+source: https://github.com/DamienHarper/auditor-bundle/blob/master/docs/customization/custom-provider.md
+---
 # Custom Audit Provider
-
-> Register a custom auditor provider in a Symfony application with the dh_auditor.provider service tag, alone or next to the Doctrine ORM provider.
 
 > **Register a custom provider with the bundle using a single service tag**
 

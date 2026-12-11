@@ -1,6 +1,12 @@
+---
+title: "Querying Audits"
+description: "Querying audit log entries: the provider-agnostic AuditReaderInterface of the core (criteria, cursor pages) and the richer readers, queries and filters of each provider."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor/querying
+source: https://github.com/DamienHarper/auditor/blob/master/docs/querying/index.md
+---
 # Querying Audits
-
-> Querying audit log entries: the provider-agnostic AuditReaderInterface of the core (criteria, cursor pages) and the richer readers, queries and filters of each provider.
 
 Each provider implements its own reader and filter system, adapted to its storage. On top of
 them, the core defines a small **provider-agnostic read contract**, `AuditReaderInterface`, for
@@ -64,7 +70,7 @@ Providers that implement a reader expose at minimum:
 The **auditor-doctrine-provider** package ships a full Reader and filter system backed by
 Doctrine DBAL.
 
-→ **[Querying Audits (auditor-doctrine-provider)](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying)**
+→ **[Querying Audits (auditor-doctrine-provider)](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying.md)**
 
 Highlights:
 
@@ -80,7 +86,7 @@ Highlights:
 | History of a root and its satellites | `Reader::createRootQuery()` |
 | Last change of fields | `Reader::getLastChanges()` |
 
-The core turns the entries a reader returns into actions and changes: see [Histories](../history.md).
+The core turns the entries a reader returns into actions and changes: see [Histories](https://damienharper.github.io/auditor-docs/auditor/history.md).
 
 ## Other providers
 

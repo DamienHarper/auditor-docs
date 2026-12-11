@@ -1,6 +1,13 @@
+---
+title: "Services"
+package: damienharper/auditor-eloquent-provider
+version: 1.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/services
+source: https://github.com/DamienHarper/auditor-eloquent-provider/blob/main/docs/providers/eloquent/services.md
+---
 # Services
 
-> > **AuditingService and StorageService — the building blocks of the EloquentProvider**
+> **AuditingService and StorageService — the building blocks of the EloquentProvider**
 
 The EloquentProvider relies on two types of services: **AuditingService** (source of changes) and **StorageService** (destination of audit entries).
 
@@ -125,7 +132,7 @@ $provider->registerStorageService(
 ```
 
 > [!NOTE]
-> See [Multi-Database](multi-database.md) for a complete guide including the `storage_mapper` callback.
+> See [Multi-Database](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/multi-database.md) for a complete guide including the `storage_mapper` callback.
 
 ## 🔎 Retrieving Services
 
@@ -189,6 +196,6 @@ $this->app->terminating(function () {
 
 ## Next Steps
 
-- 🗄️ [Multi-Database Setup](multi-database.md)
-- 🛠️ [Schema Management](schema.md)
-- ⚙️ [Configuration Reference](configuration.md)
+- 🗄️ [Multi-Database Setup](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/multi-database.md)
+- 🛠️ [Schema Management](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/schema.md)
+- ⚙️ [Configuration Reference](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/configuration.md)

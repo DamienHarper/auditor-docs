@@ -1,6 +1,13 @@
+---
+title: "Installation"
+package: damienharper/auditor-laravel
+version: 1.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-laravel/getting-started/installation
+source: https://github.com/DamienHarper/auditor-laravel/blob/main/docs/getting-started/installation.md
+---
 # Installation
 
-> > **Install auditor-laravel in your Laravel application**
+> **Install auditor-laravel in your Laravel application**
 
 This guide covers the installation of auditor-laravel in a Laravel application.
 
@@ -106,7 +113,7 @@ php artisan vendor:publish --tag=auditor-assets --force
 ```
 
 To customise its pages, publish the Blade views to `resources/views/vendor/auditor/` (`--tag=auditor-views`) and its
-texts to `lang/vendor/auditor/` (`--tag=auditor-translations`). See [Audit Viewer](../viewer/index.md).
+texts to `lang/vendor/auditor/` (`--tag=auditor-translations`). See [Audit Viewer](https://damienharper.github.io/auditor-docs/auditor-laravel/viewer.md).
 
 ## ✅ Verification
 
@@ -166,8 +173,8 @@ When running auditor inside **Laravel Queue workers**, the database connection m
 
 ## 🚀 Next Steps
 
-- 🏁 [Quick Start](quick-start.md) - Audit your first model, query the logs
-- ⚙️ [Configuration Reference](../configuration/index.md) - All configuration options
-- 🏷️ [Entity Attributes](../configuration/attributes.md) - Configure models with PHP attributes
-- 👁️ [Audit Viewer](../viewer/index.md) - Using the web interface
-- 🔧 [Customization](../customization/index.md) - Custom providers
+- 🏁 [Quick Start](https://damienharper.github.io/auditor-docs/auditor-laravel/getting-started/quick-start.md) - Audit your first model, query the logs
+- ⚙️ [Configuration Reference](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration.md) - All configuration options
+- 🏷️ [Entity Attributes](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration/attributes.md) - Configure models with PHP attributes
+- 👁️ [Audit Viewer](https://damienharper.github.io/auditor-docs/auditor-laravel/viewer.md) - Using the web interface
+- 🔧 [Customization](https://damienharper.github.io/auditor-docs/auditor-laravel/customization.md) - Custom providers

@@ -1,6 +1,12 @@
+---
+title: "Customization"
+description: "Overview of the customizable services of auditor-bundle: user provider, security provider, role checker, console user tracking and other extension points."
+package: damienharper/auditor-bundle
+version: 8.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-bundle/customization
+source: https://github.com/DamienHarper/auditor-bundle/blob/master/docs/customization/index.md
+---
 # Customization
-
-> Overview of the customizable services of auditor-bundle: user provider, security provider, role checker, console user tracking and other extension points.
 
 > **Customize the bundle's providers for your specific needs**
 
@@ -17,7 +23,7 @@ The bundle uses three providers that can be customized:
 | Role Checker      | Checks if user can view entity audits | `dh_auditor.role_checker`       |         
 
 To record *how* a change was made (an import, a console command, a Messenger message…), see
-[Blame Context](blame-context.md).
+[Blame Context](https://damienharper.github.io/auditor-docs/auditor-bundle/customization/blame-context.md).
 
 ```mermaid
 flowchart LR
@@ -51,7 +57,7 @@ The default `SecurityProvider`:
 - ✅ Gets client IP from the current `Request`
 - ✅ Gets firewall name from `FirewallMap`
 
-With [`anonymize_ip: true`](../configuration/index.md#anonymize_ip), the client IP returned by the security
+With [`anonymize_ip: true`](https://damienharper.github.io/auditor-docs/auditor-bundle/configuration.md#anonymize_ip), the client IP returned by the security
 provider, this one or a custom one, is anonymized (`192.168.1.42` is stored as `192.168.1.0`).
 
 ### RoleChecker
@@ -99,10 +105,10 @@ This is handled by `ConsoleEventSubscriber` and requires no configuration.
 
 ## 📚 Customization Guides
 
-- 👤 [User Provider](user-provider.md) - Custom user identification
-- 🔒 [Security Provider](security-provider.md) - Custom IP/context detection
-- 🛡️ [Role Checker](role-checker.md) - Custom access control
-- 📦 [Extra Data](extra-data.md) - Attach additional data to audit entries
-- 🏷️ [Diff Label Resolvers](diff-label-resolvers.md) - Human-readable labels in audit diffs
-- 🌳 [Histories](histories.md) - History of an object across entities, last change of a field, field labels, the `<twig:DhAuditor:History>` component
-- 🔌 [Custom Provider](custom-provider.md) - Register a custom audit backend via tag
+- 👤 [User Provider](https://damienharper.github.io/auditor-docs/auditor-bundle/customization/user-provider.md) - Custom user identification
+- 🔒 [Security Provider](https://damienharper.github.io/auditor-docs/auditor-bundle/customization/security-provider.md) - Custom IP/context detection
+- 🛡️ [Role Checker](https://damienharper.github.io/auditor-docs/auditor-bundle/customization/role-checker.md) - Custom access control
+- 📦 [Extra Data](https://damienharper.github.io/auditor-docs/auditor-bundle/customization/extra-data.md) - Attach additional data to audit entries
+- 🏷️ [Diff Label Resolvers](https://damienharper.github.io/auditor-docs/auditor-bundle/customization/diff-label-resolvers.md) - Human-readable labels in audit diffs
+- 🌳 [Histories](https://damienharper.github.io/auditor-docs/auditor-bundle/customization/histories.md) - History of an object across entities, last change of a field, field labels, the `<twig:DhAuditor:History>` component
+- 🔌 [Custom Provider](https://damienharper.github.io/auditor-docs/auditor-bundle/customization/custom-provider.md) - Register a custom audit backend via tag

@@ -1,6 +1,13 @@
+---
+title: "Querying Audits"
+package: damienharper/auditor-eloquent-provider
+version: 1.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/querying
+source: https://github.com/DamienHarper/auditor-eloquent-provider/blob/main/docs/querying/index.md
+---
 # Querying Audits
 
-> > **Read and query audit entries with the Reader and Query APIs**
+> **Read and query audit entries with the Reader and Query APIs**
 
 This guide covers how to read and query audit entries using the `Reader` and `Query` APIs.
 
@@ -57,8 +64,8 @@ $query = $reader->createQuery(App\Model\Post::class, [
 | `blame_id`         | `int\|string\|array`    | `null`  | Filter by user ID(s) who made changes     |
 | `user_id`          | `int\|string\|array`    | `null`  | Alias for `blame_id`                      |
 | `transaction_id`   | `string\|array`         | `null`  | Filter by transaction id(s) (ULID)        |
-| `changed_field`    | `string\|list<string>`  | `null`  | Entries whose diff touches this field, or one of these fields (see [ChangedFieldFilter](filters.md#-changedfieldfilter)) |
-| `blame_origin`     | `string\|BlameOrigin\|array` | `null` | Entries made from these origins (see [BlameOriginFilter](filters.md#-blameoriginfilter)) |
+| `changed_field`    | `string\|list<string>`  | `null`  | Entries whose diff touches this field, or one of these fields (see [ChangedFieldFilter](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/querying/filters.md#-changedfieldfilter)) |
+| `blame_origin`     | `string\|BlameOrigin\|array` | `null` | Entries made from these origins (see [BlameOriginFilter](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/querying/filters.md#-blameoriginfilter)) |
 | `root`             | `array\|null`           | `null`  | `[rootClass, rootId, paths?]`: only the entries indexed under an audit root |
 | `page`             | `int\|null`             | `1`     | Page number (1-based)                     |
 | `page_size`        | `int\|null`             | `50`    | Number of entries per page                |
@@ -192,7 +199,7 @@ foreach ($byEntity as $entityClass => $entries) {
 
 ## 🌳 History of an Audit Root
 
-When models declare audit roots (see [`#[AuditRoot]`](../providers/eloquent/attributes.md#-auditroot)), the history of
+When models declare audit roots (see [`#[AuditRoot]`](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/attributes.md#-auditroot)), the history of
 a root holds its own entries and those of every model indexed under it:
 
 ```php
@@ -401,7 +408,7 @@ $query->addFilter(new DateRangeFilter(
 $entries = $query->execute();
 ```
 
-See [Filters Reference](filters.md) for all available filters.
+See [Filters Reference](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/querying/filters.md) for all available filters.
 
 ## 📦 Working with Entries
 
@@ -427,7 +434,7 @@ foreach ($entries as $entry) {
 }
 ```
 
-See [Entry Reference](entry.md) for a complete description.
+See [Entry Reference](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/querying/entry.md) for a complete description.
 
 ## 🔐 Access Control
 
@@ -447,6 +454,6 @@ try {
 
 ## Next Steps
 
-- 🔧 [Filters Reference](filters.md)
-- 📦 [Entry Reference](entry.md)
-- 💡 [Extra Data](../extra-data.md)
+- 🔧 [Filters Reference](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/querying/filters.md)
+- 📦 [Entry Reference](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/querying/entry.md)
+- 💡 [Extra Data](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/extra-data.md)

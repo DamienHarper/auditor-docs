@@ -1,6 +1,12 @@
+---
+title: "Quick Start Guide"
+description: "Set up the auditor core in plain PHP: create the Configuration and the Auditor, register a provider and mark entities with #[Auditable] and related attributes."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor/getting-started/quick-start
+source: https://github.com/DamienHarper/auditor/blob/master/docs/getting-started/quick-start.md
+---
 # Quick Start Guide
-
-> Set up the auditor core in plain PHP: create the Configuration and the Auditor, register a provider and mark entities with #[Auditable] and related attributes.
 
 > **Set up the auditor core and connect a provider**
 
@@ -55,7 +61,7 @@ $auditor->registerProvider($provider);
 
 | Provider | Package | Storage |
 |----------|---------|---------|
-| DoctrineProvider | [auditor-doctrine-provider](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider) | Doctrine ORM / DBAL |
+| DoctrineProvider | [auditor-doctrine-provider](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider.md) | Doctrine ORM / DBAL |
 
 ## 3️⃣ Mark Entities as Auditable
 
@@ -100,13 +106,13 @@ see your provider's documentation for details.
 From this point, every flush that touches an auditable entity will produce an audit entry.
 Refer to your provider's quick start for schema setup and reading audit entries back:
 
-→ **[DoctrineProvider Quick Start](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/getting-started/quick-start)**
+→ **[DoctrineProvider Quick Start](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/getting-started/quick-start.md)**
 
 ---
 
 ## What's Next?
 
-- ⚙️ [Configuration Reference](../configuration/index.md) — Global options (user provider, security, role checker)
-- 🏷️ [Attributes Reference](../api/index.md#-attributes) — `#[Auditable]`, `#[Ignore]`, `#[Security]`, `#[DiffLabel]`
-- 🔌 [Providers](../providers/doctrine/index.md) — Available providers
-- 🔍 [Querying Audits](../querying/index.md) — Reading audit entries
+- ⚙️ [Configuration Reference](https://damienharper.github.io/auditor-docs/auditor/configuration.md) — Global options (user provider, security, role checker)
+- 🏷️ [Attributes Reference](https://damienharper.github.io/auditor-docs/auditor/api.md#-attributes) — `#[Auditable]`, `#[Ignore]`, `#[Security]`, `#[DiffLabel]`
+- 🔌 [Providers](https://damienharper.github.io/auditor-docs/auditor/providers/doctrine.md) — Available providers
+- 🔍 [Querying Audits](https://damienharper.github.io/auditor-docs/auditor/querying.md) — Reading audit entries

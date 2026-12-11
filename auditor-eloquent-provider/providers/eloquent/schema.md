@@ -1,6 +1,13 @@
+---
+title: "Schema Management"
+package: damienharper/auditor-eloquent-provider
+version: 1.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/schema
+source: https://github.com/DamienHarper/auditor-eloquent-provider/blob/main/docs/providers/eloquent/schema.md
+---
 # Schema Management
 
-> > **Create and manage audit tables in your database**
+> **Create and manage audit tables in your database**
 
 This guide covers how to create and manage audit tables using the `SchemaManager`.
 
@@ -45,7 +52,7 @@ CREATE TABLE posts_audit (
 | `discriminator`  | VARCHAR(255)  | Reserved (model class, for future inheritance support)                      |
 | `transaction_id` | CHAR(26)      | ULID shared by every entry of the same database transaction                 |
 | `diffs`          | JSON          | Change data: `source` (summary of the model) and `changes`, see below       |
-| `extra_data`     | JSON          | Custom extra data (see [Extra Data](../../extra-data.md))                   |
+| `extra_data`     | JSON          | Custom extra data (see [Extra Data](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/extra-data.md))                   |
 | `blame_id`       | VARCHAR(255)  | Identifier of the user who made the change                                  |
 | `blame`          | JSON          | Who and how: `username`, `user_fqdn`, `user_firewall`, `ip`, plus `impersonator` and `via` when set |
 | `created_at`     | DATETIME(6)   | When the audit entry was created (to the microsecond)                       |
@@ -64,11 +71,11 @@ CREATE TABLE posts_audit (
 
 - `old` and `new` are always both present (an insert has `old: null`, a field set to null has `new: null`).
 - A generated (incrementing) key is not a change, unless the `audited_columns` of the model list it: the `source` block holds it. A natural key is recorded.
-- A removal has empty `changes`, unless `full_snapshot_on_remove` is on: it then records every audited attribute as `old`, with a null `new` (see [Configuration](configuration.md#-full-snapshot-on-remove)).
+- A removal has empty `changes`, unless `full_snapshot_on_remove` is on: it then records every audited attribute as `old`, with a null `new` (see [Configuration](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/configuration.md#-full-snapshot-on-remove)).
 - Associations and dissociations (pivot models) carry `source`, `target`, `is_owning_side` and `join_table` instead of `changes`.
 - `source.label` is the label given by the `entity_label_resolver`, or else the string representation of the model when its class defines `__toString()`, or else `Class#id`.
-- The values of a `#[Mask]` field are replaced (see [Attributes](attributes.md#-mask)), the values of a `#[DiffLabel]` field are `{"value": …, "label": …}` (see [Attributes](attributes.md#-difflabel)).
-- A JSON field is recorded as a deep diff, listed under `deep_diffs` (see [Configuration](configuration.md#-json-deep-diffs)).
+- The values of a `#[Mask]` field are replaced (see [Attributes](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/attributes.md#-mask)), the values of a `#[DiffLabel]` field are `{"value": …, "label": …}` (see [Attributes](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/attributes.md#-difflabel)).
+- A JSON field is recorded as a deep diff, listed under `deep_diffs` (see [Configuration](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/configuration.md#-json-deep-diffs)).
 
 ### The `blame` column
 
@@ -105,7 +112,7 @@ history of a root also shows the changes made to its satellites:
 | `created_at`     | DATETIME(6)   | When the entry was created                               |
 
 A root is indexed once per model and transaction, however many entries the model has in that transaction.
-`RootIndexRebuilder` indexes existing entries (see [Rebuilding the index](attributes.md#rebuilding-the-index)).
+`RootIndexRebuilder` indexes existing entries (see [Rebuilding the index](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/attributes.md#rebuilding-the-index)).
 
 ### Upgrading a legacy audit table
 
@@ -193,7 +200,7 @@ $config = new Configuration([
 When you add `#[Auditable]` to a new model and add it to the configuration:
 
 1. Call `$schemaManager->updateAuditSchema()` to create the new audit table (a model disabled by its configuration
-   gets none with the `skip_disabled_entities` option, see [Configuration](configuration.md#-skipping-disabled-entities)).
+   gets none with the `skip_disabled_entities` option, see [Configuration](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/configuration.md#-skipping-disabled-entities)).
 
 ### Removing an Audited Model
 
@@ -211,7 +218,7 @@ When you add `#[Auditable]` to a new model and add it to the configuration:
 
 - Native `JSON` column type is used for `diffs`, `extra_data` and `blame`
 - InnoDB engine is recommended for transactional integrity
-- On MariaDB, the [`compression`](configuration.md#-compression) option stores `diffs` and `extra_data` as compressed
+- On MariaDB, the [`compression`](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/configuration.md#-compression) option stores `diffs` and `extra_data` as compressed
   columns (`JSON COMPRESSED`); MySQL has no column compression
 
 ### PostgreSQL
@@ -312,13 +319,13 @@ written as `Entry::toArray()`.
 2. **JSON storage** - Use native JSON types (MySQL, PostgreSQL) for the best query performance on `diffs`
 3. **Archiving** - Prune old entries on a schedule with [`RetentionPruner`](#retention-retentionpruner), or export them first
 4. **Separate database** - Consider storing audits in a dedicated database to avoid impacting your application's performance
-5. **Batch INSERT** - The [`batch_size`](configuration.md#-batch-insert) option writes the entries of a transaction with
+5. **Batch INSERT** - The [`batch_size`](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/configuration.md#-batch-insert) option writes the entries of a transaction with
    multi-row `INSERT` statements
 
 ---
 
 ## Next Steps
 
-- 🔍 [Querying Audits](../../querying/index.md)
-- 🗄️ [Multi-Database Setup](multi-database.md)
-- 💡 [Extra Data](../../extra-data.md)
+- 🔍 [Querying Audits](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/querying.md)
+- 🗄️ [Multi-Database Setup](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/multi-database.md)
+- 💡 [Extra Data](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/extra-data.md)

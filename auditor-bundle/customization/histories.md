@@ -1,14 +1,20 @@
+---
+title: "Histories"
+description: "Show the history of a business object across entities: audit roots, root queries, field labels, phrases, Twig functions and the History Twig component."
+package: damienharper/auditor-bundle
+version: 8.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-bundle/customization/histories
+source: https://github.com/DamienHarper/auditor-bundle/blob/master/docs/customization/histories.md
+---
 # Histories
-
-> Show the history of a business object across entities: audit roots, root queries, field labels, phrases, Twig functions and the History Twig component.
 
 > **Show users the history of a business object and who changed each field**
 
 auditor 5.0 and its Doctrine provider can gather the audit entries of an object and of the entities attached to it
 (a property listing with its features, publications and visits), group them into actions, and tell who changed a
 field last. This page covers what the bundle wires; the concepts are in the
-[auditor](https://damienharper.github.io/auditor-docs/auditor/history) and
-[provider](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying/history) documentation.
+[auditor](https://damienharper.github.io/auditor-docs/auditor/history.md) and
+[provider](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying/history.md) documentation.
 
 ## 🌳 Declaring roots
 
@@ -454,7 +460,7 @@ instead of `bundles/dhauditor/app.css` (the path below is relative to `assets/st
 ```
 
 `viewer.css` brings the bundle templates as sources, the `dh-*` design tokens of `theme.css` (see
-[Theme](../viewer/index.md#-theme)), the form controls and the bars of the activity graph. The dark values of the
+[Theme](https://damienharper.github.io/auditor-docs/auditor-bundle/viewer.md#-theme)), the form controls and the bars of the activity graph. The dark values of the
 tokens apply under a `dark` class on an ancestor. A page that follows `prefers-color-scheme` without such a class
 copies the `.dark` block of `theme.css` into a `@media (prefers-color-scheme: dark) { :root { … } }` rule. To blend
 the component into a shadcn/ui theme, map the tokens onto yours, in either way:

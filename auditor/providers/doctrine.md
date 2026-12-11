@@ -1,6 +1,12 @@
+---
+title: "DoctrineProvider"
+description: "Doctrine ORM support for auditor lives in the separate auditor-doctrine-provider package since 5.0: what it supports and where its documentation is."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor/providers/doctrine
+source: https://github.com/DamienHarper/auditor/blob/master/docs/providers/doctrine/index.md
+---
 # DoctrineProvider
-
-> Doctrine ORM support for auditor lives in the separate auditor-doctrine-provider package since 5.0: what it supports and where its documentation is.
 
 DoctrineProvider adds Doctrine ORM support to `auditor`. It automatically tracks insertions,
 updates, deletions and many-to-many association changes, and persists audit entries in
@@ -13,7 +19,7 @@ application.
 > The built-in `DoctrineProvider` (namespace `DH\Auditor\Provider\Doctrine\`) was **removed**
 > in auditor 5.0.
 >
-> Use the standalone **[auditor-doctrine-provider](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider)** package — it is a drop-in replacement
+> Use the standalone **[auditor-doctrine-provider](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider.md)** package — it is a drop-in replacement
 > with the same namespace and feature set.
 
 ## What it supports

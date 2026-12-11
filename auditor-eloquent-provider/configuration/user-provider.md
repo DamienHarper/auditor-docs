@@ -1,6 +1,13 @@
+---
+title: "User Provider Configuration"
+package: damienharper/auditor-eloquent-provider
+version: 1.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/configuration/user-provider
+source: https://github.com/DamienHarper/auditor-eloquent-provider/blob/main/docs/configuration/user-provider.md
+---
 # User Provider Configuration
 
-> > **Identify who made changes to audited models**
+> **Identify who made changes to audited models**
 
 The user provider is responsible for identifying who made changes to audited Eloquent models.
 
@@ -202,5 +209,5 @@ transaction. Long-running processes (queue workers) must call `reset()` on the s
 
 ## Related
 
-- 🔐 [Security Provider Configuration](security-provider.md)
-- 🛡️ [Role Checker Configuration](role-checker.md)
+- 🔐 [Security Provider Configuration](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/configuration/security-provider.md)
+- 🛡️ [Role Checker Configuration](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/configuration/role-checker.md)

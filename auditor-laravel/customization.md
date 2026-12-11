@@ -1,6 +1,13 @@
+---
+title: "Customization"
+package: damienharper/auditor-laravel
+version: 1.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-laravel/customization
+source: https://github.com/DamienHarper/auditor-laravel/blob/main/docs/customization/index.md
+---
 # Customization
 
-> > **Customize the package's providers for your specific needs**
+> **Customize the package's providers for your specific needs**
 
 This section covers how to customize the package's providers.
 
@@ -82,9 +89,9 @@ The default `RoleChecker`:
 
 ## 📚 Customization Guides
 
-- 👤 [User Provider](user-provider.md) - Custom user identification
-- 🌐 [Security Provider](security-provider.md) - Custom IP and context detection
-- 🛡️ [Role Checker](role-checker.md) - Custom access control
-- 📦 [Extra Data](extra-data.md) - Attach additional data to audit entries
-- 🧭 [Blame Context](blame-context.md) - Record how a change was made: a command, a queued job, an import…
-- 🏷️ [Diff Label Resolvers](diff-label-resolvers.md) - Readable labels next to the values, and labels of the models
+- 👤 [User Provider](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/user-provider.md) - Custom user identification
+- 🌐 [Security Provider](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/security-provider.md) - Custom IP and context detection
+- 🛡️ [Role Checker](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/role-checker.md) - Custom access control
+- 📦 [Extra Data](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/extra-data.md) - Attach additional data to audit entries
+- 🧭 [Blame Context](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/blame-context.md) - Record how a change was made: a command, a queued job, an import…
+- 🏷️ [Diff Label Resolvers](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/diff-label-resolvers.md) - Readable labels next to the values, and labels of the models

@@ -1,6 +1,12 @@
+---
+title: "User Provider"
+description: "Customize how the user who made a change is identified in audit entries with a UserProviderInterface service, and how console commands are blamed."
+package: damienharper/auditor-bundle
+version: 8.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-bundle/customization/user-provider
+source: https://github.com/DamienHarper/auditor-bundle/blob/master/docs/customization/user-provider.md
+---
 # User Provider
-
-> Customize how the user who made a change is identified in audit entries with a UserProviderInterface service, and how console commands are blamed.
 
 > **Customize how the current user is identified in audit entries**
 
@@ -277,6 +283,6 @@ class CompositeUserProvider implements UserProviderInterface
 
 ## 🚀 Next Steps
 
-- 🧭 [Blame Context](blame-context.md) - Record how a change was made (import, command, Messenger message…)
-- 🔒 [Security Provider](security-provider.md) - Customize IP/context detection
-- 🛡️ [Role Checker](role-checker.md) - Customize access control
+- 🧭 [Blame Context](https://damienharper.github.io/auditor-docs/auditor-bundle/customization/blame-context.md) - Record how a change was made (import, command, Messenger message…)
+- 🔒 [Security Provider](https://damienharper.github.io/auditor-docs/auditor-bundle/customization/security-provider.md) - Customize IP/context detection
+- 🛡️ [Role Checker](https://damienharper.github.io/auditor-docs/auditor-bundle/customization/role-checker.md) - Customize access control

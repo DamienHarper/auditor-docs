@@ -1,12 +1,18 @@
+---
+title: "Blame Context"
+description: "Record how a change was made (an import, a console command, a Messenger message) in audit entries with BlameContextStack and the Messenger middleware."
+package: damienharper/auditor-bundle
+version: 8.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-bundle/customization/blame-context
+source: https://github.com/DamienHarper/auditor-bundle/blob/master/docs/customization/blame-context.md
+---
 # Blame Context
-
-> Record how a change was made (an import, a console command, a Messenger message) in audit entries with BlameContextStack and the Messenger middleware.
 
 > **Record how a change was made: an import, a console command, a Messenger message…**
 
 A blame context is written in the `via` key of the `blame` JSON of every audit entry, next to the user, and the
 viewer shows it as a badge after the author (`via import · Import batch #42`). See the core
-[Blame Context](https://damienharper.github.io/auditor-docs/auditor/configuration/blame-context) page for the model.
+[Blame Context](https://damienharper.github.io/auditor-docs/auditor/configuration/blame-context.md) page for the model.
 
 ## 🧭 Pushing a context
 
@@ -43,7 +49,7 @@ between two requests of a FrankenPHP or RoadRunner worker, so a context left beh
 ## 🖥️ Console commands
 
 Every command runs in a `console` context labelled with the command name: its audit entries get
-`"via": {"type": "console", "label": "app:import-users"}`. The [console user provider](user-provider.md#-console-commands)
+`"via": {"type": "console", "label": "app:import-users"}`. The [console user provider](https://damienharper.github.io/auditor-docs/auditor-bundle/customization/user-provider.md#-console-commands)
 is unchanged: the command name is still the blamed user.
 
 ## 📨 Messenger

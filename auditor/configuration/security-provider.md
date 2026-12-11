@@ -1,6 +1,12 @@
+---
+title: "Security Provider Configuration"
+description: "Record the client IP address and firewall name of each audit entry with a security provider callable that returns a two-value list, in Symfony or plain PHP."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor/configuration/security-provider
+source: https://github.com/DamienHarper/auditor/blob/master/docs/configuration/security-provider.md
+---
 # Security Provider Configuration
-
-> Record the client IP address and firewall name of each audit entry with a security provider callable that returns a two-value list, in Symfony or plain PHP.
 
 > **Capture contextual security information for each audit event**
 
@@ -15,7 +21,7 @@ When an audit entry is created, the security provider supplies:
 - **the firewall name**, stored under the `user_firewall` key of the `blame` JSON column.
 
 The class of the user (`user_fqdn`) is not supplied by the security provider: it is the `fqdn` of the user returned by
-the [user provider](user-provider.md).
+the [user provider](https://damienharper.github.io/auditor-docs/auditor/configuration/user-provider.md).
 
 ## 🚀 Setting Up a Security Provider
 
@@ -113,7 +119,7 @@ $configuration->setSecurityProvider(function () use ($requestStack): array {
 ```
 
 To record *how* a change was made outside a web request (a command, an import, a message), use a
-[blame context](blame-context.md) rather than a fake IP address or firewall.
+[blame context](https://damienharper.github.io/auditor-docs/auditor/configuration/blame-context.md) rather than a fake IP address or firewall.
 
 ## 🔍 Accessing Security Info from Audit Entries
 
@@ -151,6 +157,6 @@ The IP address is stored as a string in the `blame` JSON column, IPv4 (`192.168.
 
 ## Related
 
-- 👤 [User Provider Configuration](user-provider.md)
-- 🛡️ [Role Checker Configuration](role-checker.md)
-- 🧭 [Blame Context](blame-context.md)
+- 👤 [User Provider Configuration](https://damienharper.github.io/auditor-docs/auditor/configuration/user-provider.md)
+- 🛡️ [Role Checker Configuration](https://damienharper.github.io/auditor-docs/auditor/configuration/role-checker.md)
+- 🧭 [Blame Context](https://damienharper.github.io/auditor-docs/auditor/configuration/blame-context.md)

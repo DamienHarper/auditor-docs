@@ -1,6 +1,12 @@
+---
+title: "Attributes Reference"
+description: "Reference of the #[Auditable], #[Ignore], #[Mask], #[Security], #[DiffLabel] and #[AuditRoot] PHP attributes that configure the auditing of Doctrine ORM entities."
+package: damienharper/auditor-doctrine-provider
+version: 2.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/attributes
+source: https://github.com/DamienHarper/auditor-doctrine-provider/blob/main/docs/providers/doctrine/attributes.md
+---
 # Attributes Reference
-
-> Reference of the #[Auditable], #[Ignore], #[Mask], #[Security], #[DiffLabel] and #[AuditRoot] PHP attributes that configure the auditing of Doctrine ORM entities.
 
 > **Configure entity auditing with PHP 8 attributes**
 
@@ -15,7 +21,7 @@ Auditor uses PHP 8 attributes to configure Doctrine entity auditing. These attri
 | `#[Security]`   | Class    | Defines who can view entity audits        |
 | `#[DiffLabel]`  | Property or class | Attaches a human-readable label resolver to a field |
 | `#[Mask]`       | Property or class | Records the changes of a property without its values |
-| `#[AuditRoot]`  | Class (repeatable) | Indexes the entries under the history of another entity (see [Histories](../../querying/history.md)) |
+| `#[AuditRoot]`  | Class (repeatable) | Indexes the entries under the history of another entity (see [Histories](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying/history.md)) |
 
 ## 📝 #[Auditable]
 
@@ -69,7 +75,7 @@ class DraftPost {}
 
 An entity disabled by default still gets an audit table, so that auditing can be enabled for it at runtime. If you
 never do that (e.g. a linter requires `#[Auditable]` on every entity and some are never meant to be audited), the
-[`skip_disabled_entities`](configuration.md#-skipping-disabled-entities) option leaves them without an audit table.
+[`skip_disabled_entities`](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/configuration.md#-skipping-disabled-entities) option leaves them without an audit table.
 
 ### Retention Policy
 
@@ -166,7 +172,7 @@ when the attributes are loaded.
 - `#[Ignore]` wins over the `audited_columns` allowlist: a property marked with `#[Ignore]` is never audited, even
   when it is listed there.
 - To decide per object instead of per class, use the `ignored_columns_resolver` option
-  (see [Configuration](configuration.md#ignoring-properties-per-object)).
+  (see [Configuration](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/configuration.md#ignoring-properties-per-object)).
 
 ### Common Use Cases
 
@@ -390,7 +396,7 @@ class User
 
 - `MaskStrategy::Hidden` stores `"***"` as `old` and `new`.
 - `MaskStrategy::KeyedHash` stores an HMAC-SHA256 of the value, keyed with the `mask_secret` option of the provider (at least
-  32 bytes, see [Configuration](configuration.md#-masked-values)). Equal values give equal hashes: the entries of one
+  32 bytes, see [Configuration](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/configuration.md#-masked-values)). Equal values give equal hashes: the entries of one
   value can be found by hashing it with the same secret, without storing it. A string is hashed as is, any other value
   as its JSON encoding.
 
@@ -490,6 +496,6 @@ $configuration = new Configuration([
 
 ## Next Steps
 
-- ⚙️ [Configuration Reference](configuration.md)
-- 🔍 [Querying Audits](../../querying/index.md)
+- ⚙️ [Configuration Reference](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/configuration.md)
+- 🔍 [Querying Audits](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying.md)
 - 🏷️ [Diff Label Resolvers](https://github.com/DamienHarper/auditor-bundle/blob/master/docs/customization/diff-label-resolvers.md) — Full wiring guide (Symfony bundle)

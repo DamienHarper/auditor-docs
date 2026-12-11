@@ -1,8 +1,13 @@
-# Introduction
-
-> > **Laravel integration for the auditor library**
-
+---
+title: "auditor-laravel"
+package: damienharper/auditor-laravel
+version: 1.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-laravel
+source: https://github.com/DamienHarper/auditor-laravel/blob/main/docs/index.md
+---
 # auditor-laravel
+
+> **Laravel integration for the auditor library**
 
 [![auditor-laravel 1.x CI](https://github.com/DamienHarper/auditor-laravel/actions/workflows/ci-1.x.yml/badge.svg)](https://github.com/DamienHarper/auditor-laravel/actions/workflows/ci-1.x.yml)
 [![Latest Stable Version](https://poser.pugx.org/damienharper/auditor-laravel/v/stable)](https://packagist.org/packages/damienharper/auditor-laravel)
@@ -92,16 +97,16 @@ flowchart TB
 
 ## 🚀 Quick Links
 
-- 📥 [Installation Guide](getting-started/installation.md)
-- 🏁 [Quick Start](getting-started/quick-start.md)
-- ⚙️ [Configuration Reference](configuration/index.md)
-- 🔧 [Customization](customization/index.md)
-- 📜 [Histories](histories.md)
-- 🧪 [Testing](testing.md)
-- 🧹 [Retention](maintenance/retention.md)
-- 📸 [Snapshots](maintenance/snapshots.md)
-- 📤 [Export](maintenance/export.md)
-- 👁️ [Audit Viewer](viewer/index.md)
+- 📥 [Installation Guide](https://damienharper.github.io/auditor-docs/auditor-laravel/getting-started/installation.md)
+- 🏁 [Quick Start](https://damienharper.github.io/auditor-docs/auditor-laravel/getting-started/quick-start.md)
+- ⚙️ [Configuration Reference](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration.md)
+- 🔧 [Customization](https://damienharper.github.io/auditor-docs/auditor-laravel/customization.md)
+- 📜 [Histories](https://damienharper.github.io/auditor-docs/auditor-laravel/histories.md)
+- 🧪 [Testing](https://damienharper.github.io/auditor-docs/auditor-laravel/testing.md)
+- 🧹 [Retention](https://damienharper.github.io/auditor-docs/auditor-laravel/maintenance/retention.md)
+- 📸 [Snapshots](https://damienharper.github.io/auditor-docs/auditor-laravel/maintenance/snapshots.md)
+- 📤 [Export](https://damienharper.github.io/auditor-docs/auditor-laravel/maintenance/export.md)
+- 👁️ [Audit Viewer](https://damienharper.github.io/auditor-docs/auditor-laravel/viewer.md)
 
 ## 🔗 Related Projects
 

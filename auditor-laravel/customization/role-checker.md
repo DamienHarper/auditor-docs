@@ -1,6 +1,13 @@
+---
+title: "Role Checker"
+package: damienharper/auditor-laravel
+version: 1.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-laravel/customization/role-checker
+source: https://github.com/DamienHarper/auditor-laravel/blob/main/docs/customization/role-checker.md
+---
 # Role Checker
 
-> > **Customize access control for the audit viewer**
+> **Customize access control for the audit viewer**
 
 A role checker determines if the current user can access audit logs for a specific model.
 
@@ -46,7 +53,7 @@ public function __invoke(string $entity, string $scope): bool
 }
 ```
 
-The user is the one of the default guard, the user of `Gate::allows()`: the [user provider](user-provider.md) of the
+The user is the one of the default guard, the user of `Gate::allows()`: the [user provider](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/user-provider.md) of the
 blame does not take part in the check.
 
 ### Default Behaviour
@@ -303,6 +310,6 @@ class TimeBasedRoleChecker implements RoleCheckerInterface
 
 ## 🚀 Next Steps
 
-- 👁️ [Audit Viewer](../viewer/index.md) - Web interface for browsing audits
-- 👤 [User Provider](user-provider.md) - Customize user identification
-- 📦 [Extra Data](extra-data.md) - Attach additional context to audit entries
+- 👁️ [Audit Viewer](https://damienharper.github.io/auditor-docs/auditor-laravel/viewer.md) - Web interface for browsing audits
+- 👤 [User Provider](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/user-provider.md) - Customize user identification
+- 📦 [Extra Data](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/extra-data.md) - Attach additional context to audit entries

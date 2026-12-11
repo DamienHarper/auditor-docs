@@ -1,6 +1,13 @@
+---
+title: "Storage Configuration"
+package: damienharper/auditor-laravel
+version: 1.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-laravel/configuration/storage
+source: https://github.com/DamienHarper/auditor-laravel/blob/main/docs/configuration/storage.md
+---
 # Storage Configuration
 
-> > **Configure audit storage, including multi-database setups**
+> **Configure audit storage, including multi-database setups**
 
 This guide covers audit storage configuration, including multi-database setups.
 
@@ -217,5 +224,5 @@ flowchart LR
 
 ## 🚀 Next Steps
 
-- ⚙️ [Configuration Reference](index.md) - All options
-- 🔧 [Customization](../customization/index.md) - Custom providers
+- ⚙️ [Configuration Reference](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration.md) - All options
+- 🔧 [Customization](https://damienharper.github.io/auditor-docs/auditor-laravel/customization.md) - Custom providers

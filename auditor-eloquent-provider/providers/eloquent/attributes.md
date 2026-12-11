@@ -1,6 +1,13 @@
+---
+title: "Attributes Reference"
+package: damienharper/auditor-eloquent-provider
+version: 1.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/attributes
+source: https://github.com/DamienHarper/auditor-eloquent-provider/blob/main/docs/providers/eloquent/attributes.md
+---
 # Attributes Reference
 
-> > **Configure model auditing with PHP 8 attributes**
+> **Configure model auditing with PHP 8 attributes**
 
 Auditor uses PHP 8 attributes to configure Eloquent model auditing. These attributes are defined in the `damienharper/auditor` core library and are shared across all providers.
 
@@ -76,11 +83,11 @@ class Session extends Model {}
 
 `maxAge` must be an ISO 8601 duration greater than zero and `maxEntries` a positive integer. Both default to `null` (no
 policy). A policy given in the configuration (`max_age` / `max_entries` model options) overrides the attribute value
-key by key, and an explicit `null` disables it. See [Retention](schema.md#-retention-snapshots-and-export) for how
+key by key, and an explicit `null` disables it. See [Retention](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/schema.md#-retention-snapshots-and-export) for how
 policies are applied.
 
 A model disabled by default still gets an audit table, so that auditing can be enabled for it at runtime. If you
-never do that, the [`skip_disabled_entities`](configuration.md#-skipping-disabled-entities) option leaves it without
+never do that, the [`skip_disabled_entities`](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/configuration.md#-skipping-disabled-entities) option leaves it without
 an audit table.
 
 ### Enabling/Disabling at Runtime
@@ -215,7 +222,7 @@ class User extends Model {}
 
 - `null` stays `null`, and the values are compared before being masked: a change from one hidden value to another is
   still recorded.
-- `MaskStrategy::KeyedHash` is keyed with the `mask_secret` option of the provider [configuration](configuration.md):
+- `MaskStrategy::KeyedHash` is keyed with the `mask_secret` option of the provider [configuration](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/configuration.md):
   equal values give equal hashes, so the entries of one value can be found without storing it.
 - The masks are checked when the configuration is loaded, at the first event of an audited model and before anything
   is written: an unknown strategy, or a `keyed_hash` mask without a secret, throws an `InvalidArgumentException`.
@@ -341,8 +348,8 @@ class Comment extends Model
   out of scope is still a root.
 - The `roots` model option sets roots without attributes (`'roots' => ['post']`); its paths are added to those of the
   attributes.
-- `updateAuditSchema()` creates the `audit_root` index table (see [Schema Management](schema.md#the-audit-root-index)),
-  and `Reader::createRootQuery()` reads the history of a root (see [Querying](../../querying/index.md#-history-of-an-audit-root)).
+- `updateAuditSchema()` creates the `audit_root` index table (see [Schema Management](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/schema.md#the-audit-root-index)),
+  and `Reader::createRootQuery()` reads the history of a root (see [Querying](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/querying.md#-history-of-an-audit-root)).
 
 ### Roots without a path: `root_resolver`
 
@@ -570,6 +577,6 @@ $configuration = new Configuration([
 
 ## Next Steps
 
-- ⚙️ [Configuration Reference](configuration.md)
-- 🔍 [Querying Audits](../../querying/index.md)
-- 🛡️ [Role Checker Configuration](../../configuration/role-checker.md)
+- ⚙️ [Configuration Reference](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/configuration.md)
+- 🔍 [Querying Audits](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/querying.md)
+- 🛡️ [Role Checker Configuration](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/configuration/role-checker.md)

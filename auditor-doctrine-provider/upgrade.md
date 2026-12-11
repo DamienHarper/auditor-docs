@@ -1,6 +1,12 @@
+---
+title: "Upgrade Guide"
+description: "Upgrade guides between major versions of auditor-doctrine-provider, the support status of the 1.x and 2.x lines, and the general upgrade procedure."
+package: damienharper/auditor-doctrine-provider
+version: 2.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/upgrade
+source: https://github.com/DamienHarper/auditor-doctrine-provider/blob/main/docs/upgrade/index.md
+---
 # Upgrade Guide
-
-> Upgrade guides between major versions of auditor-doctrine-provider, the support status of the 1.x and 2.x lines, and the general upgrade procedure.
 
 > **Navigate between major versions of auditor-doctrine-provider**
 
@@ -8,7 +14,7 @@ This section contains the upgrade guides between versions.
 
 ## 📚 Upgrade Guides
 
-- ⬆️ [Upgrading to 2.0](v2.md) - From 1.x to 2.0
+- ⬆️ [Upgrading to 2.0](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/upgrade/v2.md) - From 1.x to 2.0
 - ⬆️ Upgrading to 2.1 - From 2.0 to 2.1, below
 
 ## ⬆️ Upgrading to 2.1
@@ -23,20 +29,20 @@ This section contains the upgrade guides between versions.
 - **`audit:export`**: the CSV follows RFC 4180 (a backslash is no longer an escape character), `--from` and `--to` are
   read in the auditor timezone and `--from` after `--to` is refused, the entities the user cannot read are left out
   with a warning instead of stopping the export, and the messages go to stderr (see
-  [Console Commands](../providers/doctrine/schema.md#console-commands)).
+  [Console Commands](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/schema.md#console-commands)).
 - **`DateRangeFilter`**: the bounds are compared to the microsecond, so a `to` bound of `23:59:59` takes the whole last
-  second (see [DateRangeFilter](../querying/filters.md#-daterangefilter)).
+  second (see [DateRangeFilter](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying/filters.md#-daterangefilter)).
 - **Read scope**: the filters added by the `read_scope` callable are ANDed apart from the filters of the query (a
   `SimpleFilter` of the scope is no longer merged with one of the query on the same column), and kept by
-  `Query::resetQueryPart('filters')` (see [Read scope](../querying/history.md#-read-scope)).
+  `Query::resetQueryPart('filters')` (see [Read scope](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying/history.md#-read-scope)).
 - **`enableAuditFor()` / `disableAuditFor()`** called before the provider has loaded the attributes are applied once
   they are loaded, instead of being lost (see
-  [Configuration](../providers/doctrine/configuration.md)).
+  [Configuration](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/configuration.md)).
 - **`JsonFilter`**: the path is bound as a parameter and the value at the path is compared as text, the same way on
   every platform: numbers now match on PostgreSQL, booleans on SQLite, a JSON `null` only matches `IS NULL`. A column
   that is not an identifier and a path with brackets (`items[0]`), double quotes or backslashes throw an
   `InvalidArgumentException`. The LIKE fallback (databases without JSON support) escapes its patterns. See
-  [JsonFilter](../querying/filters.md#-jsonfilter).
+  [JsonFilter](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying/filters.md#-jsonfilter).
 
 ### Deprecations
 
@@ -50,7 +56,7 @@ Each triggers an `E_USER_DEPRECATED` and will throw or be removed in 3.0:
 ### New
 
 `Reader` implements the core read contract `DH\Auditor\Reader\AuditReaderInterface` (see
-[Querying](../querying/index.md)).
+[Querying](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying.md)).
 
 ## 📋 Version Support
 
@@ -72,7 +78,7 @@ Each triggers an `E_USER_DEPRECATED` and will throw or be removed in 3.0:
 
 > [!CAUTION]
 > Upgrading from 1.x migrates every audit table and drops the legacy columns: back up the audit tables
-> and follow the [step-by-step procedure](v2.md#-upgrade-steps), in its order.
+> and follow the [step-by-step procedure](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/upgrade/v2.md#-upgrade-steps), in its order.
 
 ```bash
 # Update dependencies

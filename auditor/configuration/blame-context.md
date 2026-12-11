@@ -1,10 +1,16 @@
+---
+title: "Blame Context"
+description: "Record how a change was made (an import, a console command, a Messenger message) with BlameContext and BlameContextStack, written in the via key of the blame."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor/configuration/blame-context
+source: https://github.com/DamienHarper/auditor/blob/master/docs/configuration/blame-context.md
+---
 # Blame Context
-
-> Record how a change was made (an import, a console command, a Messenger message) with BlameContext and BlameContextStack, written in the via key of the blame.
 
 > **Record how a change was made, not only who made it**
 
-The [user provider](user-provider.md) tells *who* made a change. A blame context tells *how*: an import,
+The [user provider](https://damienharper.github.io/auditor-docs/auditor/configuration/user-provider.md) tells *who* made a change. A blame context tells *how*: an import,
 a console command, a Messenger message, an API token, a cron job… It is written in the `via` key of the
 `blame` JSON of every audit entry, next to the user.
 

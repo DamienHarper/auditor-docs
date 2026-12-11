@@ -1,6 +1,13 @@
+---
+title: "Extra Data"
+package: damienharper/auditor-eloquent-provider
+version: 1.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/extra-data
+source: https://github.com/DamienHarper/auditor-eloquent-provider/blob/main/docs/extra-data.md
+---
 # Extra Data
 
-> > **Attach custom contextual information to audit entries**
+> **Attach custom contextual information to audit entries**
 
 The `extra_data` field allows you to store arbitrary JSON alongside each audit entry. It is populated via the auditor's `LifecycleEvent` system.
 
@@ -163,6 +170,6 @@ foreach ($entries as $entry) {
 
 ## Related
 
-- 🚀 [Quick Start](getting-started/quick-start.md)
-- 📦 [Entry Reference](querying/entry.md)
-- ⚙️ [Configuration Reference](configuration/index.md)
+- 🚀 [Quick Start](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/getting-started/quick-start.md)
+- 📦 [Entry Reference](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/querying/entry.md)
+- ⚙️ [Configuration Reference](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/configuration.md)

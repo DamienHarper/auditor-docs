@@ -1,0 +1,5318 @@
+# auditor 5.x
+
+> Core library. Composer package: damienharper/auditor.
+
+---
+title: "auditor"
+description: "Overview of auditor, a provider-based PHP audit log library: features, architecture and data flow, available providers, supported databases and versions."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor
+source: https://github.com/DamienHarper/auditor/blob/master/docs/index.md
+---
+# auditor
+
+> **The missing audit log library for PHP**
+
+[![Latest Stable Version](https://poser.pugx.org/damienharper/auditor/v/stable)](https://packagist.org/packages/damienharper/auditor)
+[![License](https://poser.pugx.org/damienharper/auditor/license)](https://packagist.org/packages/damienharper/auditor)
+[![Total Downloads](https://poser.pugx.org/damienharper/auditor/downloads)](https://packagist.org/packages/damienharper/auditor)
+
+## What is auditor?
+
+**auditor** is a PHP library that provides an easy and standardized way to collect audit logs. It is designed to track changes made to your entities and persist them as audit trails.
+
+### Key Features
+
+- 📝 **Automatic change tracking** — Captures inserts, updates, and deletes automatically
+- 👤 **User attribution** — Records who made the changes and their IP address
+- 🎯 **Flexible configuration** — Choose which entities and fields to audit
+- 🔐 **Security controls** — Define who can view audit logs
+- 🔌 **Provider-based architecture** — Storage and query layer are fully delegated to providers
+
+## Architecture Overview
+
+The library is architected around two core concepts:
+
+1. **Auditing Services** — Responsible for collecting audit events when changes occur
+2. **Storage Services** — Responsible for persisting audit traces to the database
+
+These services are implemented by **Providers**. Each provider handles a specific storage
+technology (Doctrine ORM, Eloquent, etc.).
+
+```mermaid
+flowchart TD
+    APP["Your Application"] --> AUDITOR
+
+    subgraph AUDITOR["AUDITOR"]
+        direction TB
+
+        subgraph CONFIG["Configuration"]
+            direction LR
+            enabled
+            timezone
+            userProvider
+            securityProvider
+            roleChecker
+        end
+
+        subgraph PROVIDER["Provider (e.g. DoctrineProvider)"]
+            direction TB
+
+            subgraph AUDITING["AuditingService(s)"]
+                EMA["EntityManager A
+                (source data)"]
+            end
+
+            subgraph STORAGE["StorageService(s)"]
+                EMX["EntityManager X
+                (audit storage)"]
+            end
+
+            AUDITING --> TP
+            STORAGE --> TP
+
+            TP["TransactionProcessor
+            Track inserts, updates, deletes, relations
+            Build payload (diffs, blame, extra_data)"]
+        end
+
+        subgraph EVENTS["EventDispatcher"]
+            direction TB
+            TP --> LE
+
+            LE["LifecycleEvent
+            payload (diffs, blame, extra_data)
+            entity (the audited object)"]
+
+            LE --> LISTENER
+
+            LISTENER["Your Listener(s) — optional
+            Enrich extra_data from entity state"]:::optional
+        end
+    end
+
+    LISTENER --> DB
+
+    DB[("Audit Tables
+    users_audit, posts_audit, ...
+    Columns: type, diffs, extra_data, blame, ...")]
+
+    classDef optional stroke-dasharray: 5 5
+```
+
+### Data Flow
+
+1. **Entity Change** → Your application modifies data
+2. **Detection** → The provider's `AuditingService` detects the change
+3. **Processing** → `TransactionProcessor` computes diffs and prepares audit data (`extra_data` comes from the [extra data provider](https://damienharper.github.io/auditor-docs/auditor/extra-data.md) when one is set, `null` otherwise)
+4. **Event** → A `LifecycleEvent` is dispatched with the audit payload and the entity object
+5. **Enrichment** *(optional)* → Your listener(s) inspect the entity and populate `extra_data` in the payload
+6. **Persistence** → The provider's `StorageService` persists the audit entry to the database
+
+## Available Providers
+
+| Provider | Package | Storage technology |
+|----------|---------|-------------------|
+| DoctrineProvider | [auditor-doctrine-provider](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider.md) | Doctrine ORM / DBAL |
+| EloquentProvider | [auditor-eloquent-provider](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider.md) | Eloquent ORM (Laravel or standalone Illuminate Database) |
+
+> Need a different backend? See [Building a Custom Provider](https://damienharper.github.io/auditor-docs/auditor/providers/custom-provider.md).
+
+## Database Support
+
+Database support depends on the provider used. Via **DoctrineProvider**:
+
+| Database   | Support Level |
+|------------|---------------|
+| MySQL      | ✅ Full       |
+| MariaDB    | ✅ Full       |
+| PostgreSQL | ✅ Full       |
+| SQLite     | ✅ Full       |
+
+> [!NOTE]
+> DoctrineProvider should work with any database supported by Doctrine DBAL, though only the above are actively tested.
+
+## Version Compatibility
+
+| Version | Status                     | Requirements                                                           |
+|---------|----------------------------|------------------------------------------------------------------------|
+| 5.x     | Active development 🚀      | PHP >= 8.4, Symfony >= 8.1                                             |
+| 4.x     | Bug and security fixes     | PHP >= 8.4, Symfony >= 8.1, Doctrine DBAL >= 4.0, Doctrine ORM >= 3.2 |
+| 3.x     | End of Life                | PHP >= 8.2, Symfony >= 5.4                                             |
+| 2.x     | End of Life                | PHP >= 7.4, Symfony >= 4.4                                             |
+| 1.x     | End of Life                | PHP >= 7.2, Symfony >= 3.4                                             |
+
+## Quick Links
+
+- [Installation Guide](https://damienharper.github.io/auditor-docs/auditor/getting-started/installation.md)
+- [Quick Start](https://damienharper.github.io/auditor-docs/auditor/getting-started/quick-start.md)
+- [Configuration Reference](https://damienharper.github.io/auditor-docs/auditor/configuration.md)
+- [DoctrineProvider](https://damienharper.github.io/auditor-docs/auditor/providers/doctrine.md)
+- [Building a Custom Provider](https://damienharper.github.io/auditor-docs/auditor/providers/custom-provider.md)
+- [Querying Audits](https://damienharper.github.io/auditor-docs/auditor/querying.md)
+- [Histories](https://damienharper.github.io/auditor-docs/auditor/history.md)
+- [Extra Data](https://damienharper.github.io/auditor-docs/auditor/extra-data.md)
+- [API Reference](https://damienharper.github.io/auditor-docs/auditor/api.md)
+
+## Related Projects
+
+- **[auditor-doctrine-provider](https://github.com/DamienHarper/auditor-doctrine-provider)** - Doctrine ORM provider
+- **[auditor-eloquent-provider](https://github.com/DamienHarper/auditor-eloquent-provider)** - Eloquent ORM provider
+- **[auditor-bundle](https://github.com/DamienHarper/auditor-bundle)** - Symfony bundle for seamless integration
+- **[auditor-laravel](https://github.com/DamienHarper/auditor-laravel)** - Laravel integration, with the Eloquent provider
+
+## License
+
+This library is released under the [MIT License](https://opensource.org/licenses/MIT).
+
+
+---
+title: "Which packages do I need?"
+description: "Choose between auditor, auditor-doctrine-provider and auditor-bundle, and pick the versions that work together for your PHP or Symfony application."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor/getting-started/which-packages
+source: https://github.com/DamienHarper/auditor/blob/master/docs/getting-started/which-packages.md
+---
+# Which packages do I need?
+
+> **auditor is a family of three packages: pick the one that matches your application**
+
+## 🧭 Pick a package
+
+| Your application                         | Install                                                   | You get                                                        |
+|------------------------------------------|-----------------------------------------------------------|----------------------------------------------------------------|
+| Symfony with Doctrine ORM                | `composer require damienharper/auditor-bundle`            | auditor + Doctrine provider + configuration, commands, viewer  |
+| Doctrine ORM without Symfony             | `composer require damienharper/auditor-doctrine-provider` | auditor + Doctrine provider, wired by hand                     |
+| Another persistence layer or a custom store | `composer require damienharper/auditor`                | the core only: [write your own provider](https://damienharper.github.io/auditor-docs/auditor/providers/custom-provider.md) |
+
+`auditor-bundle` requires `auditor-doctrine-provider`, which requires `auditor`: installing the bundle installs the other two.
+
+| Package                                   | Role                                                                 |
+|-------------------------------------------|----------------------------------------------------------------------|
+| `damienharper/auditor`                    | Core: contracts, audit entry model (`Entry`), attributes, histories, events |
+| `damienharper/auditor-doctrine-provider`  | Doctrine ORM change detection, audit tables, schema tools, reader    |
+| `damienharper/auditor-bundle`             | Symfony integration: `dh_auditor` configuration, console commands, audit viewer |
+
+## 🔢 Versions that work together
+
+| auditor | auditor-doctrine-provider | auditor-bundle | PHP    | Symfony | Doctrine ORM | Status                |
+|---------|---------------------------|----------------|--------|---------|--------------|-----------------------|
+| 5.x     | 2.x                       | 8.x            | >= 8.4 | >= 8.1  | >= 3.7       | Active development    |
+| 4.x     | 1.x                       | 7.x            | >= 8.4 | >= 8.1  | >= 3.2       | Bug and security fixes |
+| 3.x     | —                         | 6.x            | >= 8.2 | >= 5.4  |              | End of life           |
+
+Do not mix lines: `auditor-bundle` 8.x needs auditor 5.x and `auditor-doctrine-provider` 2.x,
+`auditor-bundle` 7.x needs auditor 4.x and `auditor-doctrine-provider` 1.x.
+
+## ⚠️ Where the Doctrine provider lives
+
+- **auditor 5.x**: the Doctrine provider is **not** part of `damienharper/auditor` any more. Install
+  `damienharper/auditor-doctrine-provider` (or `auditor-bundle`, which requires it). The classes keep
+  the `DH\Auditor\Provider\Doctrine` namespace.
+- **auditor 4.x**: a copy of the Doctrine provider is still bundled in `damienharper/auditor`, deprecated
+  since 4.1. `auditor-doctrine-provider` 1.x is the drop-in replacement.
+- **auditor 3.x and earlier**: the Doctrine provider is bundled in `damienharper/auditor`.
+
+## 🕰️ Older names
+
+`auditor-bundle` was formerly known as `DoctrineAuditBundle` (`damienharper/doctrine-audit-bundle`).
+See [Coming from DoctrineAuditBundle](https://damienharper.github.io/auditor-docs/auditor/getting-started/coming-from-doctrine-audit-bundle.md).
+
+## Next Steps
+
+- [Installation](https://damienharper.github.io/auditor-docs/auditor/getting-started/installation.md)
+- [Quick Start](https://damienharper.github.io/auditor-docs/auditor/getting-started/quick-start.md)
+- [Common mistakes](https://damienharper.github.io/auditor-docs/auditor/common-mistakes.md)
+- [Upgrade guides](https://damienharper.github.io/auditor-docs/auditor/upgrade.md)
+
+
+---
+title: "Installation"
+description: "Install the auditor PHP audit log library with Composer, check the PHP and Symfony requirements, and add the Doctrine ORM provider or the Symfony bundle."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor/getting-started/installation
+source: https://github.com/DamienHarper/auditor/blob/master/docs/getting-started/installation.md
+---
+# Installation
+
+> **Install auditor using Composer**
+
+This guide covers the installation of the auditor library using Composer.
+
+## 📋 Requirements
+
+### Version 5.x (Current)
+
+| Requirement    | Version  |
+|----------------|----------|
+| PHP            | >= 8.4   |
+| Symfony        | >= 8.1   |
+
+Tested with PHP 8.4, 8.5 and 8.6, and Symfony 8.1 and 8.2.
+
+Doctrine ORM support requires the separate [`auditor-doctrine-provider`](https://github.com/DamienHarper/auditor-doctrine-provider) package.
+
+### Previous Versions
+
+| Version | PHP     | Symfony   | Doctrine DBAL | Doctrine ORM |
+|---------|---------|-----------|---------------|--------------|
+| 4.x     | >= 8.4  | >= 8.1    | >= 4.0        | >= 3.2       |
+| 3.x     | >= 8.2  | >= 5.4    | >= 3.2        | >= 2.13      |
+| 2.x     | >= 7.4  | >= 4.4    | -             | -            |
+| 1.x     | >= 7.2  | >= 3.4    | -             | -            |
+
+## 📦 Install via Composer
+
+Open a terminal in your project directory and run:
+
+```bash
+composer require damienharper/auditor
+```
+
+This will install the latest stable version compatible with your PHP and dependency requirements.
+
+### Installing a Specific Version
+
+To install a specific version:
+
+```bash
+# Install the latest 5.x version
+composer require damienharper/auditor:^5.0
+
+# Install the latest 4.x version
+composer require damienharper/auditor:^4.0
+```
+
+### Installing with Doctrine ORM support
+
+```bash
+composer require damienharper/auditor damienharper/auditor-doctrine-provider
+```
+
+## 🎵 Symfony Integration
+
+For Symfony applications, we recommend using the **auditor-bundle** which provides:
+
+- ✅ Automatic service configuration
+- ✅ Web interface for browsing audits
+- ✅ Console commands
+- ✅ Twig extensions
+
+```bash
+composer require damienharper/auditor-bundle
+```
+
+> [!TIP]
+> See the [auditor-bundle documentation](https://github.com/DamienHarper/auditor-bundle) for more details.
+
+## 🔧 Standalone Usage
+
+The library can be used without Symfony. You'll need to manually configure the Auditor and register providers.
+
+See the [Quick Start Guide](https://damienharper.github.io/auditor-docs/auditor/getting-started/quick-start.md) for a complete setup example.
+
+## 📚 Dependencies
+
+The `auditor` core library automatically installs the following dependencies:
+
+| Package                      | Purpose                        |
+|------------------------------|--------------------------------|
+| `symfony/event-dispatcher`   | Event handling                 |
+| `symfony/options-resolver`   | Configuration handling         |
+| `symfony/uid`                | ULID transaction identifiers   |
+
+Provider packages bring their own additional dependencies. For example, `auditor-doctrine-provider` adds:
+
+| Package                      | Purpose                        |
+|------------------------------|--------------------------------|
+| `doctrine/dbal`              | Database abstraction layer     |
+| `doctrine/orm`               | Object-Relational Mapping      |
+| `symfony/cache`              | Metadata caching               |
+| `symfony/lock`               | Command locking                |
+
+---
+
+## Next Steps
+
+- 🚀 [Quick Start Guide](https://damienharper.github.io/auditor-docs/auditor/getting-started/quick-start.md) - Set up auditing in your project
+- ⚙️ [Configuration](https://damienharper.github.io/auditor-docs/auditor/configuration.md) - Configure auditor for your needs
+- 🗄️ [DoctrineProvider](https://damienharper.github.io/auditor-docs/auditor/providers/doctrine.md) - Learn about the Doctrine provider
+
+
+---
+title: "Quick Start Guide"
+description: "Set up the auditor core in plain PHP: create the Configuration and the Auditor, register a provider and mark entities with #[Auditable] and related attributes."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor/getting-started/quick-start
+source: https://github.com/DamienHarper/auditor/blob/master/docs/getting-started/quick-start.md
+---
+# Quick Start Guide
+
+> **Set up the auditor core and connect a provider**
+
+`auditor` is a framework-agnostic audit library. It handles orchestration — event
+dispatching, user attribution, security — while **providers** handle storage and querying.
+
+```mermaid
+flowchart LR
+    A["1️⃣ Configure<br/>Auditor"] --> B["2️⃣ Register<br/>a Provider"]
+    B --> C["3️⃣ Mark entities<br/>as Auditable"]
+    C --> D["🎉 Done!"]
+```
+
+## 1️⃣ Configure the Auditor
+
+The `Auditor` class is the central registry. Configure it once at bootstrap time.
+
+```php
+<?php
+
+use DH\Auditor\Auditor;
+use DH\Auditor\Configuration;
+use DH\Auditor\User\User;
+use Symfony\Component\EventDispatcher\EventDispatcher;
+
+$configuration = new Configuration([
+    'enabled'  => true,
+    'timezone' => 'UTC',
+]);
+
+// Optional: tell auditor who is making changes
+$configuration->setUserProvider(function (): ?User {
+    return new User((string) $currentUser->getId(), $currentUser->getUsername());
+});
+
+// Optional: provide IP + firewall context
+$configuration->setSecurityProvider(function (): array {
+    return [$request->getClientIp(), 'main'];
+});
+
+$auditor = new Auditor($configuration, new EventDispatcher());
+```
+
+## 2️⃣ Register a Provider
+
+A provider connects auditor to a specific storage technology. Each provider has its own
+setup (services, schema, etc.) — refer to your provider's documentation.
+
+```php
+$auditor->registerProvider($provider);
+```
+
+| Provider | Package | Storage |
+|----------|---------|---------|
+| DoctrineProvider | [auditor-doctrine-provider](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider.md) | Doctrine ORM / DBAL |
+
+## 3️⃣ Mark Entities as Auditable
+
+Use the `#[Auditable]` attribute on any class you want tracked. `#[Ignore]` excludes
+individual fields; `#[Security]` restricts who can view the audit entries; `#[DiffLabel]`
+attaches a human-readable label to a property's raw value in the diff; `#[Mask]` records that a field
+changed without storing its values.
+
+```php
+<?php
+
+namespace App\Entity;
+
+use DH\Auditor\Attribute\Auditable;
+use DH\Auditor\Attribute\DiffLabel;
+use DH\Auditor\Attribute\Ignore;
+use DH\Auditor\Attribute\Mask;
+use DH\Auditor\Attribute\Security;
+use DH\Auditor\Masking\MaskStrategy;
+
+#[Auditable]
+#[Security(view: ['ROLE_ADMIN'])]
+class User
+{
+    #[Mask(strategy: MaskStrategy::KeyedHash)]
+    private string $email;     // changes recorded as HMACs, never in clear
+
+    #[Ignore]
+    private string $password;  // this field will never appear in audit diffs
+
+    #[DiffLabel(resolver: StatusLabelResolver::class)]
+    private int $status;      // raw value stored alongside a human-readable label
+}
+```
+
+The attributes are part of `auditor` core (`DH\Auditor\Attribute\`) and work with any
+provider. How a provider discovers and registers auditable entities is provider-specific —
+see your provider's documentation for details.
+
+## 🎉 Done!
+
+From this point, every flush that touches an auditable entity will produce an audit entry.
+Refer to your provider's quick start for schema setup and reading audit entries back:
+
+→ **[DoctrineProvider Quick Start](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/getting-started/quick-start.md)**
+
+---
+
+## What's Next?
+
+- ⚙️ [Configuration Reference](https://damienharper.github.io/auditor-docs/auditor/configuration.md) — Global options (user provider, security, role checker)
+- 🏷️ [Attributes Reference](https://damienharper.github.io/auditor-docs/auditor/api.md#-attributes) — `#[Auditable]`, `#[Ignore]`, `#[Security]`, `#[DiffLabel]`
+- 🔌 [Providers](https://damienharper.github.io/auditor-docs/auditor/providers/doctrine.md) — Available providers
+- 🔍 [Querying Audits](https://damienharper.github.io/auditor-docs/auditor/querying.md) — Reading audit entries
+
+
+---
+title: "Coming from DoctrineAuditBundle"
+description: "Map the former DoctrineAuditBundle (dh_doctrine_audit, DH\\DoctrineAuditBundle) to auditor and auditor-bundle: packages, namespaces, configuration keys and classes."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor/getting-started/coming-from-doctrine-audit-bundle
+source: https://github.com/DamienHarper/auditor/blob/master/docs/getting-started/coming-from-doctrine-audit-bundle.md
+---
+# Coming from DoctrineAuditBundle
+
+> **DoctrineAuditBundle became auditor + auditor-bundle: here is what each old name maps to**
+
+`damienharper/doctrine-audit-bundle` (3.x and earlier) was split when `auditor-bundle` 4.0 came out:
+the auditing logic moved to the framework-agnostic `auditor` library, and the bundle became a thin
+Symfony integration named `auditor-bundle`. Since auditor 5.0 the Doctrine ORM part is a third
+package, `auditor-doctrine-provider`. Code or answers that use the names on the left target a
+version that has been unsupported for years.
+
+## 📦 Packages
+
+| DoctrineAuditBundle                     | Today                                                                         |
+|-----------------------------------------|-------------------------------------------------------------------------------|
+| `damienharper/doctrine-audit-bundle`    | `damienharper/auditor-bundle` (requires `auditor` and `auditor-doctrine-provider`) |
+| `DH\DoctrineAuditBundle\DHDoctrineAuditBundle` | `DH\AuditorBundle\DHAuditorBundle`                                     |
+| namespace `DH\DoctrineAuditBundle\…`    | `DH\AuditorBundle\…` (bundle), `DH\Auditor\…` (core), `DH\Auditor\Provider\Doctrine\…` (provider) |
+
+## ⚙️ Configuration
+
+The root key changed from `dh_doctrine_audit` to `dh_auditor`, and the Doctrine options moved under
+`providers.doctrine`:
+
+| `dh_doctrine_audit` (3.x)            | `dh_auditor` (today)                                           |
+|--------------------------------------|----------------------------------------------------------------|
+| `enabled`                            | `enabled`                                                      |
+| `timezone`                           | `timezone`                                                     |
+| `table_prefix`, `table_suffix`       | `providers.doctrine.table_prefix`, `providers.doctrine.table_suffix` |
+| `ignored_columns`                    | `providers.doctrine.ignored_columns`                           |
+| `entities.<FQCN>.ignored_columns`, `.enabled` | `providers.doctrine.entities.<FQCN>.ignored_columns`, `.enabled` |
+| `entities.<FQCN>.roles.view` | `providers.doctrine.entities.<FQCN>.roles.view` |
+| `storage_entity_manager`             | `providers.doctrine.storage_services` (and `storage_mapper`)   |
+| `enabled_viewer`                     | `providers.doctrine.viewer`                                    |
+
+The full reference is in the [auditor-bundle configuration](https://damienharper.github.io/auditor-docs/auditor-bundle/configuration.md).
+
+## 🏷️ Annotations and classes
+
+| DoctrineAuditBundle                                   | Today                                                         |
+|-------------------------------------------------------|---------------------------------------------------------------|
+| `DH\DoctrineAuditBundle\Annotation\Auditable` (annotation) | `#[Auditable]` (`DH\Auditor\Attribute\Auditable`), a PHP attribute |
+| `DH\DoctrineAuditBundle\Annotation\Ignore` (annotation) | `#[Ignore]` (`DH\Auditor\Attribute\Ignore`)                    |
+| `DH\DoctrineAuditBundle\Annotation\Security` (annotation) | `#[Security]` (`DH\Auditor\Attribute\Security`)                |
+| `DH\DoctrineAuditBundle\Reader\AuditReader`           | `DH\Auditor\Provider\Doctrine\Persistence\Reader\Reader`       |
+| `DH\DoctrineAuditBundle\Reader\AuditEntry`            | `DH\Auditor\Model\Entry`                                       |
+| `audit:schema:update` command                         | `audit:schema:update`, plus `audit:schema:migrate` for the audit table format |
+| `audit:clean` command                                 | `audit:clean`                                                  |
+
+Annotations are not supported any more: use the PHP attributes.
+
+## 🗄️ Audit tables
+
+Audit tables created by DoctrineAuditBundle predate several format changes, the latest being the
+schema version 2 of auditor 5.0 (converted by `audit:schema:migrate`). Upgrade one major at a time.
+No single guide covers the whole path. The steps that exist: the
+[auditor-bundle 6.x upgrade notes](https://damienharper.github.io/auditor-docs/auditor-bundle/6.x/upgrading.md) and
+[auditor 3.x upgrade notes](https://damienharper.github.io/auditor-docs/auditor/3.x/upgrading.md) (from DoctrineAuditBundle
+and the early majors), then the guides below for 4.x and later. Back up the audit tables first.
+
+- [auditor upgrade guides](https://damienharper.github.io/auditor-docs/auditor/upgrade.md)
+- [auditor-bundle upgrade guides](https://damienharper.github.io/auditor-docs/auditor-bundle/upgrade.md)
+- [auditor-doctrine-provider upgrade guides](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/upgrade.md)
+
+
+---
+title: "Configuration Reference"
+description: "Reference of the auditor Configuration options (enabled, timezone, user provider, security provider, role checker, extra data provider) and how to set them."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor/configuration
+source: https://github.com/DamienHarper/auditor/blob/master/docs/configuration/index.md
+---
+# Configuration Reference
+
+> **All configuration options available in auditor**
+
+This section covers all configuration options available in auditor.
+
+## ⚙️ Auditor Configuration
+
+The main `Configuration` class accepts the following options:
+
+```php
+<?php
+
+use DH\Auditor\Configuration;
+
+$configuration = new Configuration([
+    'enabled' => true,
+    'timezone' => 'UTC',
+    'user_provider' => null,
+    'security_provider' => null,
+    'role_checker' => null,
+    'extra_data_provider' => null,
+]);
+```
+
+### Options Reference
+
+| Option              | Type              | Default | Description                                         |
+|---------------------|-------------------|---------|-----------------------------------------------------|
+| `enabled`           | `bool`            | `true`  | Enable or disable auditing globally                 |
+| `timezone`          | `string`          | `'UTC'` | Timezone used for audit timestamps                  |
+| `user_provider`     | `callable\|null`  | `null`  | Callback that returns the current user              |
+| `security_provider` | `callable\|null`  | `null`  | Callback that returns security context info         |
+| `role_checker`      | `callable\|null`  | `null`  | Callback that checks if user can view entity audits |
+| `extra_data_provider` | `callable\|null` | `null` | Callback that returns the `extra_data` of the entries of a flush (see [Extra Data](https://damienharper.github.io/auditor-docs/auditor/extra-data.md)) |
+
+## 🔧 Configuration Methods
+
+### Enable/Disable Auditing
+
+```php
+// Disable auditing
+$configuration->disable();
+
+// Re-enable auditing
+$configuration->enable();
+
+// Check if auditing is enabled
+if ($configuration->enabled) {
+    // ...
+}
+```
+
+### Get Timezone
+
+```php
+$timezone = $configuration->timezone;
+```
+
+## 👤 User Provider
+
+The user provider is a callable that returns information about the current user. This is used to record who made each change.
+
+```php
+use DH\Auditor\User\User;
+
+$configuration->setUserProvider(function (): ?User {
+    // Return null if no user is authenticated
+    $currentUser = $this->security->getUser();
+    
+    if (null === $currentUser) {
+        return null;
+    }
+    
+    return new User(
+        (string) $currentUser->getId(),  // User identifier
+        $currentUser->getUsername(),      // Username for display
+        $currentUser::class,              // Class of the user (user_fqdn)
+    );
+});
+```
+
+The `User` class implements `UserInterface`:
+
+```php
+namespace DH\Auditor\User;
+
+interface UserInterface
+{
+    public ?string $identifier { get; }
+    public ?string $username { get; }
+    public ?string $fqdn { get; }
+    public ?UserInterface $impersonator { get; }
+}
+```
+
+See [User Provider Configuration](https://damienharper.github.io/auditor-docs/auditor/configuration/user-provider.md) for more details. To record *how* a change was made (an
+import, a command, a message…), see [Blame Context](https://damienharper.github.io/auditor-docs/auditor/configuration/blame-context.md).
+
+## 🔐 Security Provider
+
+The security provider returns the client IP address and the firewall name, as a list of two values:
+
+```php
+$configuration->setSecurityProvider(function (): array {
+    return [
+        $_SERVER['REMOTE_ADDR'] ?? null, // client IP
+        $this->getFirewallName(),        // firewall name
+    ];
+});
+```
+
+See [Security Provider Configuration](https://damienharper.github.io/auditor-docs/auditor/configuration/security-provider.md) for more details.
+
+## 🛡️ Role Checker
+
+The role checker determines whether a user can view audits for a specific entity:
+
+```php
+$configuration->setRoleChecker(function (string $entity, string $scope): bool {
+    // $entity is the FQCN of the audited entity
+    // $scope is the action (e.g., 'view')
+    
+    // Example: Only admins can view User audits
+    if ($entity === User::class) {
+        return $this->security->isGranted('ROLE_ADMIN');
+    }
+    
+    // Allow everyone to view other audits
+    return true;
+});
+```
+
+See [Role Checker Configuration](https://damienharper.github.io/auditor-docs/auditor/configuration/role-checker.md) for more details.
+
+## 🗄️ DoctrineProvider Configuration
+
+The DoctrineProvider has its own configuration. See [DoctrineProvider Configuration](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/configuration.md) for details.
+
+## 📝 Configuration Summary
+
+```php
+<?php
+
+use DH\Auditor\Auditor;
+use DH\Auditor\Configuration;
+use DH\Auditor\User\User;
+use Symfony\Component\EventDispatcher\EventDispatcher;
+
+$configuration = new Configuration([
+    'enabled' => true,
+    'timezone' => 'Europe/Paris',
+]);
+
+// Set user provider
+$configuration->setUserProvider(function (): ?User {
+    $user = $securityContext->getUser();
+    if (null === $user) {
+        return null;
+    }
+    return new User((string) $user->getId(), $user->getUsername(), $user::class);
+});
+
+// Set security provider
+$configuration->setSecurityProvider(function (): array {
+    return [$_SERVER['REMOTE_ADDR'] ?? null, null];
+});
+
+// Set role checker
+$configuration->setRoleChecker(function (string $entity, string $scope): bool {
+    return $this->authorizationChecker->isGranted('ROLE_AUDIT_VIEWER');
+});
+
+$auditor = new Auditor($configuration, new EventDispatcher());
+```
+
+---
+
+## Next Steps
+
+- 👤 [User Provider Configuration](https://damienharper.github.io/auditor-docs/auditor/configuration/user-provider.md)
+- 🧭 [Blame Context](https://damienharper.github.io/auditor-docs/auditor/configuration/blame-context.md)
+- 🔐 [Security Provider Configuration](https://damienharper.github.io/auditor-docs/auditor/configuration/security-provider.md)
+- 🛡️ [Role Checker Configuration](https://damienharper.github.io/auditor-docs/auditor/configuration/role-checker.md)
+- 🗄️ [DoctrineProvider Configuration](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/configuration.md)
+
+
+---
+title: "User Provider Configuration"
+description: "Record who made each change with a user provider callable returning a User or a custom UserInterface, and read the blamed user back from audit entries."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor/configuration/user-provider
+source: https://github.com/DamienHarper/auditor/blob/master/docs/configuration/user-provider.md
+---
+# User Provider Configuration
+
+> **Identify who made changes to audited entities**
+
+The user provider is responsible for identifying who made changes to audited entities.
+
+## 🔍 Overview
+
+When an audit entry is created, auditor can record:
+
+- **blame_id** - The unique identifier of the user
+- **username** - The username or display name (stored in the `blame` JSON column)
+
+This information comes from the user provider callback.
+
+## 🚀 Setting Up a User Provider
+
+### Basic Example
+
+```php
+<?php
+
+use DH\Auditor\Configuration;
+use DH\Auditor\User\User;
+
+$configuration = new Configuration([
+    'enabled' => true,
+]);
+
+$configuration->setUserProvider(function (): ?User {
+    // Get the currently authenticated user from your application
+    $currentUser = $this->getAuthenticatedUser();
+    
+    if (null === $currentUser) {
+        return null;  // No user authenticated
+    }
+    
+    return new User(
+        (string) $currentUser->getId(),    // User ID (stored as blame_id)
+        $currentUser->getUsername(),        // Username (stored in blame JSON column)
+        $currentUser::class,                // Class of the user (user_fqdn key of the blame JSON column)
+    );
+});
+```
+
+### Symfony Security Integration
+
+```php
+<?php
+
+use DH\Auditor\User\User;
+use Symfony\Bundle\SecurityBundle\Security;
+
+// In a service or controller
+$configuration->setUserProvider(function () use ($security): ?User {
+    $user = $security->getUser();
+    
+    if (null === $user) {
+        return null;
+    }
+    
+    return new User(
+        $user->getUserIdentifier(),
+        $user->getUserIdentifier(),
+        $user::class,
+    );
+});
+```
+
+### With User Entity ID
+
+If your user has a database ID:
+
+```php
+<?php
+
+use App\Entity\User as AppUser;
+use DH\Auditor\User\User;
+
+$configuration->setUserProvider(function () use ($security, $entityManager): ?User {
+    $user = $security->getUser();
+    
+    if (null === $user) {
+        return null;
+    }
+    
+    // Get the user ID from the database entity
+    $userId = $entityManager
+        ->getRepository(AppUser::class)
+        ->findOneBy(['email' => $user->getUserIdentifier()])
+        ?->getId();
+    
+    return new User(
+        (string) ($userId ?? $user->getUserIdentifier()),
+        $user->getUserIdentifier()
+    );
+});
+```
+
+## 📦 The User Class
+
+The built-in `User` class is a final value object. `UserInterface` declares four read-only properties (PHP 8.4
+property hooks), read by the providers:
+
+```php
+<?php
+
+namespace DH\Auditor\User;
+
+interface UserInterface
+{
+    public ?string $identifier { get; }   // stored as blame_id
+
+    public ?string $username { get; }     // stored in the blame JSON column
+
+    public ?string $fqdn { get; }         // class of the user, user_fqdn key of the blame JSON column
+
+    public ?UserInterface $impersonator { get; } // impersonator key of the blame JSON column
+}
+
+final class User implements UserInterface
+{
+    public ?string $identifier {
+        get => $this->id;
+    }
+
+    public function __construct(
+        private readonly ?string $id = null,
+        public readonly ?string $username = null,
+        public readonly ?string $fqdn = null,
+        public readonly ?UserInterface $impersonator = null,
+    ) {}
+}
+```
+
+`fqdn` is the class of the user in your application (such as `App\Entity\User`), recorded as `user_fqdn`: it tells
+users of different classes apart when they share an id. It is null when the user provider does not supply it.
+
+## 🎭 Impersonation
+
+When a user impersonates another one (switch user), return the impersonated user and pass the impersonator: the
+changes are blamed on the impersonated user, and the impersonator is recorded in the `impersonator` key of the
+blame JSON column.
+
+```php
+<?php
+
+return new User(
+    (string) $impersonated->getId(),
+    $impersonated->getUserIdentifier(),
+    $impersonated::class,
+    new User((string) $impersonator->getId(), $impersonator->getUserIdentifier(), $impersonator::class),
+);
+```
+
+```json
+{
+  "username": "alice",
+  "user_fqdn": "App\\Entity\\Customer",
+  "user_firewall": "main",
+  "ip": "10.0.0.1",
+  "impersonator": {"id": "1", "username": "admin", "fqdn": "App\\Entity\\Admin"}
+}
+```
+
+The key is written only when an impersonator is set; `$entry->impersonator` returns it (null otherwise).
+
+## 🧩 Custom User Implementation
+
+You can create your own user class by implementing `UserInterface`:
+
+```php
+<?php
+
+namespace App\Audit;
+
+use DH\Auditor\User\UserInterface;
+
+final readonly class CustomUser implements UserInterface
+{
+    public ?string $identifier;
+    public ?string $username;
+    public ?string $fqdn;
+    public ?UserInterface $impersonator;
+
+    public function __construct(string $id, string $name, public string $email)
+    {
+        $this->identifier = $id;
+        $this->username = sprintf('%s (%s)', $name, $email);
+        $this->fqdn = \App\Entity\User::class;
+        $this->impersonator = null;
+    }
+}
+```
+
+A readonly property satisfies a `{ get; }` property of an interface.
+
+## 🌐 API/CLI Context
+
+> [!TIP]
+> For API requests, consider identifying the API client rather than leaving the user empty. For CLI commands,
+> return `null` (no fake user) and record how the change was made with a [blame context](https://damienharper.github.io/auditor-docs/auditor/configuration/blame-context.md),
+> such as `new BlameContext('console', 'app:import-products')`.
+
+```php
+<?php
+
+$configuration->setUserProvider(function (): ?User {
+    // CLI context: no user to blame, the command is recorded by a blame context
+    if (PHP_SAPI === 'cli') {
+        return null;
+    }
+    
+    // Check for API token
+    $apiToken = $_SERVER['HTTP_X_API_TOKEN'] ?? null;
+    if ($apiToken) {
+        $apiUser = $this->apiUserRepository->findByToken($apiToken);
+        if ($apiUser) {
+            return new User(
+                (string) $apiUser->getId(),
+                sprintf('API: %s', $apiUser->getName())
+            );
+        }
+    }
+    
+    // Regular web user
+    $user = $this->security->getUser();
+    if ($user) {
+        return new User(
+            $user->getUserIdentifier(),
+            $user->getUserIdentifier()
+        );
+    }
+    
+    return null;
+});
+```
+
+## 🔍 Accessing User Info from Audit Entries
+
+When reading audit entries, you can access the recorded user information:
+
+```php
+<?php
+
+$reader = new Reader($provider);
+$query = $reader->createQuery(Post::class, ['object_id' => 123]);
+$audits = $query->execute();
+
+foreach ($audits as $entry) {
+    echo "User ID: " . $entry->userId;    // blame_id column
+    echo "Username: " . $entry->username; // blame JSON → username key
+    echo "User FQDN: " . $entry->userFqdn; // blame JSON → user_fqdn key
+    echo "Impersonator: " . ($entry->impersonator['username'] ?? '-'); // blame JSON → impersonator key
+}
+```
+
+## ✅ Best Practices
+
+1. **Always return `null` when no user is available** - Don't create fake users
+2. **Use meaningful identifiers** - Use the actual user ID, not just the username
+3. **Include useful context in the username** - Consider including role or context info
+4. **Handle all authentication methods** - Consider API tokens, CLI, impersonation, etc.
+
+> [!IMPORTANT]
+> Always return `null` when there's no authenticated user. Don't create placeholder users as this can lead to confusing audit trails.
+
+---
+
+## Related
+
+- 🧭 [Blame Context](https://damienharper.github.io/auditor-docs/auditor/configuration/blame-context.md): record how a change was made, or blame another user for a unit of work
+- 🔐 [Security Provider Configuration](https://damienharper.github.io/auditor-docs/auditor/configuration/security-provider.md)
+- 🛡️ [Role Checker Configuration](https://damienharper.github.io/auditor-docs/auditor/configuration/role-checker.md)
+
+
+---
+title: "Security Provider Configuration"
+description: "Record the client IP address and firewall name of each audit entry with a security provider callable that returns a two-value list, in Symfony or plain PHP."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor/configuration/security-provider
+source: https://github.com/DamienHarper/auditor/blob/master/docs/configuration/security-provider.md
+---
+# Security Provider Configuration
+
+> **Capture contextual security information for each audit event**
+
+The security provider captures additional contextual information about each audit event: the client IP address and
+the firewall name.
+
+## 🔍 Overview
+
+When an audit entry is created, the security provider supplies:
+
+- **the client IP address**, stored under the `ip` key of the `blame` JSON column;
+- **the firewall name**, stored under the `user_firewall` key of the `blame` JSON column.
+
+The class of the user (`user_fqdn`) is not supplied by the security provider: it is the `fqdn` of the user returned by
+the [user provider](https://damienharper.github.io/auditor-docs/auditor/configuration/user-provider.md).
+
+## 🚀 Setting Up a Security Provider
+
+The security provider is a callable (or a `DH\Auditor\Security\SecurityProviderInterface` implementation) that
+returns a **list of two values**: the client IP address, then the firewall name. Either may be `null`.
+
+### Basic Example
+
+```php
+<?php
+
+use DH\Auditor\Configuration;
+
+$configuration = new Configuration(['enabled' => true]);
+
+$configuration->setSecurityProvider(function (): array {
+    return [
+        $_SERVER['REMOTE_ADDR'] ?? null, // client IP
+        null,                            // firewall
+    ];
+});
+```
+
+### Complete Symfony Example
+
+```php
+<?php
+
+use DH\Auditor\Security\SecurityProviderInterface;
+use Symfony\Bundle\SecurityBundle\Security\FirewallMap;
+use Symfony\Component\HttpFoundation\RequestStack;
+
+final readonly class SecurityProvider implements SecurityProviderInterface
+{
+    public function __construct(
+        private RequestStack $requestStack,
+        private FirewallMap $firewallMap,
+    ) {}
+
+    public function __invoke(): array
+    {
+        $request = $this->requestStack->getCurrentRequest();
+        if (null === $request) {
+            return [null, null];
+        }
+
+        return [
+            $request->getClientIp(),
+            $this->firewallMap->getFirewallConfig($request)?->getName(),
+        ];
+    }
+}
+
+$configuration->setSecurityProvider($securityProvider);
+```
+
+> [!NOTE]
+> auditor-bundle ships such a security provider and configures it for you.
+
+## 📋 Return Value Structure
+
+The security provider must return a list (positional array) of two values:
+
+| Position | Type           | Description                                     |
+|----------|----------------|-------------------------------------------------|
+| `0`      | `string\|null` | The IP address of the client making the request |
+| `1`      | `string\|null` | The name of the security firewall used          |
+
+> [!WARNING]
+> Return a list, not an associative array: the values are read by position, so keys such as `client_ip` are not
+> recognized and the IP address and firewall are stored as `null`.
+
+## 🌐 Handling Different Contexts
+
+### Behind a Proxy
+
+> [!TIP]
+> When behind a load balancer or reverse proxy, ensure trusted proxies are configured in Symfony. The
+> `getClientIp()` method then handles `X-Forwarded-For` automatically.
+
+### CLI Commands and Workers
+
+There is no request in a console command or a Messenger worker: return `[null, null]`, or a value of your choice:
+
+```php
+$configuration->setSecurityProvider(function () use ($requestStack): array {
+    $request = $requestStack->getCurrentRequest();
+
+    if (null === $request) {
+        return [null, null];      // console command, worker…
+    }
+
+    return [$request->getClientIp(), str_starts_with($request->getPathInfo(), '/api') ? 'api' : 'main'];
+});
+```
+
+To record *how* a change was made outside a web request (a command, an import, a message), use a
+[blame context](https://damienharper.github.io/auditor-docs/auditor/configuration/blame-context.md) rather than a fake IP address or firewall.
+
+## 🔍 Accessing Security Info from Audit Entries
+
+When reading audit entries:
+
+```php
+<?php
+
+$reader = new Reader($provider);
+$audits = $reader->createQuery(Post::class)->execute();
+
+foreach ($audits as $entry) {
+    echo "IP Address: " . $entry->ip;
+    echo "User Class: " . $entry->userFqdn;
+    echo "Firewall: " . $entry->userFirewall;
+}
+```
+
+## 🌐 IP Address Format
+
+The IP address is stored as a string in the `blame` JSON column, IPv4 (`192.168.1.1`) or IPv6
+(`2001:0db8:85a3:0000:0000:8a2e:0370:7334`).
+
+## ✅ Best Practices
+
+1. **Always handle a null request** - The request may not be available (CLI, async jobs)
+2. **Configure trusted proxies** - When behind a reverse proxy
+3. **Always return two values** - `[$ip, $firewall]`, each possibly `null`
+4. **Consider privacy regulations** - IP logging may be subject to GDPR or similar laws
+
+> [!NOTE]
+> Remember to comply with privacy regulations when storing IP addresses. Consider implementing data retention policies.
+
+---
+
+## Related
+
+- 👤 [User Provider Configuration](https://damienharper.github.io/auditor-docs/auditor/configuration/user-provider.md)
+- 🛡️ [Role Checker Configuration](https://damienharper.github.io/auditor-docs/auditor/configuration/role-checker.md)
+- 🧭 [Blame Context](https://damienharper.github.io/auditor-docs/auditor/configuration/blame-context.md)
+
+
+---
+title: "Role Checker Configuration"
+description: "Restrict who can read audit log entries with a role checker callable, combined with the #[Security] attribute, and handle the AccessDeniedException it triggers."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor/configuration/role-checker
+source: https://github.com/DamienHarper/auditor/blob/master/docs/configuration/role-checker.md
+---
+# Role Checker Configuration
+
+> **Control access to audit logs with fine-grained permissions**
+
+The role checker controls access to audit logs, allowing you to restrict who can view audits for specific entities.
+
+## 🔍 Overview
+
+The role checker is a callback that is invoked when someone attempts to read audit entries. It determines whether the current user has permission to view the requested audits.
+
+> [!WARNING]
+> If access is denied, an `AccessDeniedException` is thrown.
+
+## 🚀 Setting Up a Role Checker
+
+### Basic Example
+
+```php
+<?php
+
+use DH\Auditor\Configuration;
+
+$configuration = new Configuration(['enabled' => true]);
+
+$configuration->setRoleChecker(function (string $entity, string $scope): bool {
+    // $entity - The fully qualified class name of the entity being audited
+    // $scope  - The action being performed (e.g., 'view')
+    
+    // Return true to allow access, false to deny
+    return true;
+});
+```
+
+### Symfony Security Integration
+
+```php
+<?php
+
+use App\Entity\User;
+use App\Entity\Payment;
+use Symfony\Bundle\SecurityBundle\Security;
+
+$configuration->setRoleChecker(function (string $entity, string $scope) use ($security): bool {
+    // Admins can view all audits
+    if ($security->isGranted('ROLE_ADMIN')) {
+        return true;
+    }
+    
+    // Managers can view most audits
+    if ($security->isGranted('ROLE_MANAGER')) {
+        // But not User audits (sensitive)
+        return $entity !== User::class;
+    }
+    
+    // Accountants can only view Payment audits
+    if ($security->isGranted('ROLE_ACCOUNTANT')) {
+        return $entity === Payment::class;
+    }
+    
+    // Deny all other users
+    return false;
+});
+```
+
+## 📋 Parameters
+
+The role checker receives two parameters:
+
+| Parameter | Type     | Description                                      |
+|-----------|----------|--------------------------------------------------|
+| `$entity` | `string` | The FQCN of the entity being queried             |
+| `$scope`  | `string` | The action scope (currently only `'view'`)       |
+
+### Available Scopes
+
+| Scope  | Constant                     | Description                |
+|--------|------------------------------|----------------------------|
+| `view` | `Security::VIEW_SCOPE`       | Viewing audit entries      |
+
+## 🏷️ Using Entity-Level Security Attributes
+
+You can also define view permissions directly on entities using the `#[Security]` attribute:
+
+```php
+<?php
+
+use DH\Auditor\Attribute\Auditable;
+use DH\Auditor\Attribute\Security;
+use Doctrine\ORM\Mapping as ORM;
+
+#[ORM\Entity]
+#[Auditable]
+#[Security(view: ['ROLE_ADMIN', 'ROLE_AUDIT_VIEWER'])]
+class SensitiveEntity
+{
+    // ...
+}
+```
+
+The role checker should then verify these roles:
+
+```php
+<?php
+
+$configuration->setRoleChecker(function (string $entity, string $scope) use ($security, $provider): bool {
+    // Get entity configuration (including security roles from attributes)
+    $configuration = $provider->getConfiguration();
+    $entities = $configuration->getEntities();
+    
+    if (!isset($entities[$entity]['roles'][$scope])) {
+        // No specific roles defined, allow access
+        return true;
+    }
+    
+    $requiredRoles = $entities[$entity]['roles'][$scope];
+    
+    // Check if user has any of the required roles
+    foreach ($requiredRoles as $role) {
+        if ($security->isGranted($role)) {
+            return true;
+        }
+    }
+    
+    return false;
+});
+```
+
+## 🧩 Complex Authorization Logic
+
+### Per-Entity Custom Rules
+
+```php
+<?php
+
+$configuration->setRoleChecker(function (string $entity, string $scope) use ($security, $em): bool {
+    $user = $security->getUser();
+    
+    if (null === $user) {
+        return false;
+    }
+    
+    // Check ownership-based access for certain entities
+    switch ($entity) {
+        case Order::class:
+            // Users can view their own orders' audits
+            // Admins can view all
+            if ($security->isGranted('ROLE_ADMIN')) {
+                return true;
+            }
+            
+            // This would need additional context about which order is being queried
+            return $security->isGranted('ROLE_ORDER_AUDITOR');
+            
+        case User::class:
+            // Only super admins can view user audits
+            return $security->isGranted('ROLE_SUPER_ADMIN');
+            
+        default:
+            // Default: allow managers and above
+            return $security->isGranted('ROLE_MANAGER');
+    }
+});
+```
+
+### Time-Based Restrictions
+
+```php
+<?php
+
+$configuration->setRoleChecker(function (string $entity, string $scope) use ($security): bool {
+    // Only allow audit viewing during business hours for non-admins
+    if (!$security->isGranted('ROLE_ADMIN')) {
+        $hour = (int) date('H');
+        if ($hour < 9 || $hour > 17) {
+            return false;
+        }
+    }
+    
+    return $security->isGranted('ROLE_AUDITOR');
+});
+```
+
+## ⚠️ Error Handling
+
+When the role checker returns `false`, an `AccessDeniedException` is thrown:
+
+```php
+<?php
+
+use DH\Auditor\Exception\AccessDeniedException;
+use DH\Auditor\Provider\Doctrine\Persistence\Reader\Reader; // from auditor-doctrine-provider
+
+$reader = new Reader($provider);
+
+try {
+    $query = $reader->createQuery(SensitiveEntity::class);
+    $audits = $query->execute();
+} catch (AccessDeniedException $e) {
+    // Handle access denied
+    // $e->getMessage() contains details about the denial
+}
+```
+
+## 🚫 No Role Checker
+
+> [!CAUTION]
+> If no role checker is configured (`null`), all users have access to all audit logs. This is not recommended for production environments.
+
+```php
+// This allows everyone to view all audits
+$configuration = new Configuration([
+    'role_checker' => null,  // No access control
+]);
+```
+
+## ✅ Best Practices
+
+1. **Always implement a role checker in production** - Don't leave audits open to everyone
+2. **Log access attempts** - Consider logging who accesses audit data
+3. **Use the principle of least privilege** - Only grant access where necessary
+4. **Consider data sensitivity** - Some entities may contain sensitive information
+5. **Test your rules** - Ensure your authorization logic works as expected
+
+---
+
+## Related
+
+- 🏷️ [Security Attribute](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/attributes.md#-security)
+- 👤 [User Provider Configuration](https://damienharper.github.io/auditor-docs/auditor/configuration/user-provider.md)
+- 🔐 [Security Provider Configuration](https://damienharper.github.io/auditor-docs/auditor/configuration/security-provider.md)
+
+
+---
+title: "Blame Context"
+description: "Record how a change was made (an import, a console command, a Messenger message) with BlameContext and BlameContextStack, written in the via key of the blame."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor/configuration/blame-context
+source: https://github.com/DamienHarper/auditor/blob/master/docs/configuration/blame-context.md
+---
+# Blame Context
+
+> **Record how a change was made, not only who made it**
+
+The [user provider](https://damienharper.github.io/auditor-docs/auditor/configuration/user-provider.md) tells *who* made a change. A blame context tells *how*: an import,
+a console command, a Messenger message, an API token, a cron job… It is written in the `via` key of the
+`blame` JSON of every audit entry, next to the user.
+
+```json
+{
+  "username": "alice",
+  "user_fqdn": "App\\Entity\\User",
+  "user_firewall": "main",
+  "ip": "10.0.0.1",
+  "via": { "type": "import", "label": "Import batch #42", "data": { "file": "products.csv" } }
+}
+```
+
+No schema change is needed: `via` is one more key of the `blame` JSON column (schema v2).
+
+## 🧩 The blame context
+
+```php
+use DH\Auditor\Blame\BlameContext;
+
+new BlameContext(
+    type: 'import',                    // required: kind of context
+    label: 'Import batch #42',         // optional: human readable label
+    data: ['file' => 'products.csv'],  // optional: JSON encodable data
+    user: null,                        // optional: user to blame instead of the user provider's one
+);
+```
+
+| Property | Written in `via` | Purpose |
+|----------|------------------|---------|
+| `type`   | ✅ always         | Kind of context, such as `import`, `console`, `messenger`, `api_token` |
+| `label`  | ✅ when set       | What the viewer shows next to the type |
+| `data`   | ✅ when not empty | Anything else worth keeping |
+| `user`   | ❌                | Blamed instead of the user returned by the user provider (`blame_id`, `username`, `user_fqdn`, `impersonator`) |
+
+The `user` lets a background process blame the person it acts for, such as the user who dispatched a message,
+instead of the process itself. The IP address and firewall still come from the security provider.
+
+## 📚 The blame context stack
+
+Contexts are pushed on a stack held by the auditor configuration; the audit entries get the **current** one
+(the last pushed). Nested contexts are not chained: only the innermost is written.
+
+```php
+$stack = $auditor->getConfiguration()->getBlameContextStack();
+
+$stack->run(new BlameContext('import', 'Import batch #42'), function () use ($entityManager): void {
+    // ... create or update entities ...
+    $entityManager->flush();
+});
+```
+
+| Method | Description |
+|--------|-------------|
+| `run(BlameContext $context, callable $callback): mixed` | Pushes the context, runs the callback and pops the context, even if the callback throws |
+| `push(BlameContext $context): void` | Pushes a context |
+| `pop(): ?BlameContext` | Pops the current context |
+| `current(): ?BlameContext` | Returns the current context, or `null` |
+| `isEmpty(): bool` | Whether no context is set |
+| `reset(): void` | Empties the stack |
+
+> [!TIP]
+> Prefer `run()`: a context pushed and never popped (because of an exception) would be written in the audit
+> entries of every following flush. In long-running processes (Messenger workers, FrankenPHP or RoadRunner
+> workers), call `reset()` between two units of work. `auditor-bundle` does it for you.
+
+The context is captured **when the entities are flushed**, not when the audit entries are written: a context
+popped before the database transaction is committed still applies to the flushes made while it was current.
+
+## 📖 Reading it back
+
+```php
+$entry->via;               // ['type' => 'import', 'label' => 'Import batch #42', 'data' => [...]] or null
+$entry->blame['via'];      // same value, from the decoded blame
+$entry->toArray()['blame_via']; // exports
+```
+
+Entries written without a blame context have no `via` key (`$entry->via` is `null`).
+
+
+---
+title: "DoctrineProvider"
+description: "Doctrine ORM support for auditor lives in the separate auditor-doctrine-provider package since 5.0: what it supports and where its documentation is."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor/providers/doctrine
+source: https://github.com/DamienHarper/auditor/blob/master/docs/providers/doctrine/index.md
+---
+# DoctrineProvider
+
+DoctrineProvider adds Doctrine ORM support to `auditor`. It automatically tracks insertions,
+updates, deletions and many-to-many association changes, and persists audit entries in
+dedicated audit tables.
+
+It also provides a **Reader** API to query and filter audit entries directly from your
+application.
+
+> [!WARNING]
+> The built-in `DoctrineProvider` (namespace `DH\Auditor\Provider\Doctrine\`) was **removed**
+> in auditor 5.0.
+>
+> Use the standalone **[auditor-doctrine-provider](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider.md)** package — it is a drop-in replacement
+> with the same namespace and feature set.
+
+## What it supports
+
+- MySQL, MariaDB, PostgreSQL, SQLite
+- Multiple Entity Managers (via `storage_mapper`)
+- PHP Attributes (`#[Auditable]`, `#[Ignore]`, `#[Security]`) or programmatic config
+- Soft-delete detection (via gedmo/doctrine-extensions)
+- Schema management (create/update audit tables)
+- Reader + filter system for querying audit entries
+
+
+---
+title: "Building a Custom Provider"
+description: "Write a custom auditor provider with ProviderInterface, AbstractProvider and auditing or storage services, read the LifecycleEvent payload, and package it."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor/providers/custom-provider
+source: https://github.com/DamienHarper/auditor/blob/master/docs/providers/custom-provider.md
+---
+# Building a Custom Provider
+
+This guide covers everything you need to create a provider for `auditor` — from the minimal
+contract to a distributable Composer package.
+
+## What is a provider?
+
+A **provider** is the bridge between `auditor`'s change-detection pipeline and your storage
+backend. A single provider can implement one or both of these responsibilities:
+
+| Role | Interface | Responsibility |
+|------|-----------|----------------|
+| **Auditing** | `AuditingServiceInterface` | Hook into the ORM/framework to detect entity changes |
+| **Storage** | `StorageServiceInterface` | Persist the captured `LifecycleEvent` to your backend |
+
+Both roles are handled by registering named **services** inside the provider.
+
+---
+
+## Provider contract
+
+### `ProviderInterface`
+
+Every provider must implement `DH\Auditor\Provider\ProviderInterface`:
+
+```php
+interface ProviderInterface
+{
+    public function setAuditor(Auditor $auditor): self;
+    public function getAuditor(): Auditor;
+    public function getConfiguration(): ConfigurationInterface;
+    public function isRegistered(): bool;
+
+    public function registerStorageService(StorageServiceInterface $service): self;
+    public function registerAuditingService(AuditingServiceInterface $service): self;
+
+    public function getStorageServices(): array;   // StorageServiceInterface[]
+    public function getAuditingServices(): array;  // AuditingServiceInterface[]
+
+    public function supportsStorage(): bool;
+    public function supportsAuditing(): bool;
+
+    public function persist(LifecycleEvent $event): void;
+}
+```
+
+### `AbstractProvider` — use this instead of implementing from scratch
+
+`DH\Auditor\Provider\AbstractProvider` already implements everything except three methods:
+
+```php
+abstract class AbstractProvider implements ProviderInterface
+{
+    // You must implement:
+    public function supportsStorage(): bool;
+    public function supportsAuditing(): bool;
+    public function persist(LifecycleEvent $event): void;
+}
+```
+
+It handles `setAuditor()`, `getAuditor()`, `isRegistered()`, service registration/deduplication,
+and `getConfiguration()` (via the protected `$configuration` property).
+
+### `ConfigurationInterface`
+
+Your provider's configuration class must implement `DH\Auditor\Provider\ConfigurationInterface`
+(it is an empty marker interface — add whatever options your provider needs):
+
+```php
+use DH\Auditor\Provider\ConfigurationInterface;
+
+final class Configuration implements ConfigurationInterface
+{
+    public function __construct(
+        private readonly string $tableName = 'audit_log',
+        private readonly bool $enabled = true,
+    ) {}
+
+    public function getTableName(): string { return $this->tableName; }
+    public function isEnabled(): bool { return $this->enabled; }
+}
+```
+
+---
+
+## Service contract
+
+Services are lightweight named objects that tell `auditor` what a provider is capable of.
+They only need to implement `getName(): string` (via `ServiceInterface`).
+
+```
+ServiceInterface
+  ├─ AuditingServiceInterface   (marker: provider can detect changes)
+  └─ StorageServiceInterface    (marker: provider can store audit entries)
+```
+
+Extend `AbstractService` to avoid boilerplate:
+
+```php
+use DH\Auditor\Provider\Service\AbstractService;
+use DH\Auditor\Provider\Service\AuditingServiceInterface;
+use DH\Auditor\Provider\Service\StorageServiceInterface;
+
+// A service that hooks into your ORM
+final class MyAuditingService extends AbstractService implements AuditingServiceInterface
+{
+    public function __construct(string $name, private readonly MyOrmConnection $connection)
+    {
+        parent::__construct($name);
+    }
+}
+
+// A service that writes to your storage backend
+final class MyStorageService extends AbstractService implements StorageServiceInterface
+{
+    public function __construct(string $name, private readonly MyStorageBackend $backend)
+    {
+        parent::__construct($name);
+    }
+}
+```
+
+> [!NOTE]
+> Service names must be unique **within a provider**. The name is just a human-readable
+> identifier (e.g. `'default'`). It is used as the array key in `getStorageServices()` /
+> `getAuditingServices()`.
+
+---
+
+## The `persist()` method
+
+`persist()` is called by `AuditEventSubscriber` for every `LifecycleEvent` dispatched by
+auditor. This is where you write the audit entry to your backend.
+
+Throw an exception (any `\Exception`) when the entry cannot be written. `AuditEventSubscriber`
+still hands the entry to the other storage providers, and throws a
+`DH\Auditor\Exception\ProviderException` when none of them could persist it. Its message lists
+every failing provider with its error, and `getPrevious()` returns the first provider's exception.
+The exception reaches the code that dispatched the `LifecycleEvent`: with the Doctrine provider,
+the database transaction is rolled back.
+
+### `LifecycleEvent` payload
+
+```php
+public function persist(LifecycleEvent $event): void
+{
+    $payload = $event->getPayload();
+    // $event->entity  → the original entity object (may be null)
+}
+```
+
+The `$payload` array always contains these keys:
+
+| Key | Type | Description |
+|-----|------|-------------|
+| `schema_version` | `int` | Row format version (`2` for current) |
+| `type` | `string` | Operation: `'insert'`, `'update'`, `'remove'`, `'associate'`, `'dissociate'` |
+| `object_id` | `string` | Stringified primary key of the entity |
+| `discriminator` | `?string` | Doctrine inheritance discriminator (or `null`) |
+| `transaction_id` | `?string` | ULID grouping all changes in a single flush |
+| `diffs` | `string` | JSON-encoded field-level changes (`{source, changes}` envelope) |
+| `extra_data` | `?string` | Optional JSON metadata (enriched by event listeners) |
+| `blame_id` | `int\|string\|null` | Authenticated user identifier |
+| `blame` | `?string` | JSON-encoded blame: `{"username", "user_fqdn", "user_firewall", "ip"}`, plus `impersonator` (`{"id", "username", "fqdn"}`) when the user is impersonated and `via` (blame context) when set |
+| `created_at` | `string` | Timestamp of the change (`Y-m-d H:i:s.u`, in the auditor timezone) |
+
+Providers built on Doctrine ORM also add:
+
+| Key | Type | Description |
+|-----|------|-------------|
+| `entity` | `string` | FQCN of the audited entity |
+| `table` | `string` | Resolved audit table name |
+
+> [!IMPORTANT]
+> Use `$payload['type']` (a plain string) to check the operation type, **not** `$payload['action']`.
+> The `TransactionType` enum provides constants if you need comparisons:
+> `TransactionType::INSERT`, `TransactionType::UPDATE`, etc.
+
+---
+
+## Minimal provider example
+
+```php
+namespace Acme\AuditProvider;
+
+use DH\Auditor\Event\LifecycleEvent;
+use DH\Auditor\Provider\AbstractProvider;
+
+final class AcmeProvider extends AbstractProvider
+{
+    public function __construct(private readonly Configuration $config)
+    {
+        $this->configuration = $config;
+
+        // Register your services in the constructor
+        $this->registerStorageService(new AcmeStorageService('default', $config));
+    }
+
+    public function supportsStorage(): bool
+    {
+        return true;
+    }
+
+    public function supportsAuditing(): bool
+    {
+        // This provider only handles storage, not auditing.
+        // Another provider (e.g. DoctrineProvider) handles change detection.
+        return false;
+    }
+
+    public function persist(LifecycleEvent $event): void
+    {
+        $payload = $event->getPayload();
+
+        // Write to your backend — file, remote API, time-series DB, etc.
+        $this->config->getBackend()->write([
+            'operation'  => $payload['type'],
+            'entity_id'  => $payload['object_id'],
+            'changes'    => json_decode($payload['diffs'], true),
+            'user'       => json_decode($payload['blame'] ?? 'null', true)['username'] ?? null,
+            'created_at' => $payload['created_at'],
+        ]);
+    }
+}
+```
+
+Register it with `Auditor`:
+
+```php
+$auditor->registerProvider(new AcmeProvider(new Configuration($backend)));
+```
+
+---
+
+## Splitting auditing and storage across providers
+
+You can mix providers freely. A common pattern is to use **DoctrineProvider for auditing**
+(change detection) and a **custom provider for storage** (e.g. writing to Elasticsearch):
+
+```php
+// DoctrineProvider handles change detection
+$doctrineProvider = new DoctrineProvider($doctrineConfig);
+$doctrineProvider->registerAuditingService(new AuditingService('default', $entityManager));
+$auditor->registerProvider($doctrineProvider);
+
+// Your custom provider handles persistence only
+$elasticProvider = new ElasticProvider(new ElasticConfiguration($client));
+$auditor->registerProvider($elasticProvider);
+```
+
+`registerProvider()` only requires each provider to support **at least one** of the two roles
+(auditing or storage); it throws a `ProviderException` otherwise. Nothing is audited without a
+provider that supports auditing, and nothing is persisted without one that supports storage. The
+two roles can be fulfilled by the same provider or by separate ones. `disableAuditing()` and
+`disableStorage()` refuse to switch off the last enabled provider of their role.
+
+---
+
+## Long-running processes (workers)
+
+If your application runs in a long-lived process (Symfony Messenger workers, ReactPHP, etc.),
+implement Symfony's `ResetInterface` to clear any cached state between messages:
+
+```php
+use Symfony\Contracts\Service\ResetInterface;
+
+final class AcmeProvider extends AbstractProvider implements ResetInterface
+{
+    public function reset(): void
+    {
+        // Clear prepared statements, connection references, internal caches, etc.
+    }
+}
+```
+
+---
+
+## Packaging your provider
+
+Publishing your provider as a standalone Composer package lets the community use it without
+modifying `auditor`'s core.
+
+### Recommended package structure
+
+```
+acme/auditor-acme-provider/
+├─ src/
+│   ├─ AcmeProvider.php
+│   ├─ Configuration.php
+│   ├─ Service/
+│   │   ├─ AuditingService.php   (if applicable)
+│   │   └─ StorageService.php
+│   └─ DependencyInjection/      (Symfony bundle integration, optional)
+│       ├─ AcmeExtension.php
+│       └─ Configuration.php
+├─ tests/
+├─ composer.json
+├─ README.md
+└─ LICENSE
+```
+
+### `composer.json` requirements
+
+```json
+{
+    "name": "acme/auditor-acme-provider",
+    "description": "ACME storage provider for auditor",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.4",
+        "damienharper/auditor": "^5.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Acme\\AuditProvider\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Acme\\AuditProvider\\Tests\\": "tests/"
+        }
+    }
+}
+```
+
+> [!NOTE]
+> Do **not** list `damienharper/auditor` under `"replace"` or `"conflict"`. Your package is
+> a **consumer** of the core library, not a replacement for it.
+
+### Naming convention
+
+Follow the pattern `{vendor}/auditor-{technology}-provider` (e.g.
+`damienharper/auditor-doctrine-provider`, `acme/auditor-elasticsearch-provider`). This makes
+the package discoverable and its purpose immediately obvious.
+
+### Packagist keywords
+
+Add these keywords to `composer.json` to improve discoverability:
+
+```json
+"keywords": ["audit", "audit-log", "auditor", "provider", "acme"]
+```
+
+---
+
+## Optional: Symfony bundle integration
+
+If your provider targets Symfony applications, ship a bundle that wires everything into the
+container automatically.
+
+```php
+namespace Acme\AuditProvider\DependencyInjection;
+
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Extension\Extension;
+use Symfony\Component\DependencyInjection\Reference;
+
+final class AcmeAuditExtension extends Extension
+{
+    public function load(array $configs, ContainerBuilder $container): void
+    {
+        $configuration = new Configuration();
+        $config = $this->processConfiguration($configuration, $configs);
+
+        $container->register(AcmeProvider::class)
+            ->setArguments([new Reference('acme.audit.configuration')])
+            ->addTag('dh_auditor.provider');
+    }
+}
+```
+
+The `dh_auditor.provider` tag tells `auditor-bundle` to call
+`$auditor->registerProvider($provider)` automatically.
+
+---
+
+## Testing your provider
+
+Test your `persist()` implementation by dispatching a `LifecycleEvent` directly, without
+needing a real ORM flush:
+
+```php
+use DH\Auditor\Event\LifecycleEvent;
+use DH\Auditor\Model\TransactionType;
+use PHPUnit\Framework\TestCase;
+
+final class AcmeProviderTest extends TestCase
+{
+    public function testPersistWritesToBackend(): void
+    {
+        $backend = $this->createMock(AcmeBackend::class);
+        $backend->expects($this->once())->method('write');
+
+        $provider = new AcmeProvider(new Configuration($backend));
+
+        $event = new LifecycleEvent([
+            'schema_version' => 2,
+            'type'           => TransactionType::INSERT,
+            'object_id'      => '42',
+            'discriminator'  => null,
+            'transaction_id' => '01JXXXXXXXXXXXXXXXXXXXXXXXXX',
+            'diffs'          => '{}',
+            'extra_data'     => null,
+            'blame_id'       => null,
+            'blame'          => null,
+            'created_at'     => new \DateTimeImmutable()->format('Y-m-d H:i:s.u'),
+        ]);
+
+        $provider->persist($event);
+    }
+}
+```
+
+---
+
+## Quick reference: interfaces and classes
+
+| Class / Interface | Namespace | Purpose |
+|---|---|---|
+| `ProviderInterface` | `DH\Auditor\Provider` | Full provider contract |
+| `AbstractProvider` | `DH\Auditor\Provider` | Boilerplate base — extend this |
+| `ConfigurationInterface` | `DH\Auditor\Provider` | Marker for provider config classes |
+| `ServiceInterface` | `DH\Auditor\Provider\Service` | Base service marker |
+| `AuditingServiceInterface` | `DH\Auditor\Provider\Service` | Marks a service as change-detector |
+| `StorageServiceInterface` | `DH\Auditor\Provider\Service` | Marks a service as storage writer |
+| `AbstractService` | `DH\Auditor\Provider\Service` | Boilerplate base for services |
+| `LifecycleEvent` | `DH\Auditor\Event` | Event dispatched per audit entry |
+| `TransactionType` | `DH\Auditor\Model` | Backed enum of operation types |
+
+
+---
+title: "Querying Audits"
+description: "Querying audit log entries: the provider-agnostic AuditReaderInterface of the core (criteria, cursor pages) and the richer readers, queries and filters of each provider."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor/querying
+source: https://github.com/DamienHarper/auditor/blob/master/docs/querying/index.md
+---
+# Querying Audits
+
+Each provider implements its own reader and filter system, adapted to its storage. On top of
+them, the core defines a small **provider-agnostic read contract**, `AuditReaderInterface`, for
+code that must work with any provider (such as an MCP server).
+
+## The read contract (`AuditReaderInterface`)
+
+```php
+use DH\Auditor\Reader\AuditReaderInterface;
+use DH\Auditor\Reader\EntryCriteria;
+
+/** @var AuditReaderInterface $reader */
+$reader->getReadableEntities();   // FQCNs of the audited entities the current user can read
+
+$criteria = new EntryCriteria(
+    entities: [Post::class],
+    objectId: '42',
+    types: ['update'],
+    since: new \DateTimeImmutable('-7 days'),
+);
+$page = $reader->find($criteria, limit: 20);
+
+foreach ($page->entries as $entry) { /* DH\Auditor\Model\Entry, most recent first */ }
+
+if ($page->hasMore()) {
+    $next = $reader->find($criteria, limit: 20, after: $page->nextCursor);
+}
+```
+
+| `EntryCriteria` | Meaning |
+|---|---|
+| `entities` | FQCNs to read; `null` reads every entity the current user can read |
+| `objectId` | One object; needs exactly one entity |
+| `rootClass`, `rootId`, `rootPaths` | History of an audit root (`#[AuditRoot]`): the root and the entities indexed under it |
+| `types` | Operations (`insert`, `update`, `remove`, `associate`, `dissociate`) |
+| `blameIds` | Users who made the changes |
+| `changedFields` | Fields changed by the entries (may need storage support) |
+| `transactionId` | Entries of one transaction |
+| `since` / `until` | Creation date, `since` inclusive, `until` exclusive |
+
+- Pages are read by cursor (`nextCursor`), most recent first. A page is extended past `limit`
+  to keep its last transaction whole.
+- The access rules of the provider apply: an entity named in `entities` that the current user
+  cannot read throws `AccessDeniedException`; without `entities`, such entities are skipped.
+- The criteria are checked when they are built: contradictory or empty values (an empty string, an
+  object id with several entities, root paths with only the root class…) throw an
+  `InvalidArgumentException`, and so does a `limit` lower than 1.
+- Requires `damienharper/auditor` 5.1. The `Reader` of `auditor-doctrine-provider` implements it
+  from its first release that requires auditor 5.1.
+
+## What providers typically offer
+
+Providers that implement a reader expose at minimum:
+
+- A **Reader** — factory for queries, pagination, cross-entity transaction lookups
+- A **Query** builder — filters, ordering, limit/offset
+- A set of **Filters** — narrow results by field value, date range, numeric range, JSON content, etc.
+
+## DoctrineProvider
+
+The **auditor-doctrine-provider** package ships a full Reader and filter system backed by
+Doctrine DBAL.
+
+→ **[Querying Audits (auditor-doctrine-provider)](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying.md)**
+
+Highlights:
+
+| Feature | Class |
+|---------|-------|
+| Reader factory + pagination | `Reader` |
+| Query builder | `Query` |
+| Exact value match | `SimpleFilter` |
+| Date range | `DateRangeFilter` |
+| Numeric range | `RangeFilter` |
+| NULL check | `NullFilter` |
+| JSON column content | `JsonFilter` |
+| History of a root and its satellites | `Reader::createRootQuery()` |
+| Last change of fields | `Reader::getLastChanges()` |
+
+The core turns the entries a reader returns into actions and changes: see [Histories](https://damienharper.github.io/auditor-docs/auditor/history.md).
+
+## Other providers
+
+Refer to your provider's own documentation for its querying capabilities.
+
+
+---
+title: "Console Commands"
+description: "Reference of the audit console commands shipped by auditor-doctrine-provider: schema update and migration, cleaning, snapshots, export and root indexing."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor/commands
+source: https://github.com/DamienHarper/auditor/blob/master/docs/commands/index.md
+---
+# Console Commands
+
+> **Manage audit data via the command line**
+
+> [!NOTE]
+> These commands are provided by **[auditor-doctrine-provider](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider.md)** (not auditor core).
+> For programmatic usage and standalone registration, see [Schema Management](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/schema.md).
+
+When using auditor-bundle or the standalone `auditor-doctrine-provider`, these console commands are available:
+
+## 📋 Available Commands
+
+| Command                  | Description                                          |
+|--------------------------|------------------------------------------------------|
+| `audit:schema:update`    | Create or update audit tables to the current schema  |
+| `audit:schema:migrate`   | Migrate legacy v1 audit tables to schema v2          |
+| `audit:clean`            | Remove old audit entries                             |
+| `audit:snapshot`         | Record the current state of existing entities        |
+| `audit:export`           | Export audit entries as NDJSON, JSON or CSV          |
+| `audit:roots:rebuild`    | Index existing entries under their audit roots       |
+
+## 🛠️ `audit:schema:update`
+
+Creates new audit tables and updates existing ones to match the current schema.
+
+### Usage
+
+```bash
+php bin/console audit:schema:update [options]
+```
+
+### Options
+
+| Option       | Short | Description                                          |
+|--------------|-------|------------------------------------------------------|
+| `--dump-sql` |       | Show SQL statements without executing them           |
+| `--force`    | `-f`  | Execute the SQL statements                           |
+
+### Examples
+
+```bash
+# Preview the SQL that would be executed
+php bin/console audit:schema:update --dump-sql
+
+# Output:
+# The following SQL statements will be executed:
+#
+#     CREATE TABLE users_audit (...);
+#     CREATE INDEX idx_type_xxx ON users_audit (type);
+#     ...
+
+# Execute the changes
+php bin/console audit:schema:update --force
+
+# Both: show SQL and execute
+php bin/console audit:schema:update --dump-sql --force
+```
+
+### When to Run
+
+Run this command:
+
+- After adding `#[Auditable]` to a new entity
+- After updating auditor to a new version
+- During deployment to ensure schema is up-to-date
+
+> [!TIP]
+> The command is safe to run multiple times. Existing tables are updated (not recreated), existing data is preserved, and only necessary changes are applied.
+
+### Exit Codes
+
+| Code | Meaning                                          |
+|------|--------------------------------------------------|
+| 0    | Success (including "nothing to update")          |
+| 1    | Error or missing required options                |
+
+## 🔄 `audit:schema:migrate`
+
+Migrates legacy v1 audit tables to schema v2 (ULID `transaction_id`, unified `blame` JSON column).
+Safe to run multiple times; skips already-migrated tables.
+
+> [!CAUTION]
+> `audit:schema:update` refuses to run while any audit table still has the legacy v1 schema.
+> Always run `audit:schema:migrate --force` first when upgrading from auditor-bundle 7.x or earlier.
+
+### Usage
+
+```bash
+php bin/console audit:schema:migrate [options]
+```
+
+### Options
+
+| Option                       | Description                                                  |
+|------------------------------|--------------------------------------------------------------|
+| `--dump-sql`                 | Show SQL statements without executing them                   |
+| `--force`, `-f`              | Execute the migration                                        |
+| `--convert-all`              | Convert transaction hashes and diffs in one pass (recommended) |
+| `--convert-transaction-hash` | Convert SHA-1 `transaction_hash` values to ULID format       |
+| `--convert-diffs`            | Convert legacy diffs JSON to the v2 envelope format          |
+| `--limit=N`                  | Convert `N` transactions or rows only, keep the legacy columns (resumable), print an estimate of the remaining time |
+| `--drop-transaction-hash`    | ⚠️ Drop `transaction_hash` **without** converting it: legacy rows lose their transaction grouping for good |
+
+### Examples
+
+```bash
+# Preview the DDL that would be executed
+php bin/console audit:schema:migrate --dump-sql
+
+# Full migration in one pass (recommended)
+php bin/console audit:schema:migrate --force --convert-all
+
+# Estimate the duration on a copy of the production data
+php bin/console audit:schema:migrate --force --convert-all --limit=10000
+```
+
+---
+
+## 🧹 `audit:clean`
+
+Removes audit entries older than a specified retention period.
+
+### Usage
+
+```bash
+php bin/console audit:clean [options] [keep]
+```
+
+### Arguments
+
+| Argument | Default | Description                                           |
+|----------|---------|-------------------------------------------------------|
+| `keep`   | `P12M`  | Retention period as ISO 8601 duration                 |
+
+### Options
+
+| Option         | Short | Description                                        |
+|----------------|-------|----------------------------------------------------|
+| `--no-confirm` |       | Skip confirmation prompt                           |
+| `--dry-run`    |       | Show what would be deleted without executing       |
+| `--dump-sql`   |       | Show the SQL statements                            |
+| `--date`       | `-d`  | Clean audits before a specific date                |
+| `--exclude`    | `-x`  | Exclude specific entities (can be used multiple times) |
+| `--include`    | `-i`  | Include only specific entities (can be used multiple times) |
+
+### Retention Period Format
+
+The `keep` argument uses ISO 8601 duration format:
+
+| Format  | Meaning              |
+|---------|----------------------|
+| `P12M`  | 12 months            |
+| `P1Y`   | 1 year               |
+| `P6M`   | 6 months             |
+| `P30D`  | 30 days              |
+| `P7D`   | 7 days               |
+| `P1D`   | 1 day                |
+| `PT12H` | 12 hours             |
+
+### Per-Entity Retention Policies
+
+An entity can define its own retention policy, either with `#[Auditable]` or in the bundle configuration
+(see the `auditor-bundle` documentation):
+
+```php
+use DH\Auditor\Attribute\Auditable;
+
+#[Auditable(maxAge: 'P7Y')]               // keep 7 years of history
+class Payment {}
+
+#[Auditable(maxEntries: 10_000)]          // keep the 10,000 most recent entries
+class Session {}
+
+#[Auditable(maxAge: 'P1Y', maxEntries: 500)]
+class User {}
+```
+
+- `maxAge` is an ISO 8601 duration greater than zero; `maxEntries` is a positive integer. Invalid values make the
+  attribute fail as soon as it is loaded.
+- For an entity with a `maxAge`, that value **replaces** the global cutoff (`keep` argument or `--date` option),
+  whether it is shorter or longer.
+- Entities without a `maxAge` keep using the global cutoff, exactly as before.
+- `maxEntries` applies on top of the age rule: an entry is deleted when it is older than the cutoff **or** not among
+  the `maxEntries` most recent entries of the entity (most recent first, ties broken by insertion order).
+- With single-table inheritance, the classes of a hierarchy share one audit table: each rule only deletes the
+  entries of its own class (`discriminator` column). Entries without a discriminator are left untouched.
+- Every policy is validated before anything is deleted: one invalid policy makes the command fail without
+  deleting anything.
+- Cutoffs are computed in the auditor timezone (the one audit entries are written in).
+
+The policies in use are listed before the confirmation prompt:
+
+```
+Per-entity retention policies (they override the global cutoff for these entities):
+ --------------------- --------- -------------
+  Entity                Max age   Max entries
+ --------------------- --------- -------------
+  App\Entity\Payment    P7Y       -
+  App\Entity\Session    -         10000
+ --------------------- --------- -------------
+```
+
+### Examples
+
+#### Basic Cleanup
+
+```bash
+# Keep last 12 months (default)
+php bin/console audit:clean
+
+# Keep last 6 months
+php bin/console audit:clean P6M
+
+# Keep last 30 days
+php bin/console audit:clean P30D
+```
+
+#### Preview Mode
+
+```bash
+# See what would be deleted without actually deleting
+php bin/console audit:clean P6M --dry-run
+
+# See the SQL statements
+php bin/console audit:clean P6M --dump-sql
+```
+
+#### Non-Interactive
+
+```bash
+# Skip confirmation (useful for cron jobs)
+php bin/console audit:clean P12M --no-confirm
+```
+
+#### Custom Date
+
+```bash
+# Delete audits before a specific date
+php bin/console audit:clean --date=2024-01-01
+
+# Combine with no-confirm for scripts
+php bin/console audit:clean --date=2023-12-31 --no-confirm
+```
+
+#### Entity Filtering
+
+```bash
+# Exclude specific entities from cleanup
+php bin/console audit:clean -x App\\Entity\\User -x App\\Entity\\Payment
+
+# Include only specific entities
+php bin/console audit:clean -i App\\Entity\\Log -i App\\Entity\\Session
+
+# Long form
+php bin/console audit:clean --exclude=App\\Entity\\User --include=App\\Entity\\Post
+```
+
+### Output
+
+```
+You are about to clean audits created before 2024-01-15 14:30:45: 12 classes involved.
+ Do you want to proceed? (yes/no) [no]:
+ > yes
+
+Starting...
+Cleaning audit tables... (users_audit)
+ 12/12 [============================] 100%
+Cleaning audit tables... (done)
+
+ [OK] Success.
+```
+
+### Scheduling
+
+For automated cleanup, add to your crontab:
+
+```bash
+# Clean up audits older than 12 months, daily at 2 AM
+0 2 * * * /path/to/php /path/to/bin/console audit:clean P12M --no-confirm >> /var/log/audit-clean.log 2>&1
+```
+
+With `auditor-bundle`, pruning can also be scheduled with Symfony Scheduler (opt-in, see the bundle configuration).
+Unlike `audit:clean`, a scheduled run only applies explicit retention policies: entities without a policy are left
+untouched unless a default max age is configured.
+
+> [!TIP]
+> Use Symfony Messenger Scheduler if available for more robust scheduling.
+
+### Exit Codes
+
+| Code | Meaning                        |
+|------|--------------------------------|
+| 0    | Success or cancelled by user   |
+| 1    | Error                          |
+
+## 📸 `audit:snapshot`
+
+Records the current state of existing entities in their audit tables. Run it once auditing is enabled on a
+database that already holds data: the history of each entity then starts with its state at that time
+instead of its first change.
+
+### Usage
+
+```bash
+php bin/console audit:snapshot [options] [--] [<entities>...]
+```
+
+### Arguments
+
+| Argument   | Description                                      |
+|------------|--------------------------------------------------|
+| `entities` | Audited entities to snapshot (FQCN), or `--all`  |
+
+### Options
+
+| Option         | Short | Default | Description                                                     |
+|----------------|-------|---------|-----------------------------------------------------------------|
+| `--all`        | `-a`  |         | Snapshot every audited entity                                   |
+| `--batch-size` | `-b`  | `500`   | Entities read and written per database transaction              |
+| `--force`      | `-f`  |         | Also snapshot entities that already have an audit history       |
+| `--dry-run`    |       |         | Count the entities to snapshot, write nothing                   |
+
+### What is written
+
+One `insert` entry per entity, whose diffs carry `"snapshot": true` (`Entry::isSnapshot()` returns `true`):
+every audited field with `old: null` and its current value as `new`, as for an insertion. Its `created_at`
+is the date of the snapshot and its blame is the console user.
+
+Entities that already have an audit entry are skipped, so the command can be run again safely.
+To-many associations are not snapshotted, and enabled Doctrine filters (e.g. soft-delete) apply.
+
+### Examples
+
+```bash
+# Preview: how many entities would be snapshotted
+php bin/console audit:snapshot --all --dry-run
+
+# Snapshot two entities
+php bin/console audit:snapshot 'App\Entity\Post' 'App\Entity\Author'
+
+# Snapshot everything with bigger batches
+php bin/console audit:snapshot --all --batch-size=2000
+```
+
+### Exit Codes
+
+| Code | Meaning                                         |
+|------|-------------------------------------------------|
+| 0    | Success (or already running)                    |
+| 1    | Error (e.g. entity not audited)                 |
+| 2    | Invalid arguments                               |
+
+## 📤 `audit:export`
+
+Exports audit entries as NDJSON (default, recommended for large exports), JSON or CSV, streamed to the standard
+output or to a file. Each line or row is an `Entry::toArray()`.
+
+```bash
+php bin/console audit:export [options] [entity]
+```
+
+| Option        | Description                                              |
+|---------------|----------------------------------------------------------|
+| `entity`      | Entity FQCN to export, all auditable entities by default |
+| `--id`        | Filter by object ID                                      |
+| `--from`      | Entries created on or after this date (ISO 8601)         |
+| `--to`        | Entries created on or before this date (ISO 8601)        |
+| `--blame-id`  | Filter by user ID                                        |
+| `--format`    | `ndjson` (default), `json` or `csv`                      |
+| `--anonymize` | Mask the user and IP fields                              |
+| `--output`    | Write to this file instead of the standard output        |
+
+```bash
+php bin/console audit:export App\\Entity\\Post --format=csv --from=2026-01-01 --output=posts.csv
+```
+
+---
+
+## 🌳 `audit:roots:rebuild`
+
+Indexes the existing audit entries under their audit roots (`#[AuditRoot]`), after declaring a new root or after
+migrating audit tables to schema v2. Only missing index rows are written, so the command can be run again.
+
+```bash
+php bin/console audit:roots:rebuild [--entity=FQCN ...] [--dry-run]
+```
+
+See [Histories](https://damienharper.github.io/auditor-docs/auditor/history.md) and the
+[Doctrine provider history page](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying/history.md#rebuilding-the-index).
+
+---
+
+## 🔒 Command Locking
+
+These commands use Symfony's Lock component to prevent concurrent execution:
+
+```
+The command is already running in another process.
+```
+
+> [!NOTE]
+> This ensures data integrity when running commands in parallel or from cron jobs.
+
+## ✅ Best Practices
+
+1. **Always preview first** - Use `--dump-sql` and `--dry-run` before executing
+2. **Backup before cleanup** - Especially for large deletions
+3. **Schedule regular cleanups** - Prevent unlimited growth
+4. **Monitor disk space** - Audit tables can grow quickly
+5. **Consider retention policies** - Different entities may need different retention
+6. **Test in staging** - Verify commands work as expected before production
+
+## 🔧 Troubleshooting
+
+### "The command is already running"
+
+> [!WARNING]
+> Wait for the other instance to finish, or check for stuck processes.
+
+### Schema update has no changes
+
+> [!NOTE]
+> This means your audit tables are already up-to-date.
+
+### Permission denied
+
+> [!IMPORTANT]
+> Ensure the database user has CREATE TABLE and ALTER TABLE permissions.
+
+### Timeout during large cleanup
+
+For very large tables, consider:
+- Running during off-peak hours
+- Increasing PHP timeout
+- Breaking into smaller date ranges
+
+
+---
+title: "API Reference"
+description: "API reference of the auditor core: Auditor, Configuration, Entry, attributes, masking, history classes, LifecycleEvent, provider interfaces and exceptions."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor/api
+source: https://github.com/DamienHarper/auditor/blob/master/docs/api/index.md
+---
+# API Reference
+
+> **Complete API documentation for all public classes and interfaces**
+
+This section provides detailed API documentation for all public classes and interfaces.
+
+## 📚 Core Classes
+
+### Auditor
+
+The main entry point for the library.
+
+```php
+namespace DH\Auditor;
+
+final class Auditor
+{
+    public function __construct(
+        Configuration $configuration,
+        EventDispatcherInterface $dispatcher,
+        bool $registerAuditEventSubscriber = true,
+    );
+    
+    public function getEventDispatcher(): EventDispatcherInterface;
+    public function getConfiguration(): Configuration;
+    
+    // Provider management
+    public function getProviders(): array;
+    public function getProvider(string $name): ProviderInterface;
+    public function hasProvider(string $name): bool;
+    public function registerProvider(ProviderInterface $provider): self;
+    
+    // Storage control
+    public function enableStorage(ProviderInterface $provider): self;
+    public function disableStorage(ProviderInterface $provider): self;
+    public function isStorageEnabled(ProviderInterface $provider): bool;
+    
+    // Auditing control
+    public function enableAuditing(ProviderInterface $provider): self;
+    public function disableAuditing(ProviderInterface $provider): self;
+    public function isAuditingEnabled(ProviderInterface $provider): bool;
+}
+```
+
+`disableStorage()` stops `AuditEventSubscriber` from passing audit entries to that provider's
+`persist()`; `disableAuditing()` tells the provider to stop producing entries (the Doctrine provider
+checks `isAuditingEnabled()`, a custom auditing provider must do the same). Both refuse to switch off
+the last enabled provider of their role, and disabling a provider that is already disabled does nothing.
+The six methods throw an `InvalidArgumentException` for a provider that was not registered with
+`registerProvider()`.
+
+By default, the constructor attaches `AuditEventSubscriber` to `$dispatcher` (priority
+`AuditEventSubscriber::PRIORITY`, i.e. `-1_000_000`). Pass `false` as third argument when the
+subscriber is declared as a listener of the dispatcher instead, e.g. in a Symfony container: since
+Symfony 8.2, the compiled event dispatcher deprecates `addListener()` at runtime.
+
+### Configuration
+
+Global auditor configuration.
+
+```php
+namespace DH\Auditor;
+
+final class Configuration
+{
+    public function __construct(array $options);
+    
+    public private(set) bool $enabled;
+    public readonly string $timezone;
+
+    public function enable(): self;
+    public function disable(): self;
+    
+    public function setUserProvider(callable $userProvider): self;
+    public function getUserProvider(): ?callable;
+    
+    public function setSecurityProvider(callable $securityProvider): self;
+    public function getSecurityProvider(): ?callable;
+    
+    public function setRoleChecker(callable $roleChecker): self;
+    public function getRoleChecker(): ?callable;
+
+    public function setExtraDataProvider(callable $extraDataProvider): self;
+    public function getExtraDataProvider(): ?callable;
+
+    public function getBlameContextStack(): BlameContextStack;
+}
+```
+
+### BlameContext and BlameContextStack
+
+The context a change is made in, written in the `via` key of the `blame` JSON. See
+[Blame Context](https://damienharper.github.io/auditor-docs/auditor/configuration/blame-context.md).
+
+```php
+namespace DH\Auditor\Blame;
+
+final readonly class BlameContext
+{
+    public function __construct(
+        public string $type,                  // e.g. 'import', 'console', 'messenger'
+        public ?string $label = null,
+        public array $data = [],              // JSON encodable
+        public ?UserInterface $user = null,   // user to blame instead of the user provider's
+    );
+
+    public function toArray(): array;         // value of the `via` key
+}
+
+final class BlameContextStack
+{
+    public function push(BlameContext $context): void;
+    public function pop(): ?BlameContext;
+    public function current(): ?BlameContext;  // top of the stack, the one written
+    public function run(BlameContext $context, callable $callback): mixed;
+    public function isEmpty(): bool;
+    public function reset(): void;
+}
+```
+
+## 🔌 Provider Interfaces
+
+### ProviderInterface
+
+```php
+namespace DH\Auditor\Provider;
+
+interface ProviderInterface
+{
+    public function setAuditor(Auditor $auditor): self;
+    public function getAuditor(): Auditor;
+    public function getConfiguration(): ConfigurationInterface;
+    public function isRegistered(): bool;
+    
+    public function registerStorageService(StorageServiceInterface $service): self;
+    public function registerAuditingService(AuditingServiceInterface $service): self;
+    
+    public function persist(LifecycleEvent $event): void;
+    
+    public function getStorageServices(): array;
+    public function getAuditingServices(): array;
+    
+    public function supportsStorage(): bool;
+    public function supportsAuditing(): bool;
+}
+```
+
+### ConfigurationInterface
+
+```php
+namespace DH\Auditor\Provider;
+
+interface ConfigurationInterface
+{
+    // Marker interface
+}
+```
+
+### AuditReaderInterface
+
+Provider-agnostic read contract, implemented by the provider readers (see [Querying](https://damienharper.github.io/auditor-docs/auditor/querying.md)).
+
+```php
+namespace DH\Auditor\Reader;
+
+interface AuditReaderInterface
+{
+    /** @return list<string> FQCNs of the audited entities the current user can read */
+    public function getReadableEntities(): array;
+
+    // Entries matching $criteria, most recent first, by cursor pages (last transaction kept whole)
+    public function find(EntryCriteria $criteria, int $limit = 50, ?string $after = null): EntryPage;
+}
+
+final readonly class EntryPage
+{
+    public array $entries;          // list<Entry>
+    public ?string $nextCursor;     // null on the last page
+    public function isEmpty(): bool;
+    public function hasMore(): bool;
+}
+```
+
+## 🔌 DoctrineProvider
+
+> [!WARNING]
+> All DoctrineProvider classes (`DoctrineProvider`, `Configuration`, `Reader`, `Query`, filters,
+> `SchemaManager`, `AuditingService`, `StorageService`) were **removed** from auditor core in v5.0.
+> See the [auditor-doctrine-provider](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider.md)
+> documentation for the current API reference.
+
+## 📦 Models
+
+### Entry
+
+```php
+namespace DH\Auditor\Model;
+
+final class Entry
+{
+    // Factory
+    public static function fromArray(array $row): self;
+
+    // Read-only properties (PHP 8.4 property hooks)
+    public private(set) ?int $id;
+    public private(set) int $schemaVersion;   // 1 = legacy, 2 = current
+    public private(set) string $type;         // 'insert', 'update', 'remove', 'associate', 'dissociate'
+    public string $objectId;                  // virtual: maps to object_id column
+    public private(set) ?string $discriminator;
+    public ?string $transactionId;            // virtual: ULID (v2) or SHA-1 fallback (v1)
+    public int|string|null $userId;           // virtual: maps to blame_id column
+    public ?array $blame;                     // virtual: decoded blame JSON
+    public ?string $username;                 // virtual: blame['username']
+    public ?string $userFqdn;                 // virtual: blame['user_fqdn']
+    public ?string $userFirewall;             // virtual: blame['user_firewall']
+    public ?string $ip;                       // virtual: blame['ip']
+    public ?array $impersonator;              // virtual: blame['impersonator'] (switch user)
+    public ?array $via;                       // virtual: blame['via'] (blame context)
+    public ?array $extraData;                 // virtual: decoded extra_data JSON
+    public ?\DateTimeImmutable $createdAt;    // virtual: maps to created_at column
+    public ?string $entity;                   // virtual: FQCN, set by readers of several tables
+    public ?string $rootPath;                 // virtual: audit root path, set in the history of a root
+
+    // Methods
+    public function getDiffs(): array;             // field changes (schema v2: changes envelope)
+    public function getDiffSource(): ?array;       // entity metadata (schema v2 only)
+    public function getDiffTarget(): ?array;       // association target (schema v2 only)
+    public function isSnapshot(): bool;            // insert written by audit:snapshot (schema v2 only)
+    public function isDeepDiff(string $field): bool;   // the field's changeset is a JSON deep diff
+    public static function isDiffLeaf(array $node): bool; // leaf ({old}, {new}, {old, new}) of a deep diff
+    public function toArray(): array;              // flat array used by exports (same keys for v1 and v2)
+    public function getSortKey(): string;          // total order across tables (date, transaction, entity, id)
+    public function getExtraData(): ?array;
+    public function getBlame(): ?array;
+}
+```
+
+### User
+
+```php
+namespace DH\Auditor\User;
+
+interface UserInterface
+{
+    public ?string $identifier { get; }
+    public ?string $username { get; }
+    public ?string $fqdn { get; }                 // class of the user (user_fqdn)
+    public ?UserInterface $impersonator { get; }  // user who impersonates this one
+}
+
+final class User implements UserInterface
+{
+    public ?string $identifier { get => $this->id; }   // the $id given to the constructor
+
+    public function __construct(
+        ?string $id = null,
+        public readonly ?string $username = null,
+        public readonly ?string $fqdn = null,
+        public readonly ?UserInterface $impersonator = null,
+    );
+}
+```
+
+## 🏷️ Attributes
+
+### Auditable
+
+```php
+namespace DH\Auditor\Attribute;
+
+#[\Attribute(\Attribute::TARGET_CLASS)]
+class Auditable
+{
+    public function __construct(
+        public bool $enabled = true,
+        public ?string $maxAge = null,     // ISO 8601 duration, e.g. 'P1Y'
+        public ?int $maxEntries = null,    // keep the N most recent entries
+    );
+
+    public function getRetentionPolicy(): RetentionPolicy;
+}
+```
+
+`maxAge` and `maxEntries` define an optional retention policy, applied by providers that support pruning
+(`audit:clean` with the Doctrine provider). Invalid values throw `DH\Auditor\Exception\InvalidArgumentException`
+when the attribute is instantiated.
+
+### RetentionPolicy
+
+```php
+namespace DH\Auditor\Model;
+
+final readonly class RetentionPolicy
+{
+    public function __construct(public ?string $maxAge = null, public ?int $maxEntries = null);
+
+    public function isEmpty(): bool;
+
+    // Date before which entries are eligible for deletion, null when no max age is set
+    public function getCutoff(\DateTimeImmutable $now): ?\DateTimeImmutable;
+}
+```
+
+Validation rules: `maxAge` must be an ISO 8601 duration greater than zero (`P0D` is rejected), `maxEntries` must be
+a positive integer.
+
+### Ignore
+
+```php
+namespace DH\Auditor\Attribute;
+
+#[\Attribute(\Attribute::TARGET_PROPERTY | \Attribute::TARGET_CLASS | \Attribute::IS_REPEATABLE)]
+class Ignore
+{
+    public function __construct(public ?string $field = null);
+}
+```
+
+On a property, the property is the ignored field: leave `field` out. On a class, `field` names the
+ignored field, and the attribute can be repeated. This is the form to use on models that do not declare
+a property per column, such as Eloquent models:
+
+```php
+use DH\Auditor\Attribute\Auditable;
+use DH\Auditor\Attribute\Ignore;
+
+#[Auditable]
+#[Ignore(field: 'password')]
+#[Ignore(field: 'remember_token')]
+class User extends Model {}
+```
+
+### Security
+
+```php
+namespace DH\Auditor\Attribute;
+
+#[\Attribute(\Attribute::TARGET_CLASS)]
+class Security
+{
+    public const string VIEW_SCOPE = 'view';
+    
+    public function __construct(public array $view);
+}
+```
+
+### AuditRoot
+
+```php
+namespace DH\Auditor\Attribute;
+
+#[\Attribute(\Attribute::TARGET_CLASS | \Attribute::IS_REPEATABLE)]
+final readonly class AuditRoot
+{
+    public function __construct(public string $path); // e.g. 'property' or 'visit.property'
+
+    public function getSegments(): array;
+}
+```
+
+Indexes the audit entries of the entity under a root entity. See [Histories](https://damienharper.github.io/auditor-docs/auditor/history.md).
+
+### DiffLabel
+
+```php
+namespace DH\Auditor\Attribute;
+
+#[\Attribute(\Attribute::TARGET_PROPERTY | \Attribute::TARGET_CLASS | \Attribute::IS_REPEATABLE)]
+class DiffLabel
+{
+    public function __construct(public string $resolver, public ?string $field = null);
+}
+```
+
+Annotates a field with a resolver service that will translate the raw stored value into a
+human-readable label. The `resolver` argument must be the FQCN of a service that implements
+`DiffLabelResolverInterface`.
+
+The label is stored alongside the raw value in the JSON diff as `{"value": x, "label": "y"}`,
+consistent with how relation fields already store `{id, label, class, table}`.
+
+**Example:**
+
+```php
+use DH\Auditor\Attribute\Auditable;
+use DH\Auditor\Attribute\DiffLabel;
+
+#[Auditable]
+class Order
+{
+    #[DiffLabel(resolver: StatusLabelResolver::class)]
+    private int $status;
+}
+```
+
+As with `#[Ignore]`, the attribute can also be put on the class, repeated, with `field` naming the field:
+`#[DiffLabel(resolver: StatusLabelResolver::class, field: 'status')]`.
+
+### Mask
+
+```php
+namespace DH\Auditor\Attribute;
+
+use DH\Auditor\Masking\MaskStrategy;
+
+#[\Attribute(\Attribute::TARGET_PROPERTY | \Attribute::TARGET_CLASS | \Attribute::IS_REPEATABLE)]
+class Mask
+{
+    public function __construct(public MaskStrategy $strategy = MaskStrategy::Hidden, public ?string $field = null);
+}
+```
+
+Records that a field changed without storing its values. Unlike `#[Ignore]`, the change still shows in the history.
+
+| Strategy                   | Stored value                                                                    |
+|----------------------------|---------------------------------------------------------------------------------|
+| `MaskStrategy::Hidden`     | `"***"` (`Masker::HIDDEN_VALUE`)                                                 |
+| `MaskStrategy::KeyedHash`  | HMAC-SHA256 of the value, keyed with the mask secret of the provider             |
+
+A null value stays null. With `KeyedHash`, equal values give equal hashes, so the entries of one value can be found
+without storing it; changing the secret changes the hashes recorded from then on.
+
+```php
+use DH\Auditor\Attribute\Auditable;
+use DH\Auditor\Attribute\Mask;
+use DH\Auditor\Masking\MaskStrategy;
+
+#[Auditable]
+class User
+{
+    #[Mask(strategy: MaskStrategy::KeyedHash)]
+    private string $email;
+
+    #[Mask]
+    private string $pin;
+}
+```
+
+As with `#[Ignore]`, the attribute can also be put on the class, repeated, with `field` naming the field:
+`#[Mask(field: 'email')]`.
+
+> [!WARNING]
+> Only the values of the field in the diffs are masked. A value written elsewhere is not, in particular the label of
+> the entity (its `__toString()` or a label resolver), recorded in the `source` of every entry.
+
+Providers replace the values through `DH\Auditor\Masking\Masker`:
+
+```php
+namespace DH\Auditor\Masking;
+
+final readonly class Masker
+{
+    public const string HIDDEN_VALUE = '***';
+
+    public function __construct(?string $secret = null);
+
+    // null stays null; a string is hashed as is, any other value as its JSON encoding
+    public function mask(MaskStrategy $strategy, mixed $value): ?string;
+}
+```
+
+## 📋 Contracts
+
+### DiffLabelResolverInterface
+
+```php
+namespace DH\Auditor\Contract;
+
+interface DiffLabelResolverInterface
+{
+    /**
+     * Resolves a raw audit diff value to a human-readable label.
+     *
+     * Called at write-time (during flush). Implementations MUST NOT flush the
+     * same EntityManager or rely on an open transaction. A separate read-only
+     * connection or a pure in-memory lookup is safe.
+     *
+     * Return null to fall back to storing the plain raw value without a label.
+     */
+    public function __invoke(mixed $value): ?string;
+}
+```
+
+**Example implementation:**
+
+```php
+use DH\Auditor\Contract\DiffLabelResolverInterface;
+
+final class StatusLabelResolver implements DiffLabelResolverInterface
+{
+    private const LABELS = [
+        1 => 'Pending',
+        2 => 'Processing',
+        3 => 'Shipped',
+        4 => 'Delivered',
+    ];
+
+    public function __invoke(mixed $value): ?string
+    {
+        return self::LABELS[(int) $value] ?? null;
+    }
+}
+```
+
+### EntityLabelResolverInterface and FieldLabelResolverInterface
+
+```php
+namespace DH\Auditor\Contract;
+
+interface EntityLabelResolverInterface
+{
+    public function __invoke(object $entity): ?string; // label of "source" / "target", null = default
+}
+
+interface FieldLabelResolverInterface
+{
+    public function resolve(string $entity, string $field): string;
+}
+```
+
+## 🕰️ Histories
+
+```php
+namespace DH\Auditor\History;
+
+final readonly class HistoryGrouper
+{
+    public function __construct(?callable $key = null, ChangeExtractor $extractor = new ChangeExtractor());
+    public static function byTransaction(iterable $entries): array; // list<HistoryItem>
+    public static function transactionKey(Entry $entry): string;
+    public function groupsByTransaction(): bool;                    // no key of its own: one item per transaction
+    public function keyOf(Entry $entry): string;
+    public function group(iterable $entries): array;               // list<HistoryItem>
+}
+
+final class HistoryItem
+{
+    public readonly string $key;
+    public readonly array $entries;            // list<Entry>, most recent first
+    public \DateTimeImmutable $createdAt;
+    public int|string|null $userId;
+    public ?string $username;
+    public ?string $userFqdn;
+    public ?array $impersonator;               // user who impersonated the author, if any
+    public BlameOrigin $origin;
+    public ?array $via;
+    public function getChanges(): array;       // list<Change>, chronological
+    public function getMainChange(): ?Change;
+    public function getTransactionIds(): array;
+    public function getEntities(): array;
+}
+
+final readonly class ChangeExtractor
+{
+    public function __construct(array $fields = []); // entity FQCN => ordered list of fields to keep
+    public function extract(Entry $entry): array;    // list<Change>
+    public function extractAll(iterable $entries): array; // without mirror association entries
+    public static function entityOf(Entry $entry): string;
+}
+
+final readonly class Change
+{
+    public ChangeKind $kind;
+    public string $entity;
+    public string $objectId;
+    public ?string $objectLabel;
+    public ?string $field;
+    public mixed $old;
+    public mixed $new;
+    public ?string $oldLabel;
+    public ?string $newLabel;
+    public Entry $entry;
+    public array $labels;                         // field => label, for Created, Snapshot and Deleted changes
+    public function getValue(string $field): mixed;   // value of a field of a Created, Snapshot or Deleted change
+    public function getLabel(string $field): ?string;
+    public function getTargetClass(): ?string;
+    public function getTargetId(): ?string;
+}
+
+enum ChangeKind: string
+{
+    case Created = 'created';
+    case Snapshot = 'snapshot';
+    case Deleted = 'deleted';
+    case Set = 'set';
+    case Changed = 'changed';
+    case Cleared = 'cleared';
+    case Added = 'added';
+    case Removed = 'removed';
+    case Json = 'json';
+    public function isEntityLevel(): bool;        // Created, Snapshot or Deleted
+}
+enum BlameOrigin: string
+{
+    case Http = 'http';
+    case Console = 'console';
+    case Messenger = 'messenger';
+    case System = 'system';
+}
+```
+
+See [Histories](https://damienharper.github.io/auditor-docs/auditor/history.md).
+
+## 📣 Events
+
+### LifecycleEvent
+
+```php
+namespace DH\Auditor\Event;
+
+final class LifecycleEvent extends AuditEvent
+{
+    public function __construct(array $payload, public readonly ?object $entity = null); // the audited entity, when known
+    
+    public function setPayload(array $payload): self;
+    public function getPayload(): array;
+}
+```
+
+## ⚠️ Exceptions
+
+### Exception Classes
+
+```php
+namespace DH\Auditor\Exception;
+
+final class AccessDeniedException extends \Exception {}
+final class InvalidArgumentException extends \Exception {}
+final class MappingException extends \Exception {}
+final class ProviderException extends \Exception {}
+```
+
+---
+
+## Next Steps
+
+- 🚀 [Getting Started Guide](https://damienharper.github.io/auditor-docs/auditor/getting-started/quick-start.md)
+- 🗄️ [DoctrineProvider](https://damienharper.github.io/auditor-docs/auditor/providers/doctrine.md)
+- 🔍 [Querying Audits](https://damienharper.github.io/auditor-docs/auditor/querying.md)
+
+
+---
+title: "Histories"
+description: "Build business histories from audit log entries with #[AuditRoot], HistoryGrouper, ChangeExtractor, BlameOrigin and label resolvers, across audited entities."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor/history
+source: https://github.com/DamienHarper/auditor/blob/master/docs/history.md
+---
+# Histories
+
+> **Show the history of a business object, not of one table**
+
+An application rarely shows the history of one entity alone. The history of a property listing also covers its
+features, its publications and its visits; the history of a ticket covers its attachments and its links. auditor
+5.0 gives the building blocks for that:
+
+- [`#[AuditRoot]`](#-audit-roots) declares that the audit entries of an entity belong to the history of another one;
+- [`HistoryGrouper`](#-grouping-entries-into-actions) turns entries into actions (one database transaction, or any
+  key you choose) with their author and origin;
+- [`ChangeExtractor`](#-reading-changes) turns entries into a list of `Change`, whatever the format of their diffs;
+- [`BlameOrigin`](#-blame-origin) tells a change made in a web request from one made by a command or a worker;
+- [`FieldLabelResolverInterface` and `EntityLabelResolverInterface`](#-labels) give labels meant for end users.
+
+Reading the history of a root is done by the provider: see the
+[Doctrine provider documentation](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying/history.md).
+
+## 🌳 Audit roots
+
+```php
+use DH\Auditor\Attribute\Auditable;
+use DH\Auditor\Attribute\AuditRoot;
+
+#[Auditable]
+#[AuditRoot('property')]
+class PropertyFeature
+{
+    #[ORM\ManyToOne(inversedBy: 'features')]
+    private Property $property;
+}
+
+#[Auditable]
+#[AuditRoot('property')]
+#[AuditRoot('buyer')]          // repeatable: a bid belongs to the history of the property and of the buyer
+class Bid { /* … */ }
+
+#[Auditable]
+#[AuditRoot('visit.property')] // a path of association properties
+class VisitAttendee { /* … */ }
+```
+
+When an audited entity declares roots, the provider records, next to each audit entry, an index row "this entry
+belongs to Property#42 through `property`". The audit tables do not change. What the index brings:
+
+- the history of a root is one read, whatever the number of satellite tables;
+- a deleted satellite keeps its history in the history of its root (it is indexed while it still knows its root);
+- an entity can belong to several roots, and a root can itself be the satellite of another root. Indexing is not
+  transitive: the satellites of `Visit` are only in the history of `Property` when they declare the path
+  `visit.property` too;
+- the path that led to the root (`$entry->rootPath`) tells on which side of a relation the root is, such as the
+  source or the target ticket of a link between two tickets.
+
+A path whose value is null is skipped: an attachment can declare `ticket`, `subject` and `initiative` roots and be
+indexed under the one that is set. The path is validated when the attribute is instantiated (property names
+separated by dots).
+
+What the index cannot see: rows deleted by the database itself (`ON DELETE CASCADE`), which never go through the
+ORM, and entries written before the roots were declared (providers offer a command to rebuild the index from the
+existing entries).
+
+## 🧩 Grouping entries into actions
+
+```php
+use DH\Auditor\History\HistoryGrouper;
+
+foreach (HistoryGrouper::byTransaction($entries) as $item) {
+    $item->createdAt;       // date of the most recent entry
+    $item->username;        // author, null for a change made without a user
+    $item->userId;          // a user id without a username is a user whose name was not recorded
+    $item->origin;          // BlameOrigin::Http, Console, Messenger or System
+    $item->via;             // blame context, if any
+    $item->impersonator;    // user who impersonated the author (switch user), if any
+    $item->getChanges();    // list<Change>, in chronological order
+    $item->getMainChange(); // the creation, snapshot or deletion if any, otherwise the first change
+    $item->entries;         // raw Entry objects, most recent first, for technical details
+}
+```
+
+Entries are grouped by transaction id by default. Any callable can provide another key, for instance an id that the
+application writes in `extra_data` to group the transactions of one request; a null key falls back to the
+transaction id:
+
+```php
+use DH\Auditor\History\HistoryGrouper;
+use DH\Auditor\Model\Entry;
+
+$grouper = new HistoryGrouper(static fn (Entry $entry): ?string => $entry->extraData['request_id'] ?? null);
+$items = $grouper->group($entries);
+```
+
+Pass the entries most recent first, as readers return them: items keep the order of their first entry.
+
+`groupsByTransaction()` tells whether a grouper has no key of its own, and so makes one item per transaction: a
+reader can then read a page of N items as a page of N transactions.
+
+## 🔍 Reading changes
+
+`ChangeExtractor` reads schema v1 and v2 entries alike and returns `DH\Auditor\History\Change` objects:
+
+| `ChangeKind` | Entry | `field` | `old` / `new` |
+|---|---|---|---|
+| `Created`, `Snapshot` | insert (snapshot: written by a snapshot command) | null | `new`: field => raw value (a JSON field is rebuilt from its deep diff); `labels`: field => label of the values written with one |
+| `Deleted` | remove | null | `old`: field => raw value when the provider recorded the removed state, otherwise `[]`; `labels` as above |
+| `Set`, `Changed`, `Cleared` | update | the field | raw values; `oldLabel` / `newLabel` hold the association label or the `#[DiffLabel]` label |
+| `Json` | update of a JSON deep diff | the field | `new`: the deep diff tree |
+| `Added`, `Removed` | associate / dissociate | the collection | the element summary (`class`, `id`, `label`…); its label is kept once the element is deleted |
+
+`$change->getValue($field)` and `$change->getLabel($field)` read one field whatever the kind: the value held by a
+creation, snapshot or deletion, or the value after a field change. For a `Json` change, `getValue()` returns the deep
+diff tree (only the changed keys, with their old and new values), not the whole JSON value: test `$change->kind`
+before printing it.
+
+`extractAll()` drops the mirror entries of bidirectional associations (the same change audited on both sides) and
+keeps the first one read. An optional field list per entity keeps only those fields, in that order:
+
+```php
+use DH\Auditor\History\ChangeExtractor;
+use DH\Auditor\History\HistoryGrouper;
+
+$extractor = new ChangeExtractor([
+    Property::class => ['status', 'price', 'surface', 'features'],
+]);
+$items = new HistoryGrouper(extractor: $extractor)->group($entries);
+```
+
+## 🧭 Blame origin
+
+`BlameOrigin::fromEntry($entry)` tells where a change came from:
+
+| Origin | Rule |
+|---|---|
+| `Console` | blame context of type `console` |
+| `Messenger` | blame context of type `messenger` |
+| `Http` | otherwise, the blame holds a firewall (an authenticated web request) |
+| `System` | anything else |
+
+The blame context wins over the firewall: a message handled on behalf of a user carries that user, but the change
+was made by the worker. Providers can filter on the origin (see their documentation).
+
+## 🏷️ Labels
+
+- `DH\Auditor\Contract\FieldLabelResolverInterface::resolve(string $entity, string $field): string` gives the label
+  of a field. `RawFieldLabelResolver` returns the field name; integrations provide translated labels.
+- `DH\Auditor\Contract\EntityLabelResolverInterface` (`__invoke(object $entity): ?string`) builds, at write time,
+  the label of an entity written in the `source` and `target` blocks of the diffs. Return null to keep the default
+  label (the string representation of the entity, otherwise `Class#id`). Like a `#[DiffLabel]` resolver, it runs
+  during the flush and must not flush.
+
+## ↕️ Sorting entries of several tables
+
+`Entry::getSortKey()` returns a string that sorts entries of several tables in a total order: creation date (UTC,
+to the microsecond), transaction id, entity, entry id, separated by spaces. Compare keys with `strcmp()`, and build the same kind of key for
+your own events (comments, reminders…) to mix them with audit entries.
+
+`Entry::$entity` (FQCN) and `Entry::$rootPath` are set by readers that return entries of several entities.
+
+
+---
+title: "Extra Data"
+description: "Attach extra data to audit log entries with the extra_data_provider callable or a LifecycleEvent listener, then read it back as a decoded array from Entry."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor/extra-data
+source: https://github.com/DamienHarper/auditor/blob/master/docs/extra-data.md
+---
+# Extra Data
+
+The `extra_data` column allows you to store arbitrary supplementary information alongside each audit entry. This is useful for capturing contextual data that isn't part of the entity's fields, such as department, role, request metadata, or any business-specific information.
+
+## How It Works
+
+Each audit entry has a nullable JSON `extra_data` column. By default, it is `NULL` (zero overhead when not used).
+
+There are two complementary ways to populate it — you can use either or both:
+
+1. **`extra_data_provider` callable** (global): configured once on `Configuration`, automatically applied to every audit entry. Ideal for request-level context such as the current route name, request ID, or tenant identifier.
+2. **`LifecycleEvent` listener** (per-entity): an event listener that intercepts each audit entry just before it is persisted and sets (or enriches) `extra_data` based on the entity class or its properties.
+
+### Data Flow
+
+```mermaid
+flowchart TD
+    A["Entity Change
+    persist / update / remove + flush"] --> B
+
+    B["TransactionProcessor
+    Builds payload: diffs, blame
+    Calls extra_data_provider once per flush (if set)
+    → extra_data = JSON string or null"] --> C
+
+    C["LifecycleEvent dispatched"]
+    C --- D["payload
+    diffs, blame, extra_data"]
+    C --- E["entity
+    the audited object"]
+    C --> F
+
+    F["Your Listener — optional
+    Can read/override/merge extra_data
+    Calls $event->setPayload()"]:::optional --> G
+
+    G[("Audit Table
+    INSERT INTO *_audit
+    (..., extra_data, ...)")]
+
+    classDef optional stroke-dasharray: 5 5
+```
+
+> [!NOTE]
+> When both a provider and a listener are configured, the listener **takes precedence** because it fires after the provider. You can use the listener to enrich or override data set by the provider.
+
+---
+
+## Approach 1: `extra_data_provider` Callable
+
+Register a callable on the `Configuration` object. It is invoked once per flush, and every audit entry of the flush gets its value. The callable must return `?array` — return `null` to leave `extra_data` empty.
+
+```php
+$auditor->getConfiguration()->setExtraDataProvider(
+    static fn (): ?array => ['route' => 'app_order_edit', 'env' => 'prod']
+);
+```
+
+The returned array is automatically JSON-encoded and stored in `extra_data`. If the callable returns `null`, `extra_data` is stored as `NULL`.
+
+### When to use this approach
+
+| Use case | Suitable? |
+|----------|-----------|
+| Capture the current route name for every entry | ✅ |
+| Attach a request ID / correlation ID | ✅ |
+| Attach tenant / organisation context | ✅ |
+| Attach entity-specific data (e.g. `$entity->getDepartment()`) | ❌ Use a listener instead |
+
+---
+
+## Approach 2: `LifecycleEvent` Listener
+
+Create an event listener that listens to `LifecycleEvent`. The event provides access to both the payload and the original entity object.
+
+```php
+<?php
+
+namespace App\EventListener;
+
+use App\Entity\User;
+use DH\Auditor\Event\LifecycleEvent;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+
+#[AsEventListener(event: LifecycleEvent::class, priority: 10)]
+final class AuditExtraDataListener
+{
+    public function __invoke(LifecycleEvent $event): void
+    {
+        $payload = $event->getPayload();
+
+        // Filter by entity class
+        if ($payload['entity'] !== User::class || null === $event->entity) {
+            return;
+        }
+
+        // Attach extra data as a JSON string
+        $payload['extra_data'] = json_encode([
+            'department' => $event->entity->getDepartment(),
+            'role' => $event->entity->getRole(),
+        ], JSON_THROW_ON_ERROR);
+
+        $event->setPayload($payload);
+    }
+}
+```
+
+### With Service Injection
+
+Since the listener is a standard Symfony service, you can inject any dependency:
+
+```php
+<?php
+
+namespace App\EventListener;
+
+use App\Entity\Order;
+use DH\Auditor\Event\LifecycleEvent;
+use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+use Symfony\Component\HttpFoundation\RequestStack;
+
+#[AsEventListener(event: LifecycleEvent::class, priority: 10)]
+final class OrderAuditExtraDataListener
+{
+    public function __construct(
+        private readonly Security $security,
+        private readonly RequestStack $requestStack,
+    ) {}
+
+    public function __invoke(LifecycleEvent $event): void
+    {
+        $payload = $event->getPayload();
+
+        if ($payload['entity'] !== Order::class) {
+            return;
+        }
+
+        $request = $this->requestStack->getCurrentRequest();
+
+        $payload['extra_data'] = json_encode([
+            'admin_user' => $this->security->getUser()?->getUserIdentifier(),
+            'route' => $request?->attributes->get('_route'),
+            'reason' => $request?->headers->get('X-Audit-Reason'),
+        ], JSON_THROW_ON_ERROR);
+
+        $event->setPayload($payload);
+    }
+}
+```
+
+### Merging Provider and Listener Data
+
+When both a provider and a listener are active, you can merge their contributions in the listener:
+
+```php
+public function __invoke(LifecycleEvent $event): void
+{
+    $payload = $event->getPayload();
+
+    if ($payload['entity'] !== User::class) {
+        return;
+    }
+
+    // Decode what the provider already set (if anything)
+    $existing = null !== $payload['extra_data']
+        ? json_decode($payload['extra_data'], true, 512, JSON_THROW_ON_ERROR)
+        : [];
+
+    // Merge entity-specific data
+    $merged = array_merge($existing, [
+        'department' => $event->entity->getDepartment(),
+    ]);
+
+    $payload['extra_data'] = json_encode($merged, JSON_THROW_ON_ERROR);
+    $event->setPayload($payload);
+}
+```
+
+### When to use this approach
+
+| Use case | Suitable? |
+|----------|-----------|
+| Attach entity-specific data (e.g. `$entity->getDepartment()`) | ✅ |
+| Filter by entity class | ✅ |
+| Conditionally skip `extra_data` for certain entities | ✅ |
+| Apply the same data to every entity without conditions | ❌ Use a provider instead |
+
+---
+
+## Reading Extra Data
+
+> [!NOTE]
+> Reading and filtering audit entries (including by `extra_data` content) is **provider-specific**.
+> For DoctrineProvider, see [Extra Data — Filtering](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/extra-data.md#filtering-by-extra-data).
+
+The `Entry` model provides access to `extra_data` via the `extraData` property or the `getExtraData()` method:
+
+```php
+// Reader comes from damienharper/auditor-doctrine-provider
+use DH\Auditor\Provider\Doctrine\Persistence\Reader\Reader;
+
+$reader = new Reader($provider);
+$entries = $reader->createQuery(User::class)->execute();
+
+foreach ($entries as $entry) {
+    $extraData = $entry->extraData; // ?array (decoded JSON)
+
+    if (null !== $extraData) {
+        echo sprintf(
+            "Department: %s, Role: %s\n",
+            $extraData['department'] ?? 'N/A',
+            $extraData['role'] ?? 'N/A',
+        );
+    }
+}
+```
+
+Both `$entry->extraData` and `$entry->getExtraData()` return:
+
+- `null` if no extra data was set
+- An associative array (decoded from JSON) otherwise
+
+---
+
+## Schema Update
+
+The `extra_data` column is added automatically when you run the schema update command:
+
+```bash
+# Preview the SQL that will be executed
+php bin/console audit:schema:update --dump-sql
+
+# Apply the change
+php bin/console audit:schema:update --force
+```
+
+> [!TIP]
+> No manual migration is needed. The column uses the same JSON type as `diffs` (with automatic TEXT fallback on platforms that don't support native JSON).
+
+---
+
+## Important Caveats
+
+### Entity State in `remove()` Operations
+
+> [!WARNING]
+> During a `remove` operation, the entity object is still in memory but has been **detached from the Unit of Work**.
+>
+> - Direct property access works (e.g., `$entity->getName()`)
+> - **Lazy-loaded associations may not be accessible** (they will throw or return `null`)
+>
+> If you need association data during deletions, ensure those associations are eagerly loaded or fetch the data before the flush.
+
+### Do Not Write to the Audited EntityManager
+
+> [!CAUTION]
+> The `LifecycleEvent` is dispatched **during** a flush. The listener executes synchronously between `notify()` and `persist()`, within the same database transaction.
+>
+> - **SELECTs are safe** (reading from another entity manager or connection)
+> - **INSERT/UPDATE/DELETE on the audited EntityManager will interfere** with the ongoing flush and may cause unexpected behavior
+>
+> If you need to perform write operations based on audit data, defer them (e.g., using a Symfony Messenger message).
+
+
+### JSON Encoding
+
+> [!WARNING]
+> The `extra_data` value in the payload must be either `null` or a **JSON-encoded string** (not an array). Always use `json_encode()` when setting it in a listener:
+>
+> ```php
+> // Correct
+> $payload['extra_data'] = json_encode(['key' => 'value'], JSON_THROW_ON_ERROR);
+>
+> // Incorrect - will not be stored properly
+> $payload['extra_data'] = ['key' => 'value'];
+> ```
+>
+> The `extra_data_provider` callable is exempt from this — it must return `?array` and the encoding is done automatically.
+
+### Performance
+
+| Aspect | Impact |
+|--------|--------|
+| Write | Negligible (+1 column in INSERT) |
+| Read | Negligible (+1 column in SELECT, lazy decoding) |
+| Storage | `NULL` when neither provider nor listener is active (zero overhead) |
+
+---
+
+## Next Steps
+
+- [Upgrade Guide](https://damienharper.github.io/auditor-docs/auditor/upgrade/v5.md)
+
+
+---
+title: "Common mistakes"
+description: "Frequent mistakes when using auditor 5.x: where the Doctrine provider lives, decoding audit entries, LifecycleEvent payload keys, renamed fields and masked values."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor/common-mistakes
+source: https://github.com/DamienHarper/auditor/blob/master/docs/common-mistakes.md
+---
+# Common mistakes
+
+> **Pitfalls met when writing code against auditor 5.x, and the correct form**
+
+## Looking for the Doctrine provider in the core
+
+Since auditor 5.0, `damienharper/auditor` contains no Doctrine code. `DH\Auditor\Provider\Doctrine\…`
+classes come from `damienharper/auditor-doctrine-provider`; Symfony applications install
+`damienharper/auditor-bundle`, which requires it. See [Which packages do I need?](https://damienharper.github.io/auditor-docs/auditor/getting-started/which-packages.md).
+
+## Mixing major versions
+
+`auditor-bundle` 8.x goes with auditor 5.x and `auditor-doctrine-provider` 2.x; `auditor-bundle` 7.x
+with auditor 4.x and `auditor-doctrine-provider` 1.x. Code written for one line does not run on the
+other: the audit table format and several entry fields changed in 5.0 ([upgrade guide](https://damienharper.github.io/auditor-docs/auditor/upgrade/v5.md)).
+
+## Decoding `extraData` twice
+
+```php
+// ❌ $entry->extraData is already an array (or null)
+$data = json_decode($entry->extraData, true);
+
+// ✅
+$data = $entry->extraData ?? [];
+```
+
+The same holds for `$entry->blame`, already decoded, and `getDiffs()`, which returns an array.
+
+## Reading an `action` key from a `LifecycleEvent`
+
+The payload of a `LifecycleEvent` carries the operation in `type`, as a string:
+
+```php
+// ❌ there is no 'action' key
+$operation = $event->getPayload()['action'];
+
+// ✅
+$operation = $event->getPayload()['type']; // 'insert', 'update', 'remove', 'associate', 'dissociate'
+```
+
+## Comparing `Entry::$type` with an enum case
+
+`$entry->type` is a plain string. Compare it with the enum value or the string constant:
+
+```php
+use DH\Auditor\Model\TransactionType;
+
+// ❌ always false: a string is never identical to an enum case
+$entry->type === TransactionType::Update;
+
+// ✅
+$entry->type === TransactionType::Update->value;
+$entry->type === TransactionType::UPDATE;
+```
+
+## Using fields removed in 5.0
+
+| Removed (4.x and earlier)                         | Use instead (5.x)                                              |
+|---------------------------------------------------|----------------------------------------------------------------|
+| `$entry->transactionHash`                         | `$entry->transactionId` (a ULID)                               |
+| payload keys `blame_user`, `blame_user_fqdn`, `blame_user_firewall`, `ip` | payload key `blame` (JSON: `username`, `user_fqdn`, `user_firewall`, `ip`) |
+| `DH\Auditor\Transaction\NeedsConversionToAuditableType` | `DH\Auditor\Provider\Doctrine\Transaction\NeedsConversionToAuditableType` (in `auditor-doctrine-provider`) |
+| `DH\Auditor\Provider\Doctrine\Auditing\Attribute\{Auditable,Ignore,Security}` (deprecated 4.x aliases) | `DH\Auditor\Attribute\{Auditable,Ignore,Security}` |
+
+## Expecting DQL or raw SQL to be audited
+
+The Doctrine provider audits the changes flushed through the Doctrine ORM unit of work. Bulk DQL
+`UPDATE`/`DELETE` queries and raw SQL statements bypass it and are not recorded.
+
+## Hiding a secret with `#[Ignore]`, or leaking a masked one
+
+`#[Ignore]` drops the field from the audit: its changes are not recorded at all. To record that a sensitive field
+changed without storing its values, use `#[Mask]` (`"***"`, or an HMAC with `MaskStrategy::KeyedHash`, which needs the
+provider's mask secret). Only the values in the diffs are masked: the label of the entity (its `__toString()` or a
+label resolver) is stored in clear in every entry, so never build it from a masked field.
+
+## Using DoctrineAuditBundle names
+
+`dh_doctrine_audit`, `DH\DoctrineAuditBundle\…` and annotations such as
+`DH\DoctrineAuditBundle\Annotation\Auditable` belong to the former DoctrineAuditBundle. See
+[Coming from DoctrineAuditBundle](https://damienharper.github.io/auditor-docs/auditor/getting-started/coming-from-doctrine-audit-bundle.md).
+
+
+---
+title: "Contributing"
+description: "Contribute to the auditor library: development setup, running PHPUnit locally or in the Docker matrix, code quality tools, bug reports and documentation fixes."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor/contributing
+source: https://github.com/DamienHarper/auditor/blob/master/docs/contributing.md
+---
+# Contributing
+
+> **Thank you for your interest in contributing to auditor!**
+
+## 🤝 Ways to Contribute
+
+- 🐛 **Report bugs** - Submit issues on GitHub
+- 💡 **Suggest features** - Open a discussion or issue
+- 📖 **Improve documentation** - Fix typos, add examples, clarify explanations
+- 🔧 **Submit code** - Fix bugs or implement new features
+- ⭐ **Star the project** - Show your support
+
+## 💻 Code Contributions
+
+All code contributions are made via **Pull Requests (PR)**. Direct commits to the `master` branch are not allowed.
+
+### 🚀 Development Setup
+
+1. Fork the repository on GitHub
+2. Clone your fork locally:
+
+```bash
+git clone https://github.com/YOUR_USERNAME/auditor.git
+cd auditor
+```
+
+3. Install dependencies:
+
+```bash
+composer install
+```
+
+4. Create a branch for your changes:
+
+```bash
+git checkout -b feature/my-new-feature
+```
+
+#### Working in a Git worktree (optional)
+
+To work on several branches in parallel, the `Makefile` creates [Git worktrees](https://git-scm.com/docs/git-worktree) in `.claude/worktrees/<name>/` (git-ignored). A new branch starts from the freshly fetched default branch. Each worktree gets its own `vendor/` and `tools/` dependencies, and the `wt-*` targets run the Composer scripts with your local PHP.
+
+```bash
+# Create a worktree for a new branch and install its dependencies
+make wt-create branch=feature/my-new-feature
+
+# QA and tests in that worktree (wt= can be omitted when make runs from inside it)
+make wt-qa wt=feature-my-new-feature
+make wt-test wt=feature-my-new-feature args='--filter=EntryTest'
+
+# The Docker targets also work from a worktree
+make -C .claude/worktrees/feature-my-new-feature tests
+
+# Remove the worktree once its branch is merged (refused while it has uncommitted changes)
+make wt-clean wt=feature-my-new-feature confirm=yes
+```
+
+Run `make help` for the other targets (`wt-init`, `wt-list`, `wt-exec`, `wt-phpstan`).
+
+### 🧪 Running Tests
+
+#### Quick Tests (Local PHP)
+
+```bash
+# Run all tests
+composer test
+
+# Run tests with coverage
+composer test:coverage
+
+# Run tests with testdox output
+composer testdox
+```
+
+#### 🐳 Testing with Docker (Recommended)
+
+The project includes a `Makefile` that allows you to test against different combinations of PHP and Symfony versions using Docker containers.
+
+> [!NOTE]
+> The core library has no database code: its tests do not use one. Database-specific behaviour is tested in
+> [auditor-doctrine-provider](https://github.com/DamienHarper/auditor-doctrine-provider), whose Makefile has a `db`
+> option.
+
+> [!TIP]
+> This ensures your code works across all supported environments before submitting a PR.
+
+**Prerequisites:**
+- Docker
+- Docker Compose
+- Make
+
+**Available Make Targets:**
+
+| Target    | Description                                                    |
+|-----------|----------------------------------------------------------------|
+| `tests`   | Run the test suite using PHPUnit                               |
+| `cs-fix`  | Run PHP-CS-Fixer to fix coding standards                       |
+| `phpstan` | Run PHPStan for static code analysis                           |
+| `rector`  | Run Rector to apply automated refactorings                     |
+| `qa`      | Run Rector, PHP-CS-Fixer and PHPStan, in this order            |
+| `help`    | Display available commands and options                         |
+
+**Options:**
+
+| Option | Values                                | Default  | Description              |
+|--------|---------------------------------------|----------|--------------------------|
+| `php`  | `8.4`, `8.5`, `8.6`                   | `8.4`    | PHP version              |
+| `sf`   | `8.1`, `8.2`                          | `8.1`    | Symfony version          |
+| `args` | Any PHPUnit/tool arguments            | (varies) | Additional arguments     |
+
+**Valid PHP/Symfony Combinations:**
+
+| PHP Version | Symfony Versions |
+|-------------|------------------|
+| 8.4         | 8.1, 8.2         |
+| 8.5         | 8.1, 8.2         |
+| 8.6         | 8.1, 8.2         |
+
+**Examples:**
+
+```bash
+# Show all available commands and options
+make help
+
+# Run tests with defaults (PHP 8.4, Symfony 8.1)
+make tests
+
+# Run tests with specific PHP version
+make tests php=8.5
+
+# Full specification
+make tests php=8.5 sf=8.2
+
+# Run specific test class
+make tests args='--filter=EntryTest'
+
+# Run tests with coverage
+make tests args='--coverage-html=coverage'
+```
+
+**How It Works:**
+
+The Makefile uses Docker Compose to spin up a container with the specified PHP version. The configuration files are
+located in `tools/docker/`.
+
+### 🧹 Code Quality
+
+Before submitting, ensure your code passes all quality checks.
+
+#### Using Composer (Local)
+
+```bash
+# Run all QA tools
+composer qa
+
+# Individual tools:
+composer cs-check    # Check code style
+composer cs-fix      # Fix code style
+composer phpstan     # Static analysis
+composer rector      # Automated refactoring suggestions
+```
+
+#### Using Make (Docker)
+
+```bash
+# Run Rector, PHP-CS-Fixer and PHPStan, in this order
+make qa
+
+# Run Rector alone
+make rector
+
+# Run PHP-CS-Fixer
+make cs-fix
+
+# Run PHPStan
+make phpstan
+
+# With specific PHP version
+make phpstan php=8.5
+
+# With custom arguments
+make phpstan args='analyse src --level=9'
+make cs-fix args='fix --dry-run'
+```
+
+### 📝 Commit Messages
+
+Write clear, concise commit messages:
+
+- Use the present tense ("Add feature" not "Added feature")
+- Use the imperative mood ("Move cursor to..." not "Moves cursor to...")
+- Limit the first line to 72 characters
+- Reference issues and pull requests when relevant
+
+Good examples:
+- `Add support for composite primary keys`
+- `Fix Reader pagination when page_size is null`
+- `Update documentation for v4 migration`
+
+### 🔄 Pull Request Process
+
+1. Ensure all tests pass
+2. Run code quality tools (`make cs-fix`, `make phpstan`)
+3. Update documentation if needed
+4. Add a changelog entry if significant
+5. Submit the pull request
+6. Respond to review feedback
+
+### 🤖 Continuous Integration (CI)
+
+When you submit a Pull Request, GitHub Actions will automatically run:
+
+- **PHPUnit tests** across the full matrix:
+  - PHP versions: 8.4, 8.5, 8.6
+  - Symfony versions: 8.1, 8.2
+- **PHP-CS-Fixer** for code style validation
+- **PHPStan** for static analysis
+- **Code coverage** report
+
+> [!WARNING]
+> Your PR must pass all CI checks before it can be merged. If a check fails, review the logs to identify and fix the issue.
+
+### ✏️ Writing Tests
+
+Tests are **highly encouraged** and often required for new features or bug fixes:
+
+- Place tests in the `tests/` directory, mirroring the `src/` structure
+- Use meaningful test method names that describe the behavior being tested
+- Include both positive and negative test cases
+- Test edge cases and error conditions
+
+**Test Structure Example:**
+
+```php
+namespace DH\Auditor\Tests\Provider\Doctrine;
+
+use PHPUnit\Framework\TestCase;
+
+final class MyFeatureTest extends TestCase
+{
+    public function testFeatureWorksAsExpected(): void
+    {
+        // Arrange
+        // Act
+        // Assert
+    }
+
+    public function testFeatureThrowsExceptionOnInvalidInput(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        // ...
+    }
+}
+```
+
+**Running Your Tests:**
+
+```bash
+# Run only your new tests
+make tests args='--filter=MyFeatureTest'
+
+# Run with coverage to ensure good test coverage
+composer test:coverage
+```
+
+## 🐛 Reporting Bugs
+
+When reporting bugs, please include:
+
+1. **auditor version** - `composer show damienharper/auditor`
+2. **PHP version** - `php -v`
+3. **Symfony version** - `composer show symfony/framework-bundle`
+4. **Database** - MySQL, PostgreSQL, SQLite, MariaDB, etc.
+5. **Steps to reproduce** - Minimal code example
+6. **Expected behavior** - What should happen
+7. **Actual behavior** - What actually happens
+8. **Error messages** - Full stack trace if available
+
+## 💡 Feature Requests
+
+For feature requests:
+
+1. Check existing issues to avoid duplicates
+2. Describe the use case
+3. Explain why existing features don't meet your needs
+4. Suggest a possible implementation if you have ideas
+
+## 📖 Documentation Contributions
+
+Documentation lives in the `docs/` directory and uses Markdown.
+
+### Adding a New Page
+
+1. Create a new `.md` file in the appropriate directory
+2. Add frontmatter if needed
+3. Update `sidebars.js` to include the new page
+4. Add links from related pages
+
+### Style Guide
+
+- Use clear, simple language
+- Include code examples
+- Add internal links to related content
+- Use tables for structured data
+- Test all code examples
+
+## 💬 Code of Conduct
+
+- Be respectful and inclusive
+- Welcome newcomers
+- Provide constructive feedback
+- Focus on what is best for the community
+
+## ❓ Questions?
+
+- Open a [GitHub Discussion](https://github.com/DamienHarper/auditor/discussions)
+- Check existing issues and discussions first
+- Be patient - maintainers are volunteers
+
+## 📜 License
+
+By contributing, you agree that your contributions will be licensed under the MIT License.
+
+
+---
+title: "Upgrade Guide"
+description: "Choose the upgrade guide between auditor major versions, check which versions are supported with which PHP and Symfony releases, and update with Composer."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor/upgrade
+source: https://github.com/DamienHarper/auditor/blob/master/docs/upgrade/index.md
+---
+# Upgrade Guide
+
+> **Navigate between major versions of auditor**
+
+This guide helps you upgrade between major versions of auditor.
+
+## 📚 Upgrade Paths
+
+- [⬆️ Upgrading to 5.x from 4.x](https://damienharper.github.io/auditor-docs/auditor/upgrade/v5.md)
+- [⬆️ Upgrading to 4.x from 3.x](https://damienharper.github.io/auditor-docs/auditor/upgrade/v4.md)
+- [⬆️ Upgrading to 3.x from 2.x](https://damienharper.github.io/auditor-docs/auditor/upgrade/v3.md)
+
+## 📋 Version Support
+
+| Version | Status                      | PHP       | Symfony   |
+|:--------|:----------------------------|:----------|:----------|
+| 5.x     | Active development 🚀       | >= 8.4    | >= 8.1    |
+| 4.x     | Bug and security fixes      | >= 8.4    | >= 8.1    |
+| 3.x     | End of Life                 | >= 8.2    | >= 5.4    |
+| 2.x     | End of Life                 | >= 7.4    | >= 4.4    |
+| 1.x     | End of Life                 | >= 7.2    | >= 3.4    |
+
+## ✅ General Upgrade Tips
+
+> [!IMPORTANT]
+> Always follow these steps when upgrading:
+
+1. **Read the full changelog** before upgrading
+2. **Backup your database** including audit tables
+3. **Test in staging** before production
+4. **Update dependencies first** - Symfony, Doctrine, PHP
+5. **Run tests** after upgrading
+6. **Check for deprecations** before the major version
+
+## 🔍 Checking Your Version
+
+```bash
+composer show damienharper/auditor
+```
+
+## 📦 Updating
+
+```bash
+# Update to latest 5.x
+composer require damienharper/auditor:^5.0
+
+# Update to latest 4.x (if on 4.x)
+composer require damienharper/auditor:^4.0
+```
+
+
+---
+title: "Upgrading to 3.x from 2.x"
+description: "Upgrade auditor from 2.x to 3.x: PHP 8.2 and Symfony 5.4 requirements, Doctrine annotations replaced by PHP 8 attributes, typed and read-only properties."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor/upgrade/v3
+source: https://github.com/DamienHarper/auditor/blob/master/docs/upgrade/v3.md
+---
+# Upgrading to 3.x from 2.x
+
+> **Migrate from annotations to PHP 8 attributes**
+
+This document describes the changes when upgrading from auditor 2.x to 3.x.
+
+## ⚠️ Requirements Changes
+
+### PHP Version
+
+> [!IMPORTANT]
+> **Minimum PHP version is 8.2** (was 7.4 in 2.x)
+
+### Symfony Version
+
+**Minimum Symfony version is 5.4** (was 4.4 in 2.x)
+
+Symfony 6.x and 7.x are also supported.
+
+### Doctrine Versions
+
+| Package        | 2.x Version | 3.x Version |
+|----------------|-------------|-------------|
+| Doctrine DBAL  | Mixed       | >= 3.2      |
+| Doctrine ORM   | Mixed       | >= 2.13     |
+
+## 🔑 Key Changes
+
+### PHP 8 Attributes
+
+> [!TIP]
+> 3.x uses native PHP 8 attributes instead of Doctrine annotations.
+
+**Before (2.x with annotations):**
+
+```php
+use DH\Auditor\Provider\Doctrine\Auditing\Annotation as Audit;
+
+/**
+ * @Audit\Auditable
+ * @Audit\Security(view={"ROLE_ADMIN"})
+ */
+class User
+{
+    /**
+     * @Audit\Ignore
+     */
+    private string $password;
+}
+```
+
+**After (3.x with attributes):**
+
+```php
+use DH\Auditor\Provider\Doctrine\Auditing\Annotation\Auditable;
+use DH\Auditor\Provider\Doctrine\Auditing\Annotation\Ignore;
+use DH\Auditor\Provider\Doctrine\Auditing\Annotation\Security;
+
+#[Auditable]
+#[Security(view: ['ROLE_ADMIN'])]
+class User
+{
+    #[Ignore]
+    private string $password;
+}
+```
+
+### Type Declarations
+
+All classes now use strict type declarations:
+
+```php
+declare(strict_types=1);
+```
+
+Method signatures have return types and parameter types.
+
+### Read-Only Properties
+
+Many classes now use PHP 8.1+ readonly properties:
+
+```php
+final readonly class Reader implements ReaderInterface
+{
+    public function __construct(private DoctrineProvider $provider) {}
+}
+```
+
+## 📋 Migration Steps
+
+### 1️⃣ Update PHP Version
+
+Ensure you're running PHP 8.2 or higher:
+
+```bash
+php -v
+# PHP 8.2.x ...
+```
+
+### 2️⃣ Update Dependencies
+
+```bash
+composer require damienharper/auditor:^3.0
+```
+
+### 3️⃣ Convert Annotations to Attributes
+
+Replace all Doctrine annotations with PHP 8 attributes:
+
+```bash
+# Find files with old annotations
+grep -r "@Audit\\\\" src/Entity/
+```
+
+> [!WARNING]
+> Then update each entity to use the new attribute syntax.
+
+### 4️⃣ Update Configuration
+
+If you have any configuration arrays, ensure they use the current option names.
+
+### 5️⃣ Run Tests
+
+```bash
+./vendor/bin/phpunit
+```
+
+## ❓ Need Help?
+
+Check the [GitHub repository](https://github.com/DamienHarper/auditor) for:
+
+- Release notes
+- Open issues
+- Discussions
+
+
+---
+title: "Upgrading to 4.x from 3.x"
+description: "Upgrade auditor from 3.x to 4.x: PHP 8.4 requirements, attribute namespace changes, Entry property hooks, opt-in UTF-8 conversion and the extra_data column."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor/upgrade/v4
+source: https://github.com/DamienHarper/auditor/blob/master/docs/upgrade/v4.md
+---
+# Upgrading to 4.x from 3.x
+
+> **PHP 8.4+ modernization and new features**
+
+This document describes the backward incompatible changes introduced in auditor 4.0 and how to adapt your code.
+
+## ⚠️ Requirements Changes
+
+### PHP Version
+
+> [!IMPORTANT]
+> **Minimum PHP version is now 8.4** (was 8.2 in 3.x)
+
+This is required by Symfony 8.0 and leverages PHP 8.4 features.
+
+### Symfony Version
+
+> [!IMPORTANT]
+> **Minimum Symfony version is now 8.0** (was 5.4 in 3.x)
+
+Support for Symfony 5.4, 6.4, and 7.x has been dropped. auditor 4.0 to 4.3 require Symfony `^8.0`; from 4.4.0
+on, the minimum is Symfony 8.1.
+
+### Doctrine Versions
+
+| Package        | 3.x Version | 4.x Version |
+|----------------|-------------|-------------|
+| Doctrine DBAL  | >= 3.2      | >= 4.0      |
+| Doctrine ORM   | >= 2.13     | >= 3.2      |
+
+### PHPUnit Version
+
+**PHPUnit minimum version is now 12.0** (was 11.0 in 3.x)
+
+## 🗑️ Removed Methods
+
+### DoctrineHelper
+
+The following methods have been removed from `DH\Auditor\Provider\Doctrine\Persistence\Helper\DoctrineHelper`:
+
+| Removed Method                            | Replacement                              |
+|-------------------------------------------|------------------------------------------|
+| `DoctrineHelper::createSchemaManager()`   | `$connection->createSchemaManager()`     |
+| `DoctrineHelper::introspectSchema()`      | `$schemaManager->introspectSchema()`     |
+| `DoctrineHelper::getMigrateToSql()`       | See migration example below              |
+
+These methods were compatibility shims for older Doctrine DBAL versions that are no longer needed.
+
+## 📦 Namespace Changes
+
+### Annotation → Attribute
+
+> [!TIP]
+> The `Annotation` namespace has been renamed to `Attribute` to align with PHP 8+ terminology.
+
+| Before (3.x)                                                     | After (4.0)                                                      |
+|------------------------------------------------------------------|------------------------------------------------------------------|
+| `DH\Auditor\Provider\Doctrine\Auditing\Annotation\Auditable`     | `DH\Auditor\Provider\Doctrine\Auditing\Attribute\Auditable`      |
+| `DH\Auditor\Provider\Doctrine\Auditing\Annotation\Ignore`        | `DH\Auditor\Provider\Doctrine\Auditing\Attribute\Ignore`         |
+| `DH\Auditor\Provider\Doctrine\Auditing\Annotation\Security`      | `DH\Auditor\Provider\Doctrine\Auditing\Attribute\Security`       |
+| `DH\Auditor\Provider\Doctrine\Auditing\Annotation\AnnotationLoader` | `DH\Auditor\Provider\Doctrine\Auditing\Attribute\AttributeLoader` |
+
+**Before (3.x):**
+
+```php
+use DH\Auditor\Provider\Doctrine\Auditing\Annotation as Audit;
+
+#[Audit\Auditable]
+class MyEntity
+{
+    #[Audit\Ignore]
+    private string $ignoredField;
+}
+```
+
+**After (4.0):**
+
+```php
+use DH\Auditor\Provider\Doctrine\Auditing\Attribute as Audit;
+
+#[Audit\Auditable]
+class MyEntity
+{
+    #[Audit\Ignore]
+    private string $ignoredField;
+}
+```
+
+### Attribute → Core Namespace (4.x)
+
+> [!TIP]
+> PHP attributes have been promoted to the core `DH\Auditor\Attribute` namespace to be provider-agnostic (e.g. for future Eloquent provider support). The old provider-specific classes are now **deprecated** but still work as they extend the new ones.
+
+| Deprecated (4.x)                                                      | Canonical (4.x)                        |
+|-----------------------------------------------------------------------|----------------------------------------|
+| `DH\Auditor\Provider\Doctrine\Auditing\Attribute\Auditable`           | `DH\Auditor\Attribute\Auditable`       |
+| `DH\Auditor\Provider\Doctrine\Auditing\Attribute\Ignore`              | `DH\Auditor\Attribute\Ignore`          |
+| `DH\Auditor\Provider\Doctrine\Auditing\Attribute\Security`            | `DH\Auditor\Attribute\Security`        |
+
+**Before (deprecated):**
+
+```php
+use DH\Auditor\Provider\Doctrine\Auditing\Attribute\Auditable;
+use DH\Auditor\Provider\Doctrine\Auditing\Attribute\Ignore;
+use DH\Auditor\Provider\Doctrine\Auditing\Attribute\Security;
+```
+
+**After (canonical):**
+
+```php
+use DH\Auditor\Attribute\Auditable;
+use DH\Auditor\Attribute\Ignore;
+use DH\Auditor\Attribute\Security;
+```
+
+## 📊 Model Changes
+
+### Entry Model - Property Hooks (PHP 8.4+)
+
+> [!NOTE]
+> The `Entry` model now uses PHP 8.4 property hooks. Getter methods have been replaced by direct property access.
+
+| Before (3.x)                | After (4.0)               |
+|-----------------------------|---------------------------|
+| `$entry->getId()`           | `$entry->id`              |
+| `$entry->getType()`         | `$entry->type`            |
+| `$entry->getObjectId()`     | `$entry->objectId`        |
+| `$entry->getDiscriminator()`| `$entry->discriminator`   |
+| `$entry->getTransactionHash()` | `$entry->transactionHash` |
+| `$entry->getUserId()`       | `$entry->userId`          |
+| `$entry->getUsername()`     | `$entry->username`        |
+| `$entry->getUserFqdn()`     | `$entry->userFqdn`        |
+| `$entry->getUserFirewall()` | `$entry->userFirewall`    |
+| `$entry->getIp()`           | `$entry->ip`              |
+| `$entry->getCreatedAt()`    | `$entry->createdAt`       |
+| *(new)* | `$entry->extraData` |
+
+**Note:** `getDiffs()` and `getExtraData()` methods remain as they contain business logic. `extraData` is also available as a virtual property.
+
+### Configuration - Asymmetric Visibility (PHP 8.4+)
+
+The `Configuration` class now uses PHP 8.4 asymmetric visibility:
+
+| Before (3.x)                     | After (4.0)                  |
+|----------------------------------|------------------------------|
+| `$config->isEnabled()`           | `$config->enabled`           |
+| `$config->getTimezone()`         | `$config->timezone`          |
+
+### User Model - Property Hooks (PHP 8.4+)
+
+The `UserInterface` now uses PHP 8.4 property hooks:
+
+| Before (3.x)                 | After (4.0)            |
+|------------------------------|------------------------|
+| `$user->getIdentifier()`     | `$user->identifier`    |
+| `$user->getUsername()`       | `$user->username`      |
+
+If you have custom `UserInterface` implementations, update them:
+
+**Before (3.x):**
+
+```php
+use DH\Auditor\User\UserInterface;
+
+class MyUser implements UserInterface
+{
+    public function getIdentifier(): ?string { return $this->id; }
+    public function getUsername(): ?string { return $this->name; }
+}
+```
+
+**After (4.0):**
+
+```php
+use DH\Auditor\User\UserInterface;
+
+class MyUser implements UserInterface
+{
+    public ?string $identifier { get => $this->id; }
+    public ?string $username { get => $this->name; }
+}
+```
+
+## 🔡 UTF-8 Conversion Now Opt-In
+
+> [!IMPORTANT]
+> The automatic UTF-8 re-encoding of audit diffs has been removed from the default path.
+
+### What Changed
+
+Previously, auditor always called `mb_convert_encoding()` recursively on the entire diff array before persisting each audit entry. This guaranteed that any non-UTF-8 byte sequence in entity field values would be sanitized before being stored.
+
+This pass now only runs when the `utf8_convert` option is explicitly enabled.
+
+### Who Is Affected
+
+You are affected if your application:
+
+- Uses a database connection that was **not** explicitly configured as UTF-8, **and**
+- Persists entity fields that may contain non-UTF-8 strings (e.g. data imported from ISO-8859-1 sources, legacy BLOBs, etc.)
+
+Applications running on a modern stack (DBAL 4 + PHP 8.4 + UTF-8 database charset) are **not** affected — the conversion was already a no-op for them.
+
+### How to Fix
+
+Add `'utf8_convert' => true` to your `DoctrineProvider` configuration:
+
+```php
+use DH\Auditor\Provider\Doctrine\Configuration;
+
+$configuration = new Configuration([
+    // ... other options ...
+    'utf8_convert' => true,
+]);
+```
+
+### Why the Default Is `false`
+
+DBAL 4 mandates PHP 8.4+ and enforces UTF-8 database connections. Traversing and re-encoding every diff array on every flush was unnecessary overhead for the vast majority of users. The option is preserved for applications that still process legacy non-UTF-8 data.
+
+## 🆕 New `extra_data` Column
+
+### Schema Change
+
+> [!IMPORTANT]
+> A new nullable JSON column `extra_data` has been added to all audit tables. Run the schema update command after upgrading.
+
+```bash
+php bin/console audit:schema:update --dump-sql   # Preview
+php bin/console audit:schema:update --force       # Apply
+```
+
+
+### Two ways to populate `extra_data`
+
+**Option 1 — Global provider (new in 4.0):** set a callable on `Configuration` once and it runs automatically for every audit entry produced during a flush:
+
+```php
+$configuration->setExtraDataProvider(function (): ?array {
+    return [
+        'ip'   => $this->requestStack->getCurrentRequest()?->getClientIp(),
+        'role' => $this->security->getUser()?->getRoles(),
+    ];
+});
+```
+
+**Option 2 — Per-entity listener:** `LifecycleEvent` now exposes `$event->entity` (the audited object), allowing listeners to add entity-specific context:
+
+```php
+#[AsEventListener(event: LifecycleEvent::class, priority: 10)]
+final class AuditExtraDataListener
+{
+    public function __invoke(LifecycleEvent $event): void
+    {
+        $payload = $event->getPayload();
+
+        if ($payload['entity'] === User::class && null !== $event->entity) {
+            $payload['extra_data'] = json_encode([
+                'department' => $event->entity->getDepartment(),
+            ], JSON_THROW_ON_ERROR);
+            $event->setPayload($payload);
+        }
+    }
+}
+```
+
+The provider runs first; the listener can override or extend its output. See the [Extra Data guide](https://damienharper.github.io/auditor-docs/auditor/extra-data.md) for precedence rules, merging strategies, and caveats.
+
+## 🔢 TransactionType Enum
+
+> [!TIP]
+> Transaction type constants have been replaced by a backed enum for better type safety.
+
+| Before (3.x)               | After (4.0)                        |
+|----------------------------|------------------------------------|
+| `Transaction::INSERT`      | `TransactionType::Insert->value`   |
+| `Transaction::UPDATE`      | `TransactionType::Update->value`   |
+| `Transaction::REMOVE`      | `TransactionType::Remove->value`   |
+| `Transaction::ASSOCIATE`   | `TransactionType::Associate->value`|
+| `Transaction::DISSOCIATE`  | `TransactionType::Dissociate->value`|
+
+**Before (3.x):**
+
+```php
+use DH\Auditor\Model\Transaction;
+
+if ($entry->getType() === Transaction::INSERT) {
+    // ...
+}
+```
+
+**After (4.0):**
+
+```php
+use DH\Auditor\Model\TransactionType;
+
+if ($entry->type === TransactionType::Insert->value) {
+    // ...
+}
+```
+
+## 🎵 Symfony Attributes
+
+### Commands
+
+Console commands now use `#[AsCommand]` attribute:
+
+```php
+#[AsCommand(
+    name: 'audit:schema:update',
+    description: 'Update audit tables structure',
+)]
+final class UpdateSchemaCommand extends Command
+```
+
+### Event Listeners
+
+Event subscriber has been replaced by event listeners using `#[AsEventListener]`:
+
+**Before (3.x):**
+
+```php
+class AuditEventSubscriber implements EventSubscriberInterface
+{
+    public static function getSubscribedEvents(): array
+    {
+        return [LifecycleEvent::class => 'onAuditEvent'];
+    }
+}
+```
+
+**After (4.0):**
+
+```php
+#[AsEventListener(event: LifecycleEvent::class, method: 'onAuditEvent')]
+final class AuditEventSubscriber
+{
+    public function onAuditEvent(LifecycleEvent $event): void { }
+}
+```
+
+## 🔄 Migration Example: getMigrateToSql
+
+**Before (3.x):**
+
+```php
+use DH\Auditor\Provider\Doctrine\Persistence\Helper\DoctrineHelper;
+
+$sqls = DoctrineHelper::getMigrateToSql($connection, $fromSchema, $toSchema);
+```
+
+**After (4.0):**
+
+```php
+use Doctrine\DBAL\Schema\Comparator;
+
+$platform = $connection->getDatabasePlatform();
+$sqls = $platform->getAlterSchemaSQL(
+    (new Comparator($platform))->compareSchemas($fromSchema, $toSchema)
+);
+```
+
+### DoctrineHelper::getRealClassName()
+
+This method now only handles `__CG__` proxies (Doctrine Common Gateway marker).
+
+With PHP 8.4+, Doctrine ORM uses native lazy objects instead of proxy classes, so the previous proxy handling logic has been simplified.
+
+## Composer Scripts Changes
+
+The following composer scripts have been removed:
+
+| Removed Script | Purpose                |
+|----------------|------------------------|
+| `setup5`       | Symfony 5.4 setup      |
+| `setup6`       | Symfony 6.4 setup      |
+| `setup7`       | Symfony 7.x setup      |
+
+Use the new unified `setup` script instead:
+
+```bash
+composer setup
+```
+
+## Internal Changes
+
+These changes are internal and should not affect most users, but are documented for completeness:
+
+### DoctrineHelper::setPrimaryKey()
+
+Now uses `PrimaryKeyConstraint` directly without fallback to deprecated `setPrimaryKey()` method.
+
+### DoctrineHelper::getReflectionPropertyValue()
+
+Now uses `getPropertyAccessor()` directly without fallback to deprecated `getReflectionProperty()` method.
+
+### PlatformHelper::getServerVersion()
+
+Simplified to use `getNativeConnection()` directly. The `getWrappedConnection()` fallback has been removed.
+
+## 🚀 PHP 8.4+ Modernization Changes
+
+### TransactionType Enum
+
+> [!NOTE]
+> Transaction type constants have been moved from `Transaction` model to a native PHP enum `TransactionType`.
+
+**Before (3.x):**
+
+```php
+use DH\Auditor\Model\Transaction;
+
+$type = Transaction::INSERT;
+$type = Transaction::UPDATE;
+$type = Transaction::REMOVE;
+$type = Transaction::ASSOCIATE;
+$type = Transaction::DISSOCIATE;
+```
+
+**After (4.0):**
+
+```php
+use DH\Auditor\Model\TransactionType;
+
+// Using constants (recommended - backward compatible syntax)
+$type = TransactionType::INSERT;
+$type = TransactionType::UPDATE;
+$type = TransactionType::REMOVE;
+$type = TransactionType::ASSOCIATE;
+$type = TransactionType::DISSOCIATE;
+
+// Or using enum cases (when you need the enum instance)
+$type = TransactionType::Insert;
+$type = TransactionType::Update;
+// etc.
+```
+
+### Entry Model - Property Hooks
+
+The `Entry` model now uses PHP 8.4 property hooks. Getter methods have been replaced by direct property access.
+
+| Before (3.x) | After (4.0) |
+|--------------|-------------|
+| `$entry->getId()` | `$entry->id` |
+| `$entry->getType()` | `$entry->type` |
+| `$entry->getObjectId()` | `$entry->objectId` |
+| `$entry->getDiscriminator()` | `$entry->discriminator` |
+| `$entry->getTransactionHash()` | `$entry->transactionHash` |
+| `$entry->getUserId()` | `$entry->userId` |
+| `$entry->getUsername()` | `$entry->username` |
+| `$entry->getUserFqdn()` | `$entry->userFqdn` |
+| `$entry->getUserFirewall()` | `$entry->userFirewall` |
+| `$entry->getIp()` | `$entry->ip` |
+| `$entry->getCreatedAt()` | `$entry->createdAt` |
+
+> **Note:** `getDiffs()` method is preserved as it contains business logic.
+
+### User Interface - Property Hooks
+
+The `UserInterface` now uses PHP 8.4 interface properties.
+
+**Before (3.x):**
+
+```php
+interface UserInterface
+{
+    public function getIdentifier(): ?string;
+    public function getUsername(): ?string;
+}
+
+// Usage
+$user->getIdentifier();
+$user->getUsername();
+```
+
+**After (4.0):**
+
+```php
+interface UserInterface
+{
+    public ?string $identifier { get; }
+    public ?string $username { get; }
+}
+
+// Usage
+$user->identifier;
+$user->username;
+```
+
+### Configuration - Asymmetric Visibility
+
+The `Configuration` class now uses asymmetric visibility for some properties.
+
+| Before (3.x) | After (4.0) |
+|--------------|-------------|
+| `$config->isEnabled()` | `$config->enabled` |
+| `$config->getTimezone()` | `$config->timezone` |
+
+> **Note:** `getUserProvider()`, `getSecurityProvider()`, and `getRoleChecker()` methods are preserved.
+
+### Attribute Namespace Rename
+
+The `Annotation` namespace has been renamed to `Attribute` to better reflect PHP 8+ native attributes.
+
+**Before (3.x):**
+
+```php
+use DH\Auditor\Provider\Doctrine\Auditing\Annotation\Auditable;
+use DH\Auditor\Provider\Doctrine\Auditing\Annotation\Ignore;
+use DH\Auditor\Provider\Doctrine\Auditing\Annotation\Security;
+use DH\Auditor\Provider\Doctrine\Auditing\Annotation\AnnotationLoader;
+```
+
+**After (4.0):**
+
+```php
+use DH\Auditor\Provider\Doctrine\Auditing\Attribute\Auditable;
+use DH\Auditor\Provider\Doctrine\Auditing\Attribute\Ignore;
+use DH\Auditor\Provider\Doctrine\Auditing\Attribute\Security;
+use DH\Auditor\Provider\Doctrine\Auditing\Attribute\AttributeLoader;
+```
+
+### Event Subscribers → Event Listeners
+
+Event subscribers now use Symfony's `#[AsEventListener]` attribute instead of `EventSubscriberInterface`.
+
+**Before (3.x):**
+
+```php
+use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+
+class AuditEventSubscriber implements EventSubscriberInterface
+{
+    public static function getSubscribedEvents(): array
+    {
+        return [LifecycleEvent::class => ['onAuditEvent', -1000000]];
+    }
+    
+    public function onAuditEvent(LifecycleEvent $event): LifecycleEvent { /* ... */ }
+}
+```
+
+**After (4.0):**
+
+```php
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+
+#[AsEventListener(event: LifecycleEvent::class, priority: -1_000_000)]
+class AuditEventSubscriber
+{
+    public function __invoke(LifecycleEvent $event): LifecycleEvent { /* ... */ }
+}
+```
+
+### Console Commands with `#[AsCommand]`
+
+Console commands now use the `#[AsCommand]` attribute for metadata.
+
+**Before (3.x):**
+
+```php
+class CleanAuditLogsCommand extends Command
+{
+    protected function configure(): void
+    {
+        $this
+            ->setName('audit:clean')
+            ->setDescription('Cleans audit tables')
+            // ...
+    }
+}
+```
+
+**After (4.0):**
+
+```php
+#[AsCommand(name: 'audit:clean', description: 'Cleans audit tables')]
+class CleanAuditLogsCommand extends Command
+{
+    protected function configure(): void
+    {
+        // Only options and arguments, no setName/setDescription
+    }
+}
+```
+
+## 📋 Migration Steps
+
+### 1️⃣ Update PHP Version
+
+Ensure you're running PHP 8.4 or higher:
+
+```bash
+php -v
+# PHP 8.4.x ...
+```
+
+### 2️⃣ Update Symfony Dependencies
+
+Update your `composer.json`:
+
+```json
+{
+    "require": {
+        "symfony/framework-bundle": "^8.0"
+    }
+}
+```
+
+### 3️⃣ Update Doctrine Dependencies
+
+```json
+{
+    "require": {
+        "doctrine/dbal": "^4.0",
+        "doctrine/orm": "^3.2"
+    }
+}
+```
+
+### 4️⃣ Update auditor
+
+```bash
+composer require damienharper/auditor:^4.0
+```
+
+### 5️⃣ Update Your Code
+
+Replace any removed method calls:
+
+```php
+// Before
+$schemaManager = DoctrineHelper::createSchemaManager($connection);
+$schema = DoctrineHelper::introspectSchema($schemaManager);
+
+// After
+$schemaManager = $connection->createSchemaManager();
+$schema = $schemaManager->introspectSchema();
+```
+
+### 6️⃣ Run Tests
+
+```bash
+./vendor/bin/phpunit
+```
+
+### 7️⃣ Update Audit Schema
+
+> [!IMPORTANT]
+> After upgrading, ensure your audit tables are up to date.
+
+```bash
+php bin/console audit:schema:update --dump-sql
+php bin/console audit:schema:update --force
+```
+
+## 🔧 Troubleshooting
+
+### "Class not found" errors
+
+> [!TIP]
+> Ensure all dependencies are updated by running `composer update`.
+
+### Schema issues
+
+> [!NOTE]
+> Run the schema update command: `php bin/console audit:schema:update --force`
+
+### Test failures
+
+If tests fail after upgrading:
+
+1. Check PHPUnit version compatibility
+2. Review any mocked classes for API changes
+3. Check for deprecated method usage
+
+## ❓ Need Help?
+
+If you encounter issues during the upgrade:
+
+1. Check the [GitHub Issues](https://github.com/DamienHarper/auditor/issues)
+2. Review the [Release Notes](https://github.com/DamienHarper/auditor/releases)
+3. Open a new issue with:
+   - PHP version
+   - Symfony version
+   - Error messages
+   - Steps to reproduce
+
+
+---
+title: "Upgrade from 4.x to 5.0"
+description: "Upgrade auditor from 4.x to 5.0: install auditor-doctrine-provider, migrate audit tables to schema v2, and adapt to the new Entry and LifecycleEvent payload."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor/upgrade/v5
+source: https://github.com/DamienHarper/auditor/blob/master/docs/upgrade/v5.md
+---
+# Upgrade from 4.x to 5.0
+
+This guide covers the changes needed when upgrading from auditor 4.x to 5.0.
+
+## Overview
+
+auditor 5.0 completes the extraction of the Doctrine ORM provider into the standalone
+[`damienharper/auditor-doctrine-provider`](https://github.com/DamienHarper/auditor-doctrine-provider)
+package. The `DH\Auditor\Provider\Doctrine` namespace has been **removed** from the core library.
+
+The class FQCNs are identical in the external package. auditor 5.0 also introduces a new audit format
+(**schema v2**): existing audit tables must be migrated, see [Schema Version 2](#schema-version-2-breaking-changes).
+Upgrade auditor along with auditor-doctrine-provider 2.0 (and auditor-bundle 8.0 for Symfony applications).
+
+## Who is affected?
+
+| Scenario | Impact |
+|----------|--------|
+| Using `damienharper/auditor-bundle` | ⚠️ Upgrade to 8.0 and migrate the audit tables ([8.0 guide](https://damienharper.github.io/auditor-docs/auditor-bundle/upgrade/v8.md)) |
+| Using `auditor-doctrine-provider` standalone | ⚠️ Upgrade to 2.0 and migrate the audit tables ([2.0 guide](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/upgrade/v2.md)) |
+| Reading `$entry->transactionHash`, or raw SQL on the audit tables | ⚠️ See [Schema Version 2](#schema-version-2-breaking-changes) |
+| Implementing a custom provider | ⚠️ `LifecycleEvent` payload keys changed |
+| Direct `composer require damienharper/auditor` only (raw) | ⚠️ Must install provider separately |
+| Implementing `NeedsConversionToAuditableType` | ⚠️ Must update the import |
+| Implementing or calling `TransactionInterface` | ⚠️ `getTransactionHash()` is renamed `getTransactionId()` |
+
+## Migration Steps
+
+### 1. Install the Doctrine provider package (if not already installed)
+
+```bash
+composer require damienharper/auditor-doctrine-provider:^2.0
+```
+
+### 2. Update auditor itself
+
+```bash
+composer require damienharper/auditor:^5.0
+```
+
+### 3. Update `NeedsConversionToAuditableType` imports (if applicable)
+
+The interface has moved from the core package to the doctrine-provider package.
+
+```php
+// Before (4.x)
+use DH\Auditor\Transaction\NeedsConversionToAuditableType;
+
+// After (5.0)
+use DH\Auditor\Provider\Doctrine\Transaction\NeedsConversionToAuditableType;
+```
+
+### 4. Migrate the audit tables to schema v2
+
+Existing audit tables must be converted with `audit:schema:migrate` before `audit:schema:update` runs: see
+[Migrating existing audit tables](#migrating-existing-audit-tables) and the provider's upgrade guide.
+
+## Breaking Changes
+
+### Removed: `DH\Auditor\Provider\Doctrine\*` from core
+
+The entire `src/Provider/Doctrine/` namespace has been removed from `damienharper/auditor`.
+It is now exclusively provided by `damienharper/auditor-doctrine-provider` under the same namespace.
+
+### Removed: `DH\Auditor\Transaction\NeedsConversionToAuditableType`
+
+This interface (introduced in 4.1, PR #309) required `doctrine/dbal` as a core dependency.
+It has moved to `DH\Auditor\Provider\Doctrine\Transaction\NeedsConversionToAuditableType`
+in `auditor-doctrine-provider`.
+
+### Renamed: `TransactionInterface::getTransactionHash()` to `getTransactionId()`
+
+`DH\Auditor\Model\TransactionInterface::getTransactionHash()` is renamed `getTransactionId()`, and returns the ULID
+that every entry of the transaction carries in `transaction_id`. `DH\Auditor\Model\Transaction` follows. A provider
+that implements the interface or calls the method must be updated.
+
+### Removed: Doctrine packages from core `require-dev`
+
+`doctrine/dbal`, `doctrine/orm`, `doctrine/data-fixtures`, and `gedmo/doctrine-extensions`
+are no longer installed when running `composer install` on `damienharper/auditor` alone.
+
+### Changed: an audit entry that no storage provider could persist now throws
+
+In 4.x, `AuditEventSubscriber` swallowed every exception thrown by `ProviderInterface::persist()`:
+when the only storage provider failed, the audit entry was lost without any error, and the
+application only saw a closed connection later on, without a stack trace.
+
+`AuditEventSubscriber` now throws a `DH\Auditor\Exception\ProviderException` when every storage
+provider failed. Its message lists the failing providers and their errors, and `getPrevious()`
+returns the first provider's exception. A failure is still ignored when another storage provider
+persisted the entry.
+
+With the Doctrine provider, the exception fails the flush and the database transaction is rolled
+back, as it already did when `batch_size` is enabled.
+
+### Changed: `UserInterface` declares the class of the user and the impersonator
+
+`UserInterface` declares two new properties: `?string $fqdn` (the class of the user in the application, written as
+`user_fqdn`) and `?UserInterface $impersonator` (the user who impersonates this one, written in a new `impersonator`
+key of the `blame` JSON only when set). Custom implementations must declare both (`null` when unknown); the built-in
+`User` takes them as optional constructor arguments.
+
+`user_fqdn` used to be the class of the object returned by the user provider, so `DH\Auditor\User\User` whenever
+the built-in class was used: it is now the `fqdn` supplied by the user provider (null when it supplies none).
+
+## Requirements Changes
+
+| Requirement   | 4.x     | 5.0     |
+|---------------|---------|---------|
+| PHP           | >= 8.4  | >= 8.4  |
+| Symfony       | >= 8.1  | >= 8.1  |
+| Doctrine DBAL | >= 4.0  | via `auditor-doctrine-provider` |
+| Doctrine ORM  | >= 3.2  | via `auditor-doctrine-provider` |
+| `symfony/uid` | -       | ^8.1 (new, generates the ULID `transaction_id`) |
+
+## Schema Version 2 (Breaking Changes)
+
+auditor 5.0 also introduces a revised audit table format (**schema v2**). This section documents
+the breaking changes to the `Entry` read model and `LifecycleEvent` payload. The actual DDL
+migration is handled by `audit:schema:migrate` in `auditor-doctrine-provider`.
+
+### Removed: `$entry->transactionHash`
+
+The `transactionHash` property has been **removed**. Use `transactionId` instead.
+
+```php
+// Before (4.x)
+$entry->transactionHash;    // SHA-1 VARCHAR(40) from transaction_hash column
+
+// After (5.0)
+$entry->transactionId;      // ULID CHAR(26) from transaction_id column
+```
+
+For un-migrated v1 rows, `Entry::fromArray()` automatically falls back to `transaction_hash`
+so that `$entry->transactionId` is still populated before your tables are migrated.
+
+### Changed: blame columns unified into `$entry->blame`
+
+The four individual DB columns (`blame_user`, `blame_user_fqdn`, `blame_user_firewall`, `ip`)
+are replaced by a single `blame JSON` column. The **convenience accessors are unchanged**:
+
+```php
+$entry->username;      // blame JSON → username key
+$entry->userFqdn;      // blame JSON → user_fqdn key
+$entry->userFirewall;  // blame JSON → user_firewall key
+$entry->ip;            // blame JSON → ip key
+
+// New: access the full blame array
+$entry->blame;         // ['username' => ..., 'user_fqdn' => ..., 'user_firewall' => ..., 'ip' => ...]
+```
+
+For un-migrated v1 rows the individual columns are synthesised into a `blame` array automatically.
+
+### Changed: `getDiffs()` return value for schema v2 rows
+
+For entries written with `schema_version >= 2`, `getDiffs()` now returns the `changes` sub-array
+from the unified diffs envelope. Legacy v1 entries are returned as-is (unchanged behaviour).
+
+```php
+// schema_version = 1 (legacy): raw ['field' => ['old' => x, 'new' => y], ...] + @source stripped
+// schema_version >= 2: envelope['changes'] = ['field' => ['old' => x, 'new' => y], ...]
+$changes = $entry->getDiffs();
+```
+
+### New: `getDiffSource()` — entity metadata from the diffs envelope
+
+Returns the `source` block embedded in every v2 diffs envelope:
+
+```php
+$source = $entry->getDiffSource();
+// ['id' => '42', 'class' => 'App\Entity\Post', 'label' => 'My post', 'table' => 'post']
+// Returns null for schema_version = 1 entries.
+```
+
+### New: `getDiffTarget()` — target metadata for association entries
+
+Returns the `target` block for `associate`/`dissociate` entries (schema v2 only):
+
+```php
+$target = $entry->getDiffTarget();
+// ['id' => '7', 'class' => 'App\Entity\Tag', 'label' => 'PHP', 'table' => 'tag']
+// Returns null for non-association entries or schema_version = 1.
+```
+
+### New: `isSnapshot()` — entries recording an existing entity
+
+`audit:snapshot` (auditor-doctrine-provider 2.0) writes an `insert` entry per existing entity, flagged with
+`"snapshot": true` in the diffs envelope. `isSnapshot()` tells them from real insertions:
+
+```php
+if ('insert' === $entry->type && $entry->isSnapshot()) {
+    // state of the entity when auditing started, not its creation
+}
+// Always false for schema_version = 1 entries.
+```
+
+### New: `$entry->schemaVersion`
+
+```php
+$entry->schemaVersion;  // int: 1 (legacy) or 2 (current)
+```
+
+### Changed: `LifecycleEvent` payload keys
+
+| Key (4.x) | Key (5.0) | Notes |
+|---|---|---|
+| `transaction_hash` | `transaction_id` | ULID (CHAR 26) instead of SHA-1 (VARCHAR 40) |
+| `blame_user` | `blame` → `username` | Key of the `blame` JSON string |
+| `blame_user_fqdn` | `blame` → `user_fqdn` | Key of the `blame` JSON string |
+| `blame_user_firewall` | `blame` → `user_firewall` | Key of the `blame` JSON string |
+| `ip` | `blame` → `ip` | Key of the `blame` JSON string |
+| *(new)* | `schema_version` | Row format version — `2` for current |
+
+Providers implementing `persist(LifecycleEvent $event)` must update any code that reads the
+old flat keys from `$event->getPayload()`. `blame` (like `diffs` and `extra_data`) is a JSON string:
+`json_decode($payload['blame'] ?? 'null', true)['username'] ?? null`.
+
+### Migrating existing audit tables
+
+Existing audit tables must be migrated to schema v2 with `audit:schema:migrate` (Doctrine provider). The
+migration converts the existing entries, then drops the legacy columns: **there is no rollback**, back up the
+audit tables first, and stop writing audits while it runs (count 3 to 5 minutes per million audit rows).
+
+> [!IMPORTANT]
+> `audit:schema:update` refuses to run while any audit table still has the legacy v1 schema.
+> Run `audit:schema:migrate` first.
+
+```bash
+# Migrate DDL + convert transaction hashes + convert diffs in one pass
+bin/console audit:schema:migrate --force --convert-all
+
+# Then add the indexes of the v2 schema
+bin/console audit:schema:update --force
+```
+
+Follow the [auditor-doctrine-provider 2.0 upgrade guide](https://github.com/DamienHarper/auditor-doctrine-provider/blob/main/docs/upgrade/v2.md#-upgrade-steps)
+for the complete procedure: backup, rehearsal and duration estimate, order of the steps, options and
+troubleshooting.
+
+## New Features
+
+These additions are optional: code written for 4.x does not need them. They are documented in the
+[API reference](https://damienharper.github.io/auditor-docs/auditor/api.md).
+
+### Blame contexts (`$entry->via`)
+
+A blame context records *how* a change was made (an import, a console command, a Messenger message…) in the
+`via` key of the `blame` JSON, next to the user. No schema change: it is one more key of the `blame` column.
+
+```php
+use DH\Auditor\Blame\BlameContext;
+
+$auditor->getConfiguration()->getBlameContextStack()->run(
+    new BlameContext('import', 'Import batch #42', ['file' => 'products.csv']),
+    fn () => $entityManager->flush(),
+);
+
+$entry->via; // ['type' => 'import', 'label' => 'Import batch #42', 'data' => ['file' => 'products.csv']]
+```
+
+`Entry::toArray()` returns it as `blame_via`. See [Blame Context](https://damienharper.github.io/auditor-docs/auditor/configuration/blame-context.md).
+
+### Impersonator (`$entry->impersonator`)
+
+When the user provider returns a user with an impersonator (switch user), the `blame` JSON gets an `impersonator`
+key: `{"id", "username", "fqdn"}`. `$entry->impersonator` and `HistoryItem::$impersonator` return it (only its string
+values, null without impersonator), and `Entry::toArray()` exports it as `blame_impersonator_id`, `blame_impersonator`
+and `blame_impersonator_fqdn`.
+
+Entries written before keep the impersonator that the user provider may have appended to the username (such as
+`alice[impersonator admin]`, the format of auditor-bundle before 8.0), which is not parsed. To find them:
+
+```sql
+-- MySQL, MariaDB, SQLite
+SELECT * FROM post_audit WHERE JSON_EXTRACT(blame, '$.username') LIKE '%[impersonator %';
+-- PostgreSQL
+SELECT * FROM post_audit WHERE CAST(blame AS jsonb) ->> 'username' LIKE '%[impersonator %';
+```
+
+### Per-entity retention policy
+
+`#[Auditable]` takes an optional retention policy, applied by the providers that support pruning (the Doctrine
+provider's `audit:clean` command, and the scheduled retention of auditor-bundle):
+
+```php
+use DH\Auditor\Attribute\Auditable;
+
+#[Auditable(maxAge: 'P7Y')]          // keep 7 years of history
+class Payment {}
+
+#[Auditable(maxEntries: 10_000)]     // keep the 10,000 most recent entries
+class Session {}
+```
+
+`maxAge` is an ISO 8601 duration and `maxEntries` a positive integer; invalid values throw as soon as the attribute
+is read. The policy is exposed as a `DH\Auditor\Model\RetentionPolicy` (`Auditable::getRetentionPolicy()`).
+
+### Readable values in diffs: `#[DiffLabel]`
+
+`#[DiffLabel(resolver: …)]` on a property stores a human-readable label next to the raw value in the diff
+(`{"value": 2, "label": "Processing"}`). The resolver is a service implementing
+`DH\Auditor\Contract\DiffLabelResolverInterface`, called when the audit entry is written.
+
+### Values kept out of the audit: `#[Mask]`
+
+`#[Mask]` on a property records that the field changed without storing its values. The strategy is a
+`DH\Auditor\Masking\MaskStrategy`: `MaskStrategy::Hidden` (the default) stores `"***"`, `MaskStrategy::KeyedHash`
+stores an HMAC-SHA256 of the value keyed with the mask secret of the provider, so the entries of one value can be found
+without storing it. A null value stays null. Unlike `#[Ignore]`, the change still shows in the history. Like the other
+field attributes, it can be put on the class with a `field` argument. Providers mask the values through
+`DH\Auditor\Masking\Masker`.
+
+> [!WARNING]
+> Only the values of the field in the diffs are masked. A value written elsewhere is not: in particular the label of
+> the entity (its `__toString()` or a label resolver), recorded in the `source` of every entry. Do not build that label
+> from a masked field.
+
+### `#[Ignore]`, `#[DiffLabel]` and `#[Mask]` on the class
+
+These attributes can also be put on the class, repeated, with a `field` argument naming the field:
+`#[Ignore(field: 'password')]`, `#[DiffLabel(resolver: …, field: 'status')]`, `#[Mask(field: 'email')]`. This is the form for models that do
+not declare a property per column, such as Eloquent models. On a property, leave `field` out.
+
+### `Entry::toArray()`
+
+Returns an entry as a flat array (`id`, `schema_version`, `type`, `object_id`, `discriminator`, `transaction_id`,
+`diffs`, `blame_id`, `blame_user`, `blame_user_fqdn`, `blame_user_firewall`, `blame_impersonator_id`,
+`blame_impersonator`, `blame_impersonator_fqdn`, `ip`, `blame_via`, `extra_data`,
+`created_at` in ISO 8601), with the same keys for legacy and schema v2 entries. Export formats (NDJSON, JSON, CSV) are built on it.
+
+### JSON deep diffs: `isDeepDiff()` and `isDiffLeaf()`
+
+A change of a JSON field can be stored as a deep diff (a tree of the keys that changed) rather than as an
+`{old, new}` pair. `$entry->isDeepDiff($field)` tells which one `getDiffs()[$field]` holds, and
+`Entry::isDiffLeaf($node)` tells a leaf (`{old}`, `{new}` or `{old, new}`) from an intermediate node while walking
+the tree. Use them instead of testing the keys of the changeset.
+
+## Need Help?
+
+- [GitHub Issues](https://github.com/DamienHarper/auditor/issues)
+- [auditor-doctrine-provider documentation](https://github.com/DamienHarper/auditor-doctrine-provider)

@@ -1,6 +1,13 @@
+---
+title: "Multi-Database Setup"
+package: damienharper/auditor-eloquent-provider
+version: 1.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/multi-database
+source: https://github.com/DamienHarper/auditor-eloquent-provider/blob/main/docs/providers/eloquent/multi-database.md
+---
 # Multi-Database Setup
 
-> > **Store audit entries in a separate database**
+> **Store audit entries in a separate database**
 
 This guide explains how to configure the EloquentProvider to store audit entries in a dedicated database, separate from your application database.
 
@@ -171,6 +178,6 @@ For strict transactional consistency, keep auditing and storage on the same data
 
 ## Next Steps
 
-- 🛠️ [Schema Management](schema.md)
-- 🔍 [Querying Audits](../../querying/index.md)
-- ⚙️ [Configuration Reference](configuration.md)
+- 🛠️ [Schema Management](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/schema.md)
+- 🔍 [Querying Audits](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/querying.md)
+- ⚙️ [Configuration Reference](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/configuration.md)

@@ -1,6 +1,12 @@
+---
+title: "User Provider Configuration"
+description: "Record who made each change with a user provider callable returning a User or a custom UserInterface, and read the blamed user back from audit entries."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor/configuration/user-provider
+source: https://github.com/DamienHarper/auditor/blob/master/docs/configuration/user-provider.md
+---
 # User Provider Configuration
-
-> Record who made each change with a user provider callable returning a User or a custom UserInterface, and read the blamed user back from audit entries.
 
 > **Identify who made changes to audited entities**
 
@@ -201,7 +207,7 @@ A readonly property satisfies a `{ get; }` property of an interface.
 
 > [!TIP]
 > For API requests, consider identifying the API client rather than leaving the user empty. For CLI commands,
-> return `null` (no fake user) and record how the change was made with a [blame context](blame-context.md),
+> return `null` (no fake user) and record how the change was made with a [blame context](https://damienharper.github.io/auditor-docs/auditor/configuration/blame-context.md),
 > such as `new BlameContext('console', 'app:import-products')`.
 
 ```php
@@ -271,6 +277,6 @@ foreach ($audits as $entry) {
 
 ## Related
 
-- 🧭 [Blame Context](blame-context.md): record how a change was made, or blame another user for a unit of work
-- 🔐 [Security Provider Configuration](security-provider.md)
-- 🛡️ [Role Checker Configuration](role-checker.md)
+- 🧭 [Blame Context](https://damienharper.github.io/auditor-docs/auditor/configuration/blame-context.md): record how a change was made, or blame another user for a unit of work
+- 🔐 [Security Provider Configuration](https://damienharper.github.io/auditor-docs/auditor/configuration/security-provider.md)
+- 🛡️ [Role Checker Configuration](https://damienharper.github.io/auditor-docs/auditor/configuration/role-checker.md)

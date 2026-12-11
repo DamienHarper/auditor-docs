@@ -1,7 +1,11 @@
-# Introduction
-
-> Overview of auditor-bundle, the Symfony bundle that records Doctrine ORM entity changes in audit tables, with its features and version compatibility.
-
+---
+title: "auditor-bundle"
+description: "Overview of auditor-bundle, the Symfony bundle that records Doctrine ORM entity changes in audit tables, with its features and version compatibility."
+package: damienharper/auditor-bundle
+version: 8.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-bundle
+source: https://github.com/DamienHarper/auditor-bundle/blob/master/docs/index.md
+---
 # auditor-bundle
 
 > **Symfony integration for the auditor library**
@@ -90,12 +94,12 @@ flowchart TB
 
 ## 🚀 Quick Links
 
-- 📥 [Installation Guide](getting-started/installation.md)
-- ⚙️ [Configuration Reference](configuration/index.md)
-- 🔧 [Customization](customization/index.md)
-- 👁️ [Audit Viewer](viewer/index.md)
-- 🧪 [Testing](testing.md)
-- ⬆️ [Upgrade Guides](upgrade/index.md)
+- 📥 [Installation Guide](https://damienharper.github.io/auditor-docs/auditor-bundle/getting-started/installation.md)
+- ⚙️ [Configuration Reference](https://damienharper.github.io/auditor-docs/auditor-bundle/configuration.md)
+- 🔧 [Customization](https://damienharper.github.io/auditor-docs/auditor-bundle/customization.md)
+- 👁️ [Audit Viewer](https://damienharper.github.io/auditor-docs/auditor-bundle/viewer.md)
+- 🧪 [Testing](https://damienharper.github.io/auditor-docs/auditor-bundle/testing.md)
+- ⬆️ [Upgrade Guides](https://damienharper.github.io/auditor-docs/auditor-bundle/upgrade.md)
 
 ## 🔗 Related Projects
 

@@ -1,6 +1,12 @@
+---
+title: "Diff Label Resolvers"
+description: "Store readable labels next to raw values in audit diffs with #[DiffLabel] resolvers built by the Laravel container, and label the models written in the diffs."
+package: damienharper/auditor-laravel
+version: 1.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-laravel/customization/diff-label-resolvers
+source: https://github.com/DamienHarper/auditor-laravel/blob/main/docs/customization/diff-label-resolvers.md
+---
 # Diff Label Resolvers
-
-> Store readable labels next to raw values in audit diffs with #[DiffLabel] resolvers built by the Laravel container, and label the models written in the diffs.
 
 > **Display human-readable labels instead of raw IDs in audit diffs**
 
@@ -157,7 +163,7 @@ transaction (or right after the change in auto-commit mode).
 
 The `source` block of a diff (and the `target` block of an association) holds a label of the model: its string
 representation when its class defines `__toString()`, otherwise `App\Models\Invoice#42`. The
-[`entity_label_resolver`](../configuration/index.md#entity_label_resolver) option builds it yourself:
+[`entity_label_resolver`](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration.md#entity_label_resolver) option builds it yourself:
 
 ```php
 namespace App\Audit;
@@ -184,12 +190,12 @@ final class ModelLabel implements EntityLabelResolverInterface
   values out of it.
 - The target of a many-to-many entry is not loaded: its label stays `Class#key`.
 - Unlike the diff label resolvers, the class is built once, when the configuration is loaded, as for the other
-  [callable options](../configuration/index.md#-quick-reference). Prefer the name of an invokable class to a closure:
+  [callable options](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration.md#-quick-reference). Prefer the name of an invokable class to a closure:
   a closure in `config/auditor.php` prevents `php artisan config:cache`.
 
 ---
 
 ## 🚀 Next Steps
 
-- 🏷️ [Entity Attributes](../configuration/attributes.md): full attribute reference
-- 📦 [Extra Data](extra-data.md): attach request-level context to audit entries
+- 🏷️ [Entity Attributes](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration/attributes.md): full attribute reference
+- 📦 [Extra Data](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/extra-data.md): attach request-level context to audit entries

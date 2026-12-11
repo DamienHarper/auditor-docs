@@ -1,6 +1,12 @@
+---
+title: "Upgrade Guide"
+description: "Find the upgrade guide between auditor-bundle major versions, the supported versions and the audit table schema commands to run after an upgrade."
+package: damienharper/auditor-bundle
+version: 8.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-bundle/upgrade
+source: https://github.com/DamienHarper/auditor-bundle/blob/master/docs/upgrade/index.md
+---
 # Upgrade Guide
-
-> Find the upgrade guide between auditor-bundle major versions, the supported versions and the audit table schema commands to run after an upgrade.
 
 > **Navigate between major versions of auditor-bundle**
 
@@ -8,8 +14,8 @@ This section contains upgrade guides for major versions.
 
 ## 📚 Upgrade Guides
 
-- ⬆️ [Upgrading to 8.0](v8.md) - From 7.x to 8.0
-- ⬆️ [Upgrading to 7.0](v7.md) - From 6.x to 7.0
+- ⬆️ [Upgrading to 8.0](https://damienharper.github.io/auditor-docs/auditor-bundle/upgrade/v8.md) - From 7.x to 8.0
+- ⬆️ [Upgrading to 7.0](https://damienharper.github.io/auditor-docs/auditor-bundle/upgrade/v7.md) - From 6.x to 7.0
 
 ## 📋 Version Support
 
@@ -61,7 +67,7 @@ bin/console audit:schema:update --force
 > [!CAUTION]
 > `audit:schema:update` refuses to run if any audit table still has the legacy v1 schema. Run `audit:schema:migrate` first to preserve your data, then run `audit:schema:update`.
 > The migration drops the legacy columns and cannot be undone: back up the audit tables, stop writing audits
-> while it runs, and follow the [8.0 upgrade steps](v8.md#-upgrade-steps) in their order.
+> while it runs, and follow the [8.0 upgrade steps](https://damienharper.github.io/auditor-docs/auditor-bundle/upgrade/v8.md#-upgrade-steps) in their order.
 
 ```bash
 # Migrate legacy audit tables to v2 (converts the existing entries, then drops the legacy columns)

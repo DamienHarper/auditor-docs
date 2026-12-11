@@ -1,11 +1,17 @@
+---
+title: "Performance"
+description: "Measured cost of auditing a Doctrine flush in 1.x and 2.0, with and without batch INSERT, on SQLite, MySQL and PostgreSQL, and duration of the v2 migration."
+package: damienharper/auditor-doctrine-provider
+version: 2.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/performance
+source: https://github.com/DamienHarper/auditor-doctrine-provider/blob/main/docs/providers/doctrine/performance.md
+---
 # Performance
-
-> Measured cost of auditing a Doctrine flush in 1.x and 2.0, with and without batch INSERT, on SQLite, MySQL and PostgreSQL, and duration of the v2 migration.
 
 > **Cost of auditing a flush, and duration of the schema v2 migration**
 
 This page gives measured figures for the flush pipeline of the provider (audit entries built in `onFlush` and written
-before the `COMMIT`), comparing the latest 1.x release with 2.0, with and without [batch INSERT](configuration.md#-batch-insert),
+before the `COMMIT`), comparing the latest 1.x release with 2.0, with and without [batch INSERT](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/configuration.md#-batch-insert),
 and the duration of `audit:schema:migrate` on a large schema v1 table. They come from one machine: use them as orders
 of magnitude and to compare configurations, and measure your own workload before relying on a precise figure.
 
@@ -313,7 +319,7 @@ Mode in milliseconds, rstdev in parentheses, and change against 1.2.1 (negative 
 
 ## 🗄️ Schema v2 migration
 
-The migration of a schema v1 audit table (see [Upgrading to 2.0](../../upgrade/v2.md)) was timed on a table of
+The migration of a schema v1 audit table (see [Upgrading to 2.0](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/upgrade/v2.md)) was timed on a table of
 **1,000,000 rows** written by 1.2.1, with `audit:schema:migrate --force --convert-all` (2.0-dev, `main` at
 `e081182`), on the machine and database servers described above.
 
@@ -402,5 +408,5 @@ Both runs left the same rows, transactions (125,904 ULIDs across the tables), di
 
 ## Next Steps
 
-- ⚙️ [Configuration](configuration.md) — `batch_size` and the other options
-- 🚀 [Upgrading to 2.0](../../upgrade/v2.md) — migrating the audit tables
+- ⚙️ [Configuration](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/configuration.md) — `batch_size` and the other options
+- 🚀 [Upgrading to 2.0](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/upgrade/v2.md) — migrating the audit tables

@@ -1,6 +1,12 @@
+---
+title: "Multi-Database Setup"
+description: "Store Doctrine audit entries in a separate database with one or more StorageServices and a storage_mapper, and how rollbacks are handled across connections."
+package: damienharper/auditor-doctrine-provider
+version: 2.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/multi-database
+source: https://github.com/DamienHarper/auditor-doctrine-provider/blob/main/docs/providers/doctrine/multi-database.md
+---
 # Multi-Database Setup
-
-> Store Doctrine audit entries in a separate database with one or more StorageServices and a storage_mapper, and how rollbacks are handled across connections.
 
 > **Store audit entries in a separate database**
 
@@ -38,7 +44,7 @@ Set up two EntityManagers: one for your application, one for the audit database.
 
 > [!IMPORTANT]
 > The connection of the application EntityManager (the auditing one) must be created with the `AuditorMiddleware`
-> (see the [Quick Start](../../getting-started/quick-start.md)): the audit entries are written when its transaction
+> (see the [Quick Start](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/getting-started/quick-start.md)): the audit entries are written when its transaction
 > is committed.
 
 ### Step 2: Configure the Provider
@@ -171,6 +177,6 @@ For strict transactional consistency, keep auditing and storage on the same Enti
 
 ## Next Steps
 
-- 🛠️ [Schema Management](schema.md)
-- 🔍 [Querying Audits](../../querying/index.md)
-- ⚙️ [Configuration Reference](configuration.md)
+- 🛠️ [Schema Management](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/schema.md)
+- 🔍 [Querying Audits](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying.md)
+- ⚙️ [Configuration Reference](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/configuration.md)

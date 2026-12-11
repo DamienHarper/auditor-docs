@@ -1,6 +1,12 @@
+---
+title: "API Reference"
+description: "API reference of the auditor core: Auditor, Configuration, Entry, attributes, masking, history classes, LifecycleEvent, provider interfaces and exceptions."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor/api
+source: https://github.com/DamienHarper/auditor/blob/master/docs/api/index.md
+---
 # API Reference
-
-> API reference of the auditor core: Auditor, Configuration, Entry, attributes, masking, history classes, LifecycleEvent, provider interfaces and exceptions.
 
 > **Complete API documentation for all public classes and interfaces**
 
@@ -92,7 +98,7 @@ final class Configuration
 ### BlameContext and BlameContextStack
 
 The context a change is made in, written in the `via` key of the `blame` JSON. See
-[Blame Context](../configuration/blame-context.md).
+[Blame Context](https://damienharper.github.io/auditor-docs/auditor/configuration/blame-context.md).
 
 ```php
 namespace DH\Auditor\Blame;
@@ -160,7 +166,7 @@ interface ConfigurationInterface
 
 ### AuditReaderInterface
 
-Provider-agnostic read contract, implemented by the provider readers (see [Querying](../querying/index.md)).
+Provider-agnostic read contract, implemented by the provider readers (see [Querying](https://damienharper.github.io/auditor-docs/auditor/querying.md)).
 
 ```php
 namespace DH\Auditor\Reader;
@@ -188,7 +194,7 @@ final readonly class EntryPage
 > [!WARNING]
 > All DoctrineProvider classes (`DoctrineProvider`, `Configuration`, `Reader`, `Query`, filters,
 > `SchemaManager`, `AuditingService`, `StorageService`) were **removed** from auditor core in v5.0.
-> See the [auditor-doctrine-provider](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider)
+> See the [auditor-doctrine-provider](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider.md)
 > documentation for the current API reference.
 
 ## 📦 Models
@@ -360,7 +366,7 @@ final readonly class AuditRoot
 }
 ```
 
-Indexes the audit entries of the entity under a root entity. See [Histories](../history.md).
+Indexes the audit entries of the entity under a root entity. See [Histories](https://damienharper.github.io/auditor-docs/auditor/history.md).
 
 ### DiffLabel
 
@@ -601,7 +607,7 @@ enum BlameOrigin: string
 }
 ```
 
-See [Histories](../history.md).
+See [Histories](https://damienharper.github.io/auditor-docs/auditor/history.md).
 
 ## 📣 Events
 
@@ -636,6 +642,6 @@ final class ProviderException extends \Exception {}
 
 ## Next Steps
 
-- 🚀 [Getting Started Guide](../getting-started/quick-start.md)
-- 🗄️ [DoctrineProvider](../providers/doctrine/index.md)
-- 🔍 [Querying Audits](../querying/index.md)
+- 🚀 [Getting Started Guide](https://damienharper.github.io/auditor-docs/auditor/getting-started/quick-start.md)
+- 🗄️ [DoctrineProvider](https://damienharper.github.io/auditor-docs/auditor/providers/doctrine.md)
+- 🔍 [Querying Audits](https://damienharper.github.io/auditor-docs/auditor/querying.md)

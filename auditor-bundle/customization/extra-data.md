@@ -1,6 +1,12 @@
+---
+title: "Extra Data"
+description: "Attach extra data to audit entries in Symfony with the extra_data_provider option or a LifecycleEvent listener, then read and filter it with JsonFilter."
+package: damienharper/auditor-bundle
+version: 8.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-bundle/customization/extra-data
+source: https://github.com/DamienHarper/auditor-bundle/blob/master/docs/customization/extra-data.md
+---
 # Extra Data
-
-> Attach extra data to audit entries in Symfony with the extra_data_provider option or a LifecycleEvent listener, then read and filter it with JsonFilter.
 
 > **Store additional contextual information in audit entries**
 

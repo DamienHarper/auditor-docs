@@ -1,6 +1,13 @@
+---
+title: "EloquentProvider Configuration"
+package: damienharper/auditor-eloquent-provider
+version: 1.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/configuration
+source: https://github.com/DamienHarper/auditor-eloquent-provider/blob/main/docs/providers/eloquent/configuration.md
+---
 # EloquentProvider Configuration
 
-> > **All configuration options for the EloquentProvider**
+> **All configuration options for the EloquentProvider**
 
 This page covers all configuration options for the EloquentProvider.
 
@@ -45,8 +52,8 @@ $configuration = new Configuration([
 | `skip_disabled_entities` | `bool`    | `false`    | No audit table for models disabled by their configuration (see below) |
 | `ignored_columns_resolver` | `callable\|null` | `null` | Returns the attributes to ignore for a given model (see below) |
 | `entity_label_resolver` | `callable\|null` | `null` | Builds the label of a model written in the diffs (see below) |
-| `root_resolver` | `callable\|null` | `null` | Returns extra audit roots of a model (see [`#[AuditRoot]`](attributes.md#-auditroot)) |
-| `read_scope`    | `callable\|null` | `null` | Applied to every query the reader creates, to restrict what can be read (see [Read scope](../../querying/index.md#-read-scope)) |
+| `root_resolver` | `callable\|null` | `null` | Returns extra audit roots of a model (see [`#[AuditRoot]`](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/attributes.md#-auditroot)) |
+| `read_scope`    | `callable\|null` | `null` | Applied to every query the reader creates, to restrict what can be read (see [Read scope](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/querying.md#-read-scope)) |
 | `batch_size`     | `int`             | `0`        | Write the entries of a transaction with multi-row `INSERT` statements (see below) |
 | `compression`    | `bool`            | `false`    | Store `diffs`/`extra_data` compressed (MariaDB, see below) |
 
@@ -128,7 +135,7 @@ $configuration = new Configuration([
 - `null` or no `audited_columns` (the default) audits every attribute; `[]` audits no attribute, so only inserts and
   removals are recorded (with empty diffs, or the allowlisted attributes with `full_snapshot_on_remove`).
 - The key of the model appears in the diffs only when it is listed (a generated key is otherwise left out of an
-  insert, see [Schema](schema.md)). Every entry still records the key (`object_id` and the diff `source`).
+  insert, see [Schema](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/schema.md)). Every entry still records the key (`object_id` and the diff `source`).
 - An allowlist cannot audit an ignored attribute: global and per-model `ignored_columns`, `#[Ignore]` and the
   `ignored_columns_resolver` always win (see [Which columns are audited](#which-columns-are-audited)).
 - There is no attribute for it: the allowlist only exists in the configuration.
@@ -220,10 +227,10 @@ $configuration = new Configuration([
 | `ignored_columns` | `array`    | `[]`    | Columns to ignore for this model             |
 | `audited_columns` | `array\|null` | `null` | Only audit these columns (see [Audited Columns](#audited-columns-allowlist)) |
 | `roles`           | `array`    | `null`  | View permissions (`['view' => ['ROLE_X']]`)  |
-| `masks`           | `array`    | `[]`    | Masked fields, `field => 'hidden'\|'keyed_hash'` (see [`#[Mask]`](attributes.md#-mask)) |
-| `roots`           | `array`    | `[]`    | Audit root paths, such as `['post', 'post.author']` (see [`#[AuditRoot]`](attributes.md#-auditroot)) |
-| `diff_label_resolvers` | `array` | `[]`  | Label resolvers, `field => resolver FQCN` (see [`#[DiffLabel]`](attributes.md#-difflabel)) |
-| `max_age`         | `string\|null` | `null` | Retention: entries older than this ISO 8601 duration are deleted (see [Retention](schema.md#-retention-snapshots-and-export)) |
+| `masks`           | `array`    | `[]`    | Masked fields, `field => 'hidden'\|'keyed_hash'` (see [`#[Mask]`](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/attributes.md#-mask)) |
+| `roots`           | `array`    | `[]`    | Audit root paths, such as `['post', 'post.author']` (see [`#[AuditRoot]`](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/attributes.md#-auditroot)) |
+| `diff_label_resolvers` | `array` | `[]`  | Label resolvers, `field => resolver FQCN` (see [`#[DiffLabel]`](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/attributes.md#-difflabel)) |
+| `max_age`         | `string\|null` | `null` | Retention: entries older than this ISO 8601 duration are deleted (see [Retention](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/schema.md#-retention-snapshots-and-export)) |
 | `max_entries`     | `int\|null` | `null` | Retention: only the N most recent entries are kept |
 
 ## 👁️ Viewer Configuration
@@ -395,7 +402,7 @@ the commit" below).
   its audit entries fail to be written, and when the audit entries are stored on another connection than the audited
   changes, the statements written by an early flush are committed on their own.
 - **Outside of a commit**: `EloquentProvider::persist()` called directly still writes the audit entry immediately.
-- The rows of the audit root index (see [`#[AuditRoot]`](attributes.md#-auditroot)) are buffered with the entries, and
+- The rows of the audit root index (see [`#[AuditRoot]`](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/attributes.md#-auditroot)) are buffered with the entries, and
   count in `batch_size`: an entry with two roots is three rows.
 
 ## 🗜️ Compression
@@ -432,7 +439,7 @@ version, so a `mysql` connection to a MariaDB server counts.
 When using multiple storage connections, the storage mapper determines where to store audits for each model.
 
 > [!NOTE]
-> See [Multi-Database Configuration](multi-database.md) for detailed information.
+> See [Multi-Database Configuration](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/multi-database.md) for detailed information.
 
 ```php
 $configuration = new Configuration([
@@ -609,6 +616,6 @@ $configuration = new Configuration([
 
 ## Next Steps
 
-- 🏷️ [Attributes Reference](attributes.md)
-- 🗄️ [Multi-Database Setup](multi-database.md)
-- 🛠️ [Schema Management](schema.md)
+- 🏷️ [Attributes Reference](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/attributes.md)
+- 🗄️ [Multi-Database Setup](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/multi-database.md)
+- 🛠️ [Schema Management](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/schema.md)

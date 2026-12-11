@@ -1,6 +1,12 @@
+---
+title: "Extra Data"
+description: "Attach extra data to audit log entries with the extra_data_provider callable or a LifecycleEvent listener, then read it back as a decoded array from Entry."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor/extra-data
+source: https://github.com/DamienHarper/auditor/blob/master/docs/extra-data.md
+---
 # Extra Data
-
-> Attach extra data to audit log entries with the extra_data_provider callable or a LifecycleEvent listener, then read it back as a decoded array from Entry.
 
 The `extra_data` column allows you to store arbitrary supplementary information alongside each audit entry. This is useful for capturing contextual data that isn't part of the entity's fields, such as department, role, request metadata, or any business-specific information.
 
@@ -194,7 +200,7 @@ public function __invoke(LifecycleEvent $event): void
 
 > [!NOTE]
 > Reading and filtering audit entries (including by `extra_data` content) is **provider-specific**.
-> For DoctrineProvider, see [Extra Data — Filtering](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/extra-data#filtering-by-extra-data).
+> For DoctrineProvider, see [Extra Data — Filtering](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/extra-data.md#filtering-by-extra-data).
 
 The `Entry` model provides access to `extra_data` via the `extraData` property or the `getExtraData()` method:
 
@@ -264,6 +270,7 @@ php bin/console audit:schema:update --force
 >
 > If you need to perform write operations based on audit data, defer them (e.g., using a Symfony Messenger message).
 
+
 ### JSON Encoding
 
 > [!WARNING]
@@ -291,4 +298,4 @@ php bin/console audit:schema:update --force
 
 ## Next Steps
 
-- [Upgrade Guide](upgrade/v5.md)
+- [Upgrade Guide](https://damienharper.github.io/auditor-docs/auditor/upgrade/v5.md)

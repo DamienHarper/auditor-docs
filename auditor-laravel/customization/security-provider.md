@@ -1,6 +1,13 @@
+---
+title: "Security Provider"
+package: damienharper/auditor-laravel
+version: 1.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-laravel/customization/security-provider
+source: https://github.com/DamienHarper/auditor-laravel/blob/main/docs/customization/security-provider.md
+---
 # Security Provider
 
-> > **Customize how the client IP and the guard are recorded in audit entries**
+> **Customize how the client IP and the guard are recorded in audit entries**
 
 A security provider returns the client IP and the context name of the change, stored as `ip` and `user_firewall` in
 the `blame` column.
@@ -44,7 +51,7 @@ that is how the provider tells them apart.
 
 ## 🙈 Anonymizing the IP
 
-With [`anonymize_ip`](../configuration/index.md#anonymize_ip) (`AUDITOR_ANONYMIZE_IP=true`), the IP returned by the
+With [`anonymize_ip`](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration.md#anonymize_ip) (`AUDITOR_ANONYMIZE_IP=true`), the IP returned by the
 security provider, the built-in one or a custom one, is stored through Symfony's `IpUtils::anonymize()`:
 `192.168.1.42` is stored as `192.168.1.0`, and the last 8 bytes of an IPv6 are zeroed. A custom provider has nothing
 to do for it.
@@ -91,5 +98,5 @@ Register it in `config/auditor.php`, as a callable or the name of an invokable c
 
 ## 🚀 Next Steps
 
-- 👤 [User Provider](user-provider.md) - Custom user identification
-- 🛡️ [Role Checker](role-checker.md) - Custom access control
+- 👤 [User Provider](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/user-provider.md) - Custom user identification
+- 🛡️ [Role Checker](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/role-checker.md) - Custom access control

@@ -1,6 +1,12 @@
+---
+title: "Services"
+description: "Register AuditingService and StorageService on the DoctrineProvider, attach its Doctrine listeners yourself, and reset it in long-running Messenger workers."
+package: damienharper/auditor-doctrine-provider
+version: 2.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/services
+source: https://github.com/DamienHarper/auditor-doctrine-provider/blob/main/docs/providers/doctrine/services.md
+---
 # Services
-
-> Register AuditingService and StorageService on the DoctrineProvider, attach its Doctrine listeners yourself, and reset it in long-running Messenger workers.
 
 > **AuditingService and StorageService — the building blocks of the DoctrineProvider**
 
@@ -142,7 +148,7 @@ $provider->registerStorageService(
 ```
 
 > [!NOTE]
-> See [Multi-Database](multi-database.md) for a complete guide including the `storage_mapper` callback.
+> See [Multi-Database](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/multi-database.md) for a complete guide including the `storage_mapper` callback.
 
 ## 🔎 Retrieving Services
 
@@ -193,6 +199,6 @@ services:
 
 ## Next Steps
 
-- 🗄️ [Multi-Database Setup](multi-database.md)
-- 🛠️ [Schema Management](schema.md)
-- ⚙️ [Configuration Reference](configuration.md)
+- 🗄️ [Multi-Database Setup](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/multi-database.md)
+- 🛠️ [Schema Management](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/schema.md)
+- ⚙️ [Configuration Reference](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/configuration.md)

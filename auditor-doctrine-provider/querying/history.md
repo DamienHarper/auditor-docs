@@ -1,11 +1,17 @@
+---
+title: "Histories"
+description: "Read the history of a business object across audit tables with #[AuditRoot], the audit_root index and createRootQuery(), and the last change of each field."
+package: damienharper/auditor-doctrine-provider
+version: 2.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying/history
+source: https://github.com/DamienHarper/auditor-doctrine-provider/blob/main/docs/querying/history.md
+---
 # Histories
-
-> Read the history of a business object across audit tables with #[AuditRoot], the audit_root index and createRootQuery(), and the last change of each field.
 
 > **Read the history of a business object across several audit tables, and the last change of each field**
 
 The building blocks (`#[AuditRoot]`, `HistoryGrouper`, `ChangeExtractor`, `BlameOrigin`) are described in the
-[auditor documentation](https://damienharper.github.io/auditor-docs/auditor/history). This page covers what the
+[auditor documentation](https://damienharper.github.io/auditor-docs/auditor/history.md). This page covers what the
 Doctrine provider adds: the audit root index, the history of a root, and field-level queries.
 
 ## 🌳 Declaring roots
@@ -209,6 +215,6 @@ during the flush and must not flush: an exception it throws aborts the flush and
 
 ## Related
 
-- [Querying](index.md)
-- [Filters](filters.md)
-- [Configuration](../providers/doctrine/configuration.md)
+- [Querying](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying.md)
+- [Filters](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying/filters.md)
+- [Configuration](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/configuration.md)

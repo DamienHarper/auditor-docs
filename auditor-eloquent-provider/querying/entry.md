@@ -1,6 +1,13 @@
+---
+title: "Entry Reference"
+package: damienharper/auditor-eloquent-provider
+version: 1.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/querying/entry
+source: https://github.com/DamienHarper/auditor-eloquent-provider/blob/main/docs/querying/entry.md
+---
 # Entry Reference
 
-> > **The audit log entry model**
+> **The audit log entry model**
 
 An `Entry` object represents a single audit log record. It is returned by `Query::execute()` and is part of the `damienharper/auditor` core library.
 
@@ -172,6 +179,6 @@ foreach ($entries as $entry) {
 
 ## Related
 
-- 🔍 [Querying Audits](index.md)
-- 🔧 [Filters Reference](filters.md)
-- 💡 [Extra Data](../extra-data.md)
+- 🔍 [Querying Audits](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/querying.md)
+- 🔧 [Filters Reference](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/querying/filters.md)
+- 💡 [Extra Data](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/extra-data.md)

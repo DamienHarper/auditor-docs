@@ -1,6 +1,12 @@
+---
+title: "Querying Audits"
+description: "Query Doctrine audit entries with the Reader and Query APIs: createQuery() options, pagination by entries or by transactions, entries of a transaction, filters and access control."
+package: damienharper/auditor-doctrine-provider
+version: 2.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying
+source: https://github.com/DamienHarper/auditor-doctrine-provider/blob/main/docs/querying/index.md
+---
 # Querying Audits
-
-> Query Doctrine audit entries with the Reader and Query APIs: createQuery() options, pagination by entries or by transactions, entries of a transaction, filters and access control.
 
 > **Read and query audit entries with the Reader and Query APIs**
 
@@ -61,8 +67,8 @@ $query = $reader->createQuery(App\Entity\Post::class, [
 | `blame_id`         | `int\|string\|array`    | `null`  | Filter by user ID(s) who made changes     |
 | `user_id`          | `int\|string\|array`    | `null`  | Alias for `blame_id`                      |
 | `transaction_id`   | `string\|array`         | `null`  | Filter by transaction ID(s) (ULID)        |
-| `changed_field`    | `string\|list<string>`  | `null`  | Entries whose diff touches this field, or one of these fields (see [ChangedFieldFilter](filters.md#-changedfieldfilter)) |
-| `blame_origin`     | `string\|BlameOrigin\|array` | `null` | Entries made from these origins (see [BlameOriginFilter](filters.md#-blameoriginfilter)) |
+| `changed_field`    | `string\|list<string>`  | `null`  | Entries whose diff touches this field, or one of these fields (see [ChangedFieldFilter](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying/filters.md#-changedfieldfilter)) |
+| `blame_origin`     | `string\|BlameOrigin\|array` | `null` | Entries made from these origins (see [BlameOriginFilter](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying/filters.md#-blameoriginfilter)) |
 | `page`             | `int\|null`             | `1`     | Page number (1-based)                     |
 | `page_size`        | `int\|null`             | `50`    | Number of entries per page                |
 | `strict`           | `bool`                  | `true`  | With single table inheritance, keep only the entries of the queried class (filter on the discriminator) |
@@ -292,7 +298,7 @@ $query->addFilter(new DateRangeFilter(
 $entries = $query->execute();
 ```
 
-See [Filters Reference](filters.md) for all available filters.
+See [Filters Reference](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying/filters.md) for all available filters.
 
 ## 📦 Working with Entries
 
@@ -318,7 +324,7 @@ foreach ($entries as $entry) {
 > `$entry->extraData` is **already decoded**: it returns `?array`, not a JSON string. Do not call `json_decode()`
 > on it. Read the diffs with `$entry->getDiffs()`.
 
-See [Entry Reference](entry.md) for a complete description.
+See [Entry Reference](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying/entry.md) for a complete description.
 
 ## 🔐 Access Control
 
@@ -338,7 +344,7 @@ try {
 
 ## Next Steps
 
-- 🔧 [Filters Reference](filters.md)
-- 🌳 [Histories](history.md): the history of a root across tables, last change of each field
-- 📦 [Entry Reference](entry.md)
-- 💡 [Extra Data](../extra-data.md)
+- 🔧 [Filters Reference](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying/filters.md)
+- 🌳 [Histories](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying/history.md): the history of a root across tables, last change of each field
+- 📦 [Entry Reference](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying/entry.md)
+- 💡 [Extra Data](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/extra-data.md)

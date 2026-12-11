@@ -1,6 +1,12 @@
+---
+title: "Common mistakes"
+description: "Frequent mistakes when using auditor 5.x: where the Doctrine provider lives, decoding audit entries, LifecycleEvent payload keys, renamed fields and masked values."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor/common-mistakes
+source: https://github.com/DamienHarper/auditor/blob/master/docs/common-mistakes.md
+---
 # Common mistakes
-
-> Frequent mistakes when using auditor 5.x: where the Doctrine provider lives, decoding audit entries, LifecycleEvent payload keys, renamed fields and masked values.
 
 > **Pitfalls met when writing code against auditor 5.x, and the correct form**
 
@@ -8,13 +14,13 @@
 
 Since auditor 5.0, `damienharper/auditor` contains no Doctrine code. `DH\Auditor\Provider\Doctrine\…`
 classes come from `damienharper/auditor-doctrine-provider`; Symfony applications install
-`damienharper/auditor-bundle`, which requires it. See [Which packages do I need?](getting-started/which-packages.md).
+`damienharper/auditor-bundle`, which requires it. See [Which packages do I need?](https://damienharper.github.io/auditor-docs/auditor/getting-started/which-packages.md).
 
 ## Mixing major versions
 
 `auditor-bundle` 8.x goes with auditor 5.x and `auditor-doctrine-provider` 2.x; `auditor-bundle` 7.x
 with auditor 4.x and `auditor-doctrine-provider` 1.x. Code written for one line does not run on the
-other: the audit table format and several entry fields changed in 5.0 ([upgrade guide](upgrade/v5.md)).
+other: the audit table format and several entry fields changed in 5.0 ([upgrade guide](https://damienharper.github.io/auditor-docs/auditor/upgrade/v5.md)).
 
 ## Decoding `extraData` twice
 
@@ -80,4 +86,4 @@ label resolver) is stored in clear in every entry, so never build it from a mask
 
 `dh_doctrine_audit`, `DH\DoctrineAuditBundle\…` and annotations such as
 `DH\DoctrineAuditBundle\Annotation\Auditable` belong to the former DoctrineAuditBundle. See
-[Coming from DoctrineAuditBundle](getting-started/coming-from-doctrine-audit-bundle.md).
+[Coming from DoctrineAuditBundle](https://damienharper.github.io/auditor-docs/auditor/getting-started/coming-from-doctrine-audit-bundle.md).

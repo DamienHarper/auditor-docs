@@ -1,6 +1,12 @@
+---
+title: "Schema Management"
+description: "Audit table structure, diffs format and writing audit rows yourself; create and update audit tables with SchemaManager and the audit:schema:update, audit:schema:migrate, audit:clean, audit:export and audit:snapshot commands."
+package: damienharper/auditor-doctrine-provider
+version: 2.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/schema
+source: https://github.com/DamienHarper/auditor-doctrine-provider/blob/main/docs/providers/doctrine/schema.md
+---
 # Schema Management
-
-> Audit table structure, diffs format and writing audit rows yourself; create and update audit tables with SchemaManager and the audit:schema:update, audit:schema:migrate, audit:clean, audit:export and audit:snapshot commands.
 
 > **Create and manage audit tables in your database**
 
@@ -95,7 +101,7 @@ All entry types share a unified JSON envelope:
 
 ### Legacy Diffs Format (schema version 1)
 
-Entries written by earlier versions of the provider carry `schema_version = 1`. The `Entry` model reads them transparently — see [Entry Reference](../../querying/entry.md).
+Entries written by earlier versions of the provider carry `schema_version = 1`. The `Entry` model reads them transparently — see [Entry Reference](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying/entry.md).
 
 ### Writing audit rows yourself
 
@@ -118,7 +124,7 @@ any error:
   `INSERT`.
 - Rows written by hand go around the `LifecycleEvent` listeners of the application (extra data, rewriting of the
   diffs): apply their effect yourself.
-- Rows of entities that declare an [`#[AuditRoot]`](../../querying/history.md) are not indexed in `audit_root`: run
+- Rows of entities that declare an [`#[AuditRoot]`](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying/history.md) are not indexed in `audit_root`: run
   [`audit:roots:rebuild`](#auditrootsrebuild) after the import, or they are missing from the histories.
 
 ## 🛠️ Using SchemaManager
@@ -183,7 +189,7 @@ php bin/console audit:schema:migrate --force --convert-all --limit=10000
 > The migration drops the legacy columns and cannot be undone: back up the audit tables first. `transaction_hash` is
 > only dropped once converted (`--convert-transaction-hash` or `--convert-all`), or with `--drop-transaction-hash`,
 > which drops it without converting it: legacy rows then lose their transaction grouping. Follow the
-> [upgrade guide](../../upgrade/v2.md#-upgrade-steps) for the complete procedure.
+> [upgrade guide](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/upgrade/v2.md#-upgrade-steps) for the complete procedure.
 
 > [!NOTE]
 > Use `audit:schema:migrate` when upgrading an existing installation. New installations created
@@ -217,7 +223,7 @@ php bin/console audit:clean -i App\\Entity\\Log
 
 Entities with a retention policy (`#[Auditable(maxAge: …, maxEntries: …)]`, or the `max_age` / `max_entries` entity
 options) apply it: `maxAge` replaces the global cutoff, and `maxEntries` also deletes everything but the N most recent
-entries. See [Retention Policy](attributes.md#retention-policy).
+entries. See [Retention Policy](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/attributes.md#retention-policy).
 
 #### `audit:export`
 
@@ -267,7 +273,7 @@ php bin/console audit:roots:rebuild --entity='App\Entity\Comment' --dry-run
 
 Only missing rows are written and no row is deleted, so the command can be run again and rows written by hand are
 kept. See
-[Histories](../../querying/history.md#rebuilding-the-index).
+[Histories](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying/history.md#rebuilding-the-index).
 
 #### `audit:snapshot`
 
@@ -428,7 +434,7 @@ When you add `#[Auditable]` to a new entity and add it to the configuration:
 
 - Native `JSON` column type is used for `diffs`, `extra_data`, and `blame`
 - InnoDB engine is recommended for transactional integrity
-- InnoDB does not compress anything by default. On **MariaDB**, enable the [`compression`](configuration.md#-compression)
+- InnoDB does not compress anything by default. On **MariaDB**, enable the [`compression`](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/configuration.md#-compression)
   option to store `diffs` and `extra_data` as compressed columns (`JSON COMPRESSED`).
 - **MySQL** has no column compression, so the `compression` option has no effect there. If disk space matters more
   than speed, InnoDB page compression can be enabled manually on audit tables (requires `innodb_file_per_table` and a
@@ -466,6 +472,6 @@ When you add `#[Auditable]` to a new entity and add it to the configuration:
 
 ## Next Steps
 
-- 🔍 [Querying Audits](../../querying/index.md)
-- 🗄️ [Multi-Database Setup](multi-database.md)
-- 💡 [Extra Data](../../extra-data.md)
+- 🔍 [Querying Audits](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying.md)
+- 🗄️ [Multi-Database Setup](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/multi-database.md)
+- 💡 [Extra Data](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/extra-data.md)

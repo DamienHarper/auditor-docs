@@ -1,12 +1,18 @@
+---
+title: "Console Commands"
+description: "Reference of the audit console commands shipped by auditor-doctrine-provider: schema update and migration, cleaning, snapshots, export and root indexing."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor/commands
+source: https://github.com/DamienHarper/auditor/blob/master/docs/commands/index.md
+---
 # Console Commands
-
-> Reference of the audit console commands shipped by auditor-doctrine-provider: schema update and migration, cleaning, snapshots, export and root indexing.
 
 > **Manage audit data via the command line**
 
 > [!NOTE]
-> These commands are provided by **[auditor-doctrine-provider](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider)** (not auditor core).
-> For programmatic usage and standalone registration, see [Schema Management](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/schema).
+> These commands are provided by **[auditor-doctrine-provider](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider.md)** (not auditor core).
+> For programmatic usage and standalone registration, see [Schema Management](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/schema.md).
 
 When using auditor-bundle or the standalone `auditor-doctrine-provider`, these console commands are available:
 
@@ -387,8 +393,8 @@ migrating audit tables to schema v2. Only missing index rows are written, so the
 php bin/console audit:roots:rebuild [--entity=FQCN ...] [--dry-run]
 ```
 
-See [Histories](../history.md) and the
-[Doctrine provider history page](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying/history#rebuilding-the-index).
+See [Histories](https://damienharper.github.io/auditor-docs/auditor/history.md) and the
+[Doctrine provider history page](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying/history.md#rebuilding-the-index).
 
 ---
 

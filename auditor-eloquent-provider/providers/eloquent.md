@@ -1,6 +1,13 @@
+---
+title: "EloquentProvider"
+package: damienharper/auditor-eloquent-provider
+version: 1.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent
+source: https://github.com/DamienHarper/auditor-eloquent-provider/blob/main/docs/providers/eloquent/index.md
+---
 # EloquentProvider
 
-> > **The Eloquent ORM provider for the auditor library**
+> **The Eloquent ORM provider for the auditor library**
 
 The `EloquentProvider` enables auditing for Eloquent models. It hooks into Eloquent's model event system to detect changes and persist them as audit entries.
 
@@ -43,7 +50,7 @@ For each audited model, a corresponding audit table is created:
 | `blame`          | `json`        | Username, user class, firewall, IP, impersonator, `via`  |
 | `created_at`     | `datetime(6)` | When the audit was created                               |
 
-See [Schema Management](schema.md) for the details and the audit root index.
+See [Schema Management](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/schema.md) for the details and the audit root index.
 
 ### Action Types
 
@@ -65,7 +72,7 @@ See [Schema Management](schema.md) for the details and the audit root index.
 - **Outside a transaction** (auto-commit), the audit entry is written right after the save, in a statement of its own:
   if it fails, the change is already written. Wrap the changes in a transaction when both must succeed or fail
   together.
-- When the audit entries are stored on another connection (see [Multi-Database](multi-database.md)), they are written
+- When the audit entries are stored on another connection (see [Multi-Database](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/multi-database.md)), they are written
   before the `COMMIT` of the audited connection, but outside its transaction.
 - **Test transactions**: Laravel's `RefreshDatabase` and `DatabaseTransactions` traits wrap each test in a transaction
   that is never committed. The provider treats it like the database itself, as Laravel's after-commit callbacks do: a
@@ -126,11 +133,11 @@ flowchart TB
 
 ## 📚 Sections
 
-- [Configuration](configuration.md) - Configure the EloquentProvider
-- [Attributes](attributes.md) - Mark models and fields for auditing
-- [Services](services.md) - AuditingService and StorageService
-- [Schema Management](schema.md) - Audit table management
-- [Multi-Database](multi-database.md) - Store audits in a separate database
+- [Configuration](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/configuration.md) - Configure the EloquentProvider
+- [Attributes](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/attributes.md) - Mark models and fields for auditing
+- [Services](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/services.md) - AuditingService and StorageService
+- [Schema Management](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/schema.md) - Audit table management
+- [Multi-Database](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/multi-database.md) - Store audits in a separate database
 
 ## 🚀 Basic Usage
 
@@ -168,6 +175,6 @@ $auditor->registerProvider($provider);
 
 ## Next Steps
 
-- ⚙️ [Configuration Reference](configuration.md)
-- 🏷️ [Attributes Reference](attributes.md)
-- 🔍 [Querying Audits](../../querying/index.md)
+- ⚙️ [Configuration Reference](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/configuration.md)
+- 🏷️ [Attributes Reference](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/attributes.md)
+- 🔍 [Querying Audits](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/querying.md)

@@ -1,6 +1,12 @@
+---
+title: "Filters Reference"
+description: "Reference of the audit query filters: SimpleFilter, DateRangeFilter, RangeFilter, NullFilter, JsonFilter, ChangedFieldFilter, BlameOriginFilter and RootFilter."
+package: damienharper/auditor-doctrine-provider
+version: 2.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying/filters
+source: https://github.com/DamienHarper/auditor-doctrine-provider/blob/main/docs/querying/filters.md
+---
 # Filters Reference
-
-> Reference of the audit query filters: SimpleFilter, DateRangeFilter, RangeFilter, NullFilter, JsonFilter, ChangedFieldFilter, BlameOriginFilter and RootFilter.
 
 > **Fine-grained control over audit queries**
 
@@ -18,7 +24,7 @@ Filters allow you to restrict the results returned by a `Query`. They can be add
 | `ChangedFieldFilter` | `ChangedFieldFilter` | Entries whose diff touches a given field (or one of several) |
 | `BlameOriginFilter` | `BlameOriginFilter` | Entries made from some origins: web request, console, worker, system |
 | `ImpersonatorFilter` | `ImpersonatorFilter` | Entries made while a user impersonated another one, optionally by a given impersonator |
-| `RootFilter`       | `RootFilter`      | Entries indexed under an audit root (see [Histories](history.md)) |
+| `RootFilter`       | `RootFilter`      | Entries indexed under an audit root (see [Histories](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying/history.md)) |
 
 All filter classes live under:
 
@@ -51,7 +57,7 @@ $query->addFilter(new SimpleFilter(Query::OBJECT_ID, '100'));
 ```
 
 Several `SimpleFilter`s on the same column are merged into one `IN` clause (either value matches), except those of the
-read scope, which are ANDed with them (see [Read scope](history.md#-read-scope)).
+read scope, which are ANDed with them (see [Read scope](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying/history.md#-read-scope)).
 
 ### Supported Columns
 
@@ -197,7 +203,7 @@ negative); the `items[0]` syntax is refused.
 > key of the path anywhere in the document (a `null` under the same key elsewhere leaves the row out of `!=`, `NOT IN`
 > and `NOT LIKE`), compare typed values (`3` matches the number `3` only, not `"3"`), and `LIKE` only matches string
 > values. Pass `strict: true` to throw an `InvalidArgumentException` instead. See
-> [Extra Data](../extra-data.md#filtering-by-extra-data) for the platforms and indexing.
+> [Extra Data](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/extra-data.md#filtering-by-extra-data) for the platforms and indexing.
 
 > [!TIP]
 > To find the entries that changed a field, use [`ChangedFieldFilter`](#-changedfieldfilter) rather than a
@@ -276,7 +282,7 @@ impersonator to the username instead (`alice[impersonator admin]`).
 
 Keeps the entries indexed under an audit root, optionally through some paths only. It reads the `audit_root` index
 table: use it through `Reader::createRootQuery()`, which sets the index table and merges the tables of every entity
-(see [Histories](history.md)).
+(see [Histories](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying/history.md)).
 
 ## 🔗 Combining Filters
 
@@ -321,5 +327,5 @@ $entries = $query->execute();
 
 ## Related
 
-- 🔍 [Querying Audits](index.md)
-- 📦 [Entry Reference](entry.md)
+- 🔍 [Querying Audits](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying.md)
+- 📦 [Entry Reference](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying/entry.md)

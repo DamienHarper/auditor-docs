@@ -1,6 +1,12 @@
+---
+title: "Installation"
+description: "Install auditor-bundle in a Symfony application, with its requirements, Composer install, bundle and route registration, audit tables and assets."
+package: damienharper/auditor-bundle
+version: 8.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-bundle/getting-started/installation
+source: https://github.com/DamienHarper/auditor-bundle/blob/master/docs/getting-started/installation.md
+---
 # Installation
-
-> Install auditor-bundle in a Symfony application, with its requirements, Composer install, bundle and route registration, audit tables and assets.
 
 > **Install auditor-bundle in your Symfony application**
 
@@ -23,7 +29,7 @@ This guide covers the installation of auditor-bundle in a Symfony application.
 Tested with PHP 8.4, 8.5 and 8.6, and Symfony 8.1 and 8.2.
 
 Optional: `symfony/ux-twig-component` >= 3.8, for the `<twig:DhAuditor:History>` component (see
-[Histories](../customization/histories.md#-in-the-pages-of-your-application)).
+[Histories](https://damienharper.github.io/auditor-docs/auditor-bundle/customization/histories.md#-in-the-pages-of-your-application)).
 
 ### Previous Versions
 
@@ -159,6 +165,6 @@ The bundle registers these services automatically:
 
 ## 🚀 Next Steps
 
-- ⚙️ [Configuration Reference](../configuration/index.md) - All configuration options
-- 👁️ [Audit Viewer](../viewer/index.md) - Using the web interface
-- 🔧 [Customization](../customization/index.md) - Custom providers
+- ⚙️ [Configuration Reference](https://damienharper.github.io/auditor-docs/auditor-bundle/configuration.md) - All configuration options
+- 👁️ [Audit Viewer](https://damienharper.github.io/auditor-docs/auditor-bundle/viewer.md) - Using the web interface
+- 🔧 [Customization](https://damienharper.github.io/auditor-docs/auditor-bundle/customization.md) - Custom providers

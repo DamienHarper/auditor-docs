@@ -1,6 +1,12 @@
+---
+title: "Security Provider"
+description: "Customize how the client IP address and firewall name are recorded in audit entries with a SecurityProviderInterface service, for example behind a proxy."
+package: damienharper/auditor-bundle
+version: 8.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-bundle/customization/security-provider
+source: https://github.com/DamienHarper/auditor-bundle/blob/master/docs/customization/security-provider.md
+---
 # Security Provider
-
-> Customize how the client IP address and firewall name are recorded in audit entries with a SecurityProviderInterface service, for example behind a proxy.
 
 > **Customize IP address and context detection for audit entries**
 
@@ -48,7 +54,7 @@ public function __invoke(): array
 }
 ```
 
-With [`anonymize_ip: true`](../configuration/index.md#anonymize_ip), the client IP returned by the security provider,
+With [`anonymize_ip: true`](https://damienharper.github.io/auditor-docs/auditor-bundle/configuration.md#anonymize_ip), the client IP returned by the security provider,
 this one or a custom one, is recorded through `IpUtils::anonymize()` (`192.168.1.42` is stored as `192.168.1.0`): a
 custom provider has nothing to do for it.
 
@@ -262,5 +268,5 @@ class ConsoleAwareSecurityProvider implements SecurityProviderInterface
 
 ## 🚀 Next Steps
 
-- 🛡️ [Role Checker](role-checker.md) - Customize access control
-- 👤 [User Provider](user-provider.md) - Customize user identification
+- 🛡️ [Role Checker](https://damienharper.github.io/auditor-docs/auditor-bundle/customization/role-checker.md) - Customize access control
+- 👤 [User Provider](https://damienharper.github.io/auditor-docs/auditor-bundle/customization/user-provider.md) - Customize user identification

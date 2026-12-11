@@ -1,0 +1,16 @@
+# auditor 3.x
+
+> Core library. Composer package: damienharper/auditor.
+
+This is an older major. The current one is 5.x: https://damienharper.github.io/auditor-docs/auditor/llms.txt
+
+Every page is also available as Markdown at its URL followed by ".md". All pages in one file: https://damienharper.github.io/auditor-docs/auditor/3.x/llms-full.txt
+
+## Docs
+
+- [What is auditor?](https://damienharper.github.io/auditor-docs/auditor/3.x.md)
+- [Contributing](https://damienharper.github.io/auditor-docs/auditor/3.x/contributing.md)
+- [Installation](https://damienharper.github.io/auditor-docs/auditor/3.x/installation.md)
+- [Providers](https://damienharper.github.io/auditor-docs/auditor/3.x/providers.md)
+- [Release Notes](https://damienharper.github.io/auditor-docs/auditor/3.x/release-notes.md)
+- [Upgrading](https://damienharper.github.io/auditor-docs/auditor/3.x/upgrading.md)

@@ -1,12 +1,18 @@
+---
+title: "Histories"
+description: "Read the history of a model in a Laravel application: the HasAuditHistory trait, audit roots, cursor pages, the last change of a field, the Auditor facade and the Blade history component."
+package: damienharper/auditor-laravel
+version: 1.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-laravel/histories
+source: https://github.com/DamienHarper/auditor-laravel/blob/main/docs/histories.md
+---
 # Histories
-
-> Read the history of a model in a Laravel application: the HasAuditHistory trait, audit roots, cursor pages, the last change of a field, the Auditor facade and the Blade history component.
 
 > **Show users the history of a model and who changed each field**
 
 The Eloquent provider gathers the audit entries of a model and of the models attached to it (a post with its
 comments and attachments), groups them into actions, and tells who changed a field last. This page covers what
-auditor-laravel adds; the concepts are in the [auditor](https://damienharper.github.io/auditor-docs/auditor/history)
+auditor-laravel adds; the concepts are in the [auditor](https://damienharper.github.io/auditor-docs/auditor/history.md)
 documentation.
 
 ## 🧩 The HasAuditHistory trait
@@ -30,13 +36,13 @@ class Post extends Model
 | `lastAuditChanges(array $fields, array $options = [])` | `field => ?Change` |
 
 The trait reads through the `Reader` of the container: the `view` role of the model and the
-[`read_scope`](configuration/index.md#read_scope) option apply, and a model the current user may not view throws an
+[`read_scope`](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration.md#read_scope) option apply, and a model the current user may not view throws an
 `AccessDeniedException`. A model that is not saved yet has no key and throws a `LogicException`.
 
 ## 🌳 Roots
 
 The history of a model holds the entries of the models whose roots reach it: declare them with
-[`#[AuditRoot]`](configuration/attributes.md#-auditroot) or the `roots` model option.
+[`#[AuditRoot]`](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration/attributes.md#-auditroot) or the `roots` model option.
 
 ```php
 #[Auditable]
@@ -122,7 +128,7 @@ criteria, most recent first. Without `entities`, it reads the models the current
 
 The `<x-auditor::history>` Blade component shows the history of a model in your own pages, next to its form for
 instance: the actions on the model and on the models attached to it, told as phrases (see
-[Phrases](viewer/index.md#-phrases)), most recent first. It is the `<twig:DhAuditor:History>` component of
+[Phrases](https://damienharper.github.io/auditor-docs/auditor-laravel/viewer.md#-phrases)), most recent first. It is the `<twig:DhAuditor:History>` component of
 auditor-bundle.
 
 ```blade
@@ -142,7 +148,7 @@ auditor-bundle.
 | `element-view`     | none                                  | View that renders one element of your application (see below) |
 
 Without access to the audits of its model (`view` roles), with a model that is not audited or not saved yet, the
-component shows no action. It reads through the reader: the [`read_scope`](configuration/index.md#read_scope)
+component shows no action. It reads through the reader: the [`read_scope`](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration.md#read_scope)
 applies, and an error of your application (a failing read scope, an invalid `limit` or `after`) is thrown, not hidden.
 
 ### Elements of your application
@@ -195,7 +201,7 @@ On the first page, the `data-dh-auditor-first-cursor` attribute of the component
 rendered) holds the position of its most recent entry: read the actions recorded since with
 `$post->auditHistory()->fetch(since: $cursor)`. The attribute is absent while the history is empty.
 
-"Open in the viewer" leads to the history of the model in the [viewer](viewer/index.md), when it is enabled.
+"Open in the viewer" leads to the history of the model in the [viewer](https://damienharper.github.io/auditor-docs/auditor-laravel/viewer.md), when it is enabled.
 
 ### Styling
 
@@ -211,4 +217,4 @@ It does not reset your page: its reset only reaches the elements of the componen
 root), in the font of your page. What an element renders is left out of it: it keeps the margins, lists, links and
 controls of your page. A `class` given to the component (`<x-auditor::history class="mt-4" …>`) joins the ones of its
 root element and is styled by your own stylesheet. The dark values of the `dh-*` tokens apply under a `dark` class on
-an ancestor (see [Theme](viewer/index.md#-theme)).
+an ancestor (see [Theme](https://damienharper.github.io/auditor-docs/auditor-laravel/viewer.md#-theme)).

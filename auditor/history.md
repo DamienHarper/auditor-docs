@@ -1,6 +1,12 @@
+---
+title: "Histories"
+description: "Build business histories from audit log entries with #[AuditRoot], HistoryGrouper, ChangeExtractor, BlameOrigin and label resolvers, across audited entities."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor/history
+source: https://github.com/DamienHarper/auditor/blob/master/docs/history.md
+---
 # Histories
-
-> Build business histories from audit log entries with #[AuditRoot], HistoryGrouper, ChangeExtractor, BlameOrigin and label resolvers, across audited entities.
 
 > **Show the history of a business object, not of one table**
 
@@ -16,7 +22,7 @@ features, its publications and its visits; the history of a ticket covers its at
 - [`FieldLabelResolverInterface` and `EntityLabelResolverInterface`](#-labels) give labels meant for end users.
 
 Reading the history of a root is done by the provider: see the
-[Doctrine provider documentation](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying/history).
+[Doctrine provider documentation](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying/history.md).
 
 ## 🌳 Audit roots
 

@@ -1,6 +1,12 @@
+---
+title: "Building a Custom Provider"
+description: "Write a custom auditor provider with ProviderInterface, AbstractProvider and auditing or storage services, read the LifecycleEvent payload, and package it."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor/providers/custom-provider
+source: https://github.com/DamienHarper/auditor/blob/master/docs/providers/custom-provider.md
+---
 # Building a Custom Provider
-
-> Write a custom auditor provider with ProviderInterface, AbstractProvider and auditing or storage services, read the LifecycleEvent payload, and package it.
 
 This guide covers everything you need to create a provider for `auditor` — from the minimal
 contract to a distributable Composer package.

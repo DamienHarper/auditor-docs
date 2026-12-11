@@ -1,6 +1,13 @@
+---
+title: "Extra Data"
+package: damienharper/auditor-laravel
+version: 1.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-laravel/customization/extra-data
+source: https://github.com/DamienHarper/auditor-laravel/blob/main/docs/customization/extra-data.md
+---
 # Extra Data
 
-> > **Store additional contextual information in audit entries**
+> **Store additional contextual information in audit entries**
 
 The `extra_data` feature allows you to attach arbitrary supplementary data to each audit entry. This is useful for capturing contextual information that isn't part of the model's columns, such as route name, request ID, tenant identifier, or any business-specific context.
 

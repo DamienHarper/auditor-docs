@@ -1,6 +1,12 @@
+---
+title: "Role Checker"
+description: "Control who can view the audit logs of each entity in the audit log viewer and export with roles.view, #[Security] or a custom RoleCheckerInterface service."
+package: damienharper/auditor-bundle
+version: 8.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-bundle/customization/role-checker
+source: https://github.com/DamienHarper/auditor-bundle/blob/master/docs/customization/role-checker.md
+---
 # Role Checker
-
-> Control who can view the audit logs of each entity in the audit log viewer and export with roles.view, #[Security] or a custom RoleCheckerInterface service.
 
 > **Customize access control for the audit viewer**
 
@@ -320,6 +326,6 @@ class TimeBasedRoleChecker implements RoleCheckerInterface
 
 ## 🚀 Next Steps
 
-- 👁️ [Audit Viewer](../viewer/index.md) - Web interface for browsing audits
-- 👤 [User Provider](user-provider.md) - Customize user identification
-- 🔒 [Security Provider](security-provider.md) - Customize IP/context detection
+- 👁️ [Audit Viewer](https://damienharper.github.io/auditor-docs/auditor-bundle/viewer.md) - Web interface for browsing audits
+- 👤 [User Provider](https://damienharper.github.io/auditor-docs/auditor-bundle/customization/user-provider.md) - Customize user identification
+- 🔒 [Security Provider](https://damienharper.github.io/auditor-docs/auditor-bundle/customization/security-provider.md) - Customize IP/context detection

@@ -1,0 +1,27 @@
+# auditor-laravel 1.x
+
+> Laravel integration. Composer package: damienharper/auditor-laravel.
+
+Every page is also available as Markdown at its URL followed by ".md". All pages in one file: https://damienharper.github.io/auditor-docs/auditor-laravel/llms-full.txt
+
+## Docs
+
+- [auditor-laravel](https://damienharper.github.io/auditor-docs/auditor-laravel.md)
+- [Installation](https://damienharper.github.io/auditor-docs/auditor-laravel/getting-started/installation.md)
+- [Quick Start](https://damienharper.github.io/auditor-docs/auditor-laravel/getting-started/quick-start.md)
+- [Configuration Reference](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration.md)
+- [Storage Configuration](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration/storage.md)
+- [Entity Attributes](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration/attributes.md)
+- [Customization](https://damienharper.github.io/auditor-docs/auditor-laravel/customization.md)
+- [User Provider](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/user-provider.md)
+- [Security Provider](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/security-provider.md)
+- [Role Checker](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/role-checker.md)
+- [Extra Data](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/extra-data.md)
+- [Blame Context](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/blame-context.md)
+- [Diff Label Resolvers](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/diff-label-resolvers.md): Store readable labels next to raw values in audit diffs with #[DiffLabel] resolvers built by the Laravel container, and label the models written in the diffs.
+- [Histories](https://damienharper.github.io/auditor-docs/auditor-laravel/histories.md): Read the history of a model in a Laravel application: the HasAuditHistory trait, audit roots, cursor pages, the last change of a field, the Auditor facade and the Blade history component.
+- [Audit Viewer](https://damienharper.github.io/auditor-docs/auditor-laravel/viewer.md)
+- [Retention](https://damienharper.github.io/auditor-docs/auditor-laravel/maintenance/retention.md)
+- [Snapshots](https://damienharper.github.io/auditor-docs/auditor-laravel/maintenance/snapshots.md)
+- [Export](https://damienharper.github.io/auditor-docs/auditor-laravel/maintenance/export.md)
+- [Testing](https://damienharper.github.io/auditor-docs/auditor-laravel/testing.md): Assert in the tests of a Laravel application what auditor recorded: the InteractsWithAudits trait, models or class and key, JSON deep diffs and the database traits of Laravel.

@@ -1,6 +1,12 @@
+---
+title: "Configuration Reference"
+description: "Reference of the auditor Configuration options (enabled, timezone, user provider, security provider, role checker, extra data provider) and how to set them."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor/configuration
+source: https://github.com/DamienHarper/auditor/blob/master/docs/configuration/index.md
+---
 # Configuration Reference
-
-> Reference of the auditor Configuration options (enabled, timezone, user provider, security provider, role checker, extra data provider) and how to set them.
 
 > **All configuration options available in auditor**
 
@@ -34,7 +40,7 @@ $configuration = new Configuration([
 | `user_provider`     | `callable\|null`  | `null`  | Callback that returns the current user              |
 | `security_provider` | `callable\|null`  | `null`  | Callback that returns security context info         |
 | `role_checker`      | `callable\|null`  | `null`  | Callback that checks if user can view entity audits |
-| `extra_data_provider` | `callable\|null` | `null` | Callback that returns the `extra_data` of the entries of a flush (see [Extra Data](../extra-data.md)) |
+| `extra_data_provider` | `callable\|null` | `null` | Callback that returns the `extra_data` of the entries of a flush (see [Extra Data](https://damienharper.github.io/auditor-docs/auditor/extra-data.md)) |
 
 ## 🔧 Configuration Methods
 
@@ -96,8 +102,8 @@ interface UserInterface
 }
 ```
 
-See [User Provider Configuration](user-provider.md) for more details. To record *how* a change was made (an
-import, a command, a message…), see [Blame Context](blame-context.md).
+See [User Provider Configuration](https://damienharper.github.io/auditor-docs/auditor/configuration/user-provider.md) for more details. To record *how* a change was made (an
+import, a command, a message…), see [Blame Context](https://damienharper.github.io/auditor-docs/auditor/configuration/blame-context.md).
 
 ## 🔐 Security Provider
 
@@ -112,7 +118,7 @@ $configuration->setSecurityProvider(function (): array {
 });
 ```
 
-See [Security Provider Configuration](security-provider.md) for more details.
+See [Security Provider Configuration](https://damienharper.github.io/auditor-docs/auditor/configuration/security-provider.md) for more details.
 
 ## 🛡️ Role Checker
 
@@ -133,11 +139,11 @@ $configuration->setRoleChecker(function (string $entity, string $scope): bool {
 });
 ```
 
-See [Role Checker Configuration](role-checker.md) for more details.
+See [Role Checker Configuration](https://damienharper.github.io/auditor-docs/auditor/configuration/role-checker.md) for more details.
 
 ## 🗄️ DoctrineProvider Configuration
 
-The DoctrineProvider has its own configuration. See [DoctrineProvider Configuration](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/configuration) for details.
+The DoctrineProvider has its own configuration. See [DoctrineProvider Configuration](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/configuration.md) for details.
 
 ## 📝 Configuration Summary
 
@@ -180,8 +186,8 @@ $auditor = new Auditor($configuration, new EventDispatcher());
 
 ## Next Steps
 
-- 👤 [User Provider Configuration](user-provider.md)
-- 🧭 [Blame Context](blame-context.md)
-- 🔐 [Security Provider Configuration](security-provider.md)
-- 🛡️ [Role Checker Configuration](role-checker.md)
-- 🗄️ [DoctrineProvider Configuration](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/configuration)
+- 👤 [User Provider Configuration](https://damienharper.github.io/auditor-docs/auditor/configuration/user-provider.md)
+- 🧭 [Blame Context](https://damienharper.github.io/auditor-docs/auditor/configuration/blame-context.md)
+- 🔐 [Security Provider Configuration](https://damienharper.github.io/auditor-docs/auditor/configuration/security-provider.md)
+- 🛡️ [Role Checker Configuration](https://damienharper.github.io/auditor-docs/auditor/configuration/role-checker.md)
+- 🗄️ [DoctrineProvider Configuration](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/configuration.md)

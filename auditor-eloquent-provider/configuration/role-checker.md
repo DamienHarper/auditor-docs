@@ -1,6 +1,13 @@
+---
+title: "Role Checker Configuration"
+package: damienharper/auditor-eloquent-provider
+version: 1.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/configuration/role-checker
+source: https://github.com/DamienHarper/auditor-eloquent-provider/blob/main/docs/configuration/role-checker.md
+---
 # Role Checker Configuration
 
-> > **Control access to audit logs with fine-grained permissions**
+> **Control access to audit logs with fine-grained permissions**
 
 The role checker controls access to audit logs, allowing you to restrict who can view audits for specific models.
 
@@ -144,6 +151,6 @@ $configuration = new Configuration([
 
 ## Related
 
-- 🏷️ [Security Attribute](../providers/eloquent/attributes.md)
-- 👤 [User Provider Configuration](user-provider.md)
-- 🔐 [Security Provider Configuration](security-provider.md)
+- 🏷️ [Security Attribute](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/attributes.md)
+- 👤 [User Provider Configuration](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/configuration/user-provider.md)
+- 🔐 [Security Provider Configuration](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/configuration/security-provider.md)

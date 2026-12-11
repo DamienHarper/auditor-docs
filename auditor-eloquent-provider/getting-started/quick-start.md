@@ -1,6 +1,13 @@
+---
+title: "Quick Start Guide"
+package: damienharper/auditor-eloquent-provider
+version: 1.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/getting-started/quick-start
+source: https://github.com/DamienHarper/auditor-eloquent-provider/blob/main/docs/getting-started/quick-start.md
+---
 # Quick Start Guide
 
-> > **Set up auditing for your Eloquent models in minutes**
+> **Set up auditing for your Eloquent models in minutes**
 
 This guide will help you set up auditing for your Eloquent models in minutes.
 
@@ -283,8 +290,8 @@ $auditor->registerProvider($provider);
 
 ## What's Next?
 
-- ⚙️ [Configuration Reference](../configuration/index.md) - Detailed configuration options
-- 🏷️ [Attributes Reference](../providers/eloquent/attributes.md) - Complete attributes documentation
-- 🔍 [Querying Audits](../querying/index.md) - Advanced query techniques
-- 👤 [User Attribution](../configuration/user-provider.md) - Track who made changes
-- 🗄️ [Multi-Database Setup](../providers/eloquent/multi-database.md) - Separate audit storage
+- ⚙️ [Configuration Reference](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/configuration.md) - Detailed configuration options
+- 🏷️ [Attributes Reference](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/attributes.md) - Complete attributes documentation
+- 🔍 [Querying Audits](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/querying.md) - Advanced query techniques
+- 👤 [User Attribution](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/configuration/user-provider.md) - Track who made changes
+- 🗄️ [Multi-Database Setup](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/multi-database.md) - Separate audit storage

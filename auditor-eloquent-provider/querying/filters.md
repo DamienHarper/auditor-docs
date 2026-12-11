@@ -1,6 +1,13 @@
+---
+title: "Filters Reference"
+package: damienharper/auditor-eloquent-provider
+version: 1.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/querying/filters
+source: https://github.com/DamienHarper/auditor-eloquent-provider/blob/main/docs/querying/filters.md
+---
 # Filters Reference
 
-> > **Fine-grained control over audit queries**
+> **Fine-grained control over audit queries**
 
 Filters allow you to restrict the results returned by a `Query`. They can be added via `createQuery()` options or directly on the `Query` object.
 
@@ -299,12 +306,12 @@ $entries = $query->execute();
 
 ## Related
 
-- 🔍 [Querying Audits](index.md)
-- 📦 [Entry Reference](entry.md)
+- 🔍 [Querying Audits](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/querying.md)
+- 📦 [Entry Reference](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/querying/entry.md)
 
 ## 🌳 RootFilter
 
-Keeps the entries indexed under an audit root (see [`#[AuditRoot]`](../providers/eloquent/attributes.md#-auditroot)),
+Keeps the entries indexed under an audit root (see [`#[AuditRoot]`](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/attributes.md#-auditroot)),
 optionally through some paths only. The entries it returns carry the path they were indexed under
 (`$entry->rootPath`).
 

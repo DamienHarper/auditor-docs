@@ -1,0 +1,26 @@
+# auditor-eloquent-provider 1.x
+
+> Eloquent ORM provider. Composer package: damienharper/auditor-eloquent-provider.
+
+Every page is also available as Markdown at its URL followed by ".md". All pages in one file: https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/llms-full.txt
+
+## Docs
+
+- [auditor-eloquent-provider](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider.md)
+- [Installation](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/getting-started/installation.md)
+- [Quick Start Guide](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/getting-started/quick-start.md)
+- [Configuration Reference](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/configuration.md)
+- [User Provider Configuration](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/configuration/user-provider.md)
+- [Security Provider Configuration](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/configuration/security-provider.md)
+- [Role Checker Configuration](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/configuration/role-checker.md)
+- [EloquentProvider](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent.md)
+- [EloquentProvider Configuration](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/configuration.md)
+- [Schema Management](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/schema.md)
+- [Attributes Reference](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/attributes.md)
+- [Services](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/services.md)
+- [Multi-Database Setup](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/multi-database.md)
+- [Querying Audits](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/querying.md)
+- [Entry Reference](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/querying/entry.md)
+- [Filters Reference](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/querying/filters.md)
+- [Extra Data](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/extra-data.md)
+- [Contributing](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/contributing.md)

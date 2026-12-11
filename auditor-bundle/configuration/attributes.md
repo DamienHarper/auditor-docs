@@ -1,6 +1,12 @@
+---
+title: "Entity Attributes"
+description: "Configure audited Doctrine ORM entities with the #[Auditable], #[Ignore], #[Mask], #[Security], #[DiffLabel] and #[AuditRoot] attributes, combined with YAML."
+package: damienharper/auditor-bundle
+version: 8.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-bundle/configuration/attributes
+source: https://github.com/DamienHarper/auditor-bundle/blob/master/docs/configuration/attributes.md
+---
 # Entity Attributes
-
-> Configure audited Doctrine ORM entities with the #[Auditable], #[Ignore], #[Mask], #[Security], #[DiffLabel] and #[AuditRoot] attributes, combined with YAML.
 
 > **Configure auditing with PHP 8 attributes**
 
@@ -18,7 +24,7 @@ PHP attributes provide an alternative to YAML configuration for declaring audita
 | `#[Security]`    | Class    | Defines roles required to view audits            |
 | `#[DiffLabel]`   | Property, or class with `field:` | Attaches a human-readable label resolver to a field |
 | `#[Mask]`        | Property, or class with `field:` | Records the changes of a property without its values |
-| `#[AuditRoot]`   | Class (repeatable) | Attaches the entries to the history of another entity (see [Histories](../customization/histories.md)) |
+| `#[AuditRoot]`   | Class (repeatable) | Attaches the entries to the history of another entity (see [Histories](https://damienharper.github.io/auditor-docs/auditor-bundle/customization/histories.md)) |
 
 `#[Auditable]` also takes a retention policy: `#[Auditable(maxAge: 'P1Y', maxEntries: 10_000)]`.
 
@@ -283,7 +289,7 @@ final class CategoryResolver implements DiffLabelResolverInterface
 ```
 
 > [!TIP]
-> See the [Diff Label Resolvers guide](../customization/diff-label-resolvers.md) for the full reference, including constraints on resolver behaviour and viewer integration.
+> See the [Diff Label Resolvers guide](https://damienharper.github.io/auditor-docs/auditor-bundle/customization/diff-label-resolvers.md) for the full reference, including constraints on resolver behaviour and viewer integration.
 
 ---
 
@@ -311,7 +317,7 @@ class User
 ```
 
 `MaskStrategy::KeyedHash` needs the `mask_secret` option of the doctrine provider (see
-[Configuration](index.md#mask_secret)): equal values give equal hashes, so the entries of one value can be found
+[Configuration](https://damienharper.github.io/auditor-docs/auditor-bundle/configuration.md#mask_secret)): equal values give equal hashes, so the entries of one value can be found
 without storing it. A masked field gets no `#[DiffLabel]` label. An identifier or a collection cannot be masked.
 
 > [!WARNING]
@@ -319,12 +325,12 @@ without storing it. A masked field gets no `#[DiffLabel]` label. An identifier o
 > `entity_label_resolver`), shown in the viewer, is not. Do not build it from a masked field.
 
 See the
-[provider documentation](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/attributes#-mask)
+[provider documentation](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/attributes.md#-mask)
 for the details.
 
 ## 🚀 Next Steps
 
-- ⚙️ [Configuration Reference](index.md) - All YAML options
-- 🗄️ [Storage Configuration](storage.md) - Multi-database setup
-- 🛡️ [Role Checker](../customization/role-checker.md) - Custom access control
-- 🏷️ [Diff Label Resolvers](../customization/diff-label-resolvers.md) - Human-readable labels in diffs
+- ⚙️ [Configuration Reference](https://damienharper.github.io/auditor-docs/auditor-bundle/configuration.md) - All YAML options
+- 🗄️ [Storage Configuration](https://damienharper.github.io/auditor-docs/auditor-bundle/configuration/storage.md) - Multi-database setup
+- 🛡️ [Role Checker](https://damienharper.github.io/auditor-docs/auditor-bundle/customization/role-checker.md) - Custom access control
+- 🏷️ [Diff Label Resolvers](https://damienharper.github.io/auditor-docs/auditor-bundle/customization/diff-label-resolvers.md) - Human-readable labels in diffs

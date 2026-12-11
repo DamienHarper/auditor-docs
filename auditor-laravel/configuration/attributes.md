@@ -1,6 +1,13 @@
+---
+title: "Entity Attributes"
+package: damienharper/auditor-laravel
+version: 1.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-laravel/configuration/attributes
+source: https://github.com/DamienHarper/auditor-laravel/blob/main/docs/configuration/attributes.md
+---
 # Entity Attributes
 
-> > **Configure auditing with PHP 8 attributes**
+> **Configure auditing with PHP 8 attributes**
 
 PHP attributes provide an alternative to the `entities` array in `config/auditor.php` for declaring auditable models.
 
@@ -59,7 +66,7 @@ class Post extends Model
 ### Retention Policy
 
 `maxAge` (an ISO 8601 duration) and `maxEntries` (a positive integer) set the retention policy of the model, applied by
-`audit:clean` (see [Retention](../maintenance/retention.md)):
+`audit:clean` (see [Retention](https://damienharper.github.io/auditor-docs/auditor-laravel/maintenance/retention.md)):
 
 ```php
 #[Auditable(maxAge: 'P2Y', maxEntries: 10000)]
@@ -154,7 +161,7 @@ use Illuminate\Database\Eloquent\Model;
 class User extends Model {}
 ```
 
-`MaskStrategy::KeyedHash` is keyed with the [`mask_secret`](index.md#mask_secret) option (`AUDITOR_MASK_SECRET`):
+`MaskStrategy::KeyedHash` is keyed with the [`mask_secret`](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration.md#mask_secret) option (`AUDITOR_MASK_SECRET`):
 equal values give equal hashes, so the entries of one value can be found without storing it. A `KeyedHash` mask
 without a secret throws an `InvalidArgumentException` at the first change of an audited model, before anything is
 written.
@@ -177,7 +184,7 @@ class Product extends Model {}
 
 The resolver is built by the Laravel container, without registration. A property-level `#[DiffLabel]` (without
 `field`) wins over a class-level one for the same field, and the attributes of a class win over the ones it inherits.
-See [Diff Label Resolvers](../customization/diff-label-resolvers.md).
+See [Diff Label Resolvers](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/diff-label-resolvers.md).
 
 ## 🌳 #[AuditRoot]
 
@@ -207,9 +214,9 @@ class Comment extends Model
   not loaded is queried without the global scopes of the related model, and `Model::preventLazyLoading()` does not get
   in the way.
 - The `roots` model option sets paths without attributes (`'roots' => ['post']`), added to those of the attributes.
-  For a root that no path reaches, see [`root_resolver`](index.md#root_resolver).
+  For a root that no path reaches, see [`root_resolver`](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration.md#root_resolver).
 - The index table (`audit_root`, with the `table_prefix`) is created by `audit:schema:update`, and after `migrate`
-  (see [`update_schema_on_migrate`](index.md#update_schema_on_migrate)).
+  (see [`update_schema_on_migrate`](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration.md#update_schema_on_migrate)).
 - After adding a root to a model whose entries already exist, `php artisan audit:roots:rebuild` indexes them (see
   [Rebuilding the index](#rebuilding-the-index)). When `audit:clean` cleans an audit table, it also deletes the index
   rows of that table whose entry is gone (rows written by hand included). The rows of an audit table that is no longer
@@ -316,7 +323,7 @@ flowchart TD
 
 ## 🔎 Discovery
 
-Models that declare `#[Auditable]` in the directories of the [`discover`](index.md#discover) option (`app/Models` by
+Models that declare `#[Auditable]` in the directories of the [`discover`](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration.md#discover) option (`app/Models` by
 default) are audited without being listed in `entities`. A model outside those directories must be listed:
 
 ```php
@@ -330,6 +337,6 @@ default) are audited without being listed in `entities`. A model outside those d
 
 ## 🚀 Next Steps
 
-- ⚙️ [Configuration Reference](index.md) - All config options
-- 🗄️ [Storage Configuration](storage.md) - Multi-database setup
-- 🛡️ [Role Checker](../customization/role-checker.md) - Custom access control
+- ⚙️ [Configuration Reference](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration.md) - All config options
+- 🗄️ [Storage Configuration](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration/storage.md) - Multi-database setup
+- 🛡️ [Role Checker](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/role-checker.md) - Custom access control

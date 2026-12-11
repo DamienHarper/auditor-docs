@@ -1,0 +1,28 @@
+# auditor-bundle 6.x
+
+> Symfony integration. Composer package: damienharper/auditor-bundle.
+
+This is an older major. The current one is 8.x: https://damienharper.github.io/auditor-docs/auditor-bundle/llms.txt
+
+Every page is also available as Markdown at its URL followed by ".md". All pages in one file: https://damienharper.github.io/auditor-docs/auditor-bundle/6.x/llms-full.txt
+
+## Docs
+
+- [What is auditor-bundle?](https://damienharper.github.io/auditor-docs/auditor-bundle/6.x.md)
+- [Auditing configuration](https://damienharper.github.io/auditor-docs/auditor-bundle/6.x/configuration/auditing.md)
+- [General configuration](https://damienharper.github.io/auditor-docs/auditor-bundle/6.x/configuration/general.md)
+- [Configuration reference](https://damienharper.github.io/auditor-docs/auditor-bundle/6.x/configuration/reference.md)
+- [Storage configuration](https://damienharper.github.io/auditor-docs/auditor-bundle/6.x/configuration/storage.md)
+- [Contributing](https://damienharper.github.io/auditor-docs/auditor-bundle/6.x/contributing.md)
+- [Role checker setup](https://damienharper.github.io/auditor-docs/auditor-bundle/6.x/customization/role-checker.md)
+- [Security provider setup](https://damienharper.github.io/auditor-docs/auditor-bundle/6.x/customization/security-provider.md)
+- [User provider setup](https://damienharper.github.io/auditor-docs/auditor-bundle/6.x/customization/user-provider.md)
+- [Installation](https://damienharper.github.io/auditor-docs/auditor-bundle/6.x/installation.md)
+- [Release Notes](https://damienharper.github.io/auditor-docs/auditor-bundle/6.x/release-notes.md)
+- [Upgrading](https://damienharper.github.io/auditor-docs/auditor-bundle/6.x/upgrading.md)
+- [Enabling and disabling auditor at runtime](https://damienharper.github.io/auditor-docs/auditor-bundle/6.x/usage/enabling-disabling-at-runtime.md)
+- [Events](https://damienharper.github.io/auditor-docs/auditor-bundle/6.x/usage/events.md)
+- [Cleaning up audit entries](https://damienharper.github.io/auditor-docs/auditor-bundle/6.x/usage/maintenance.md)
+- [Querying audits](https://damienharper.github.io/auditor-docs/auditor-bundle/6.x/usage/querying.md)
+- [Schema](https://damienharper.github.io/auditor-docs/auditor-bundle/6.x/usage/schema-manipulation.md)
+- [Audit viewer](https://damienharper.github.io/auditor-docs/auditor-bundle/6.x/usage/viewer.md)

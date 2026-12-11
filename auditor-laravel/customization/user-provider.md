@@ -1,6 +1,13 @@
+---
+title: "User Provider"
+package: damienharper/auditor-laravel
+version: 1.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-laravel/customization/user-provider
+source: https://github.com/DamienHarper/auditor-laravel/blob/main/docs/customization/user-provider.md
+---
 # User Provider
 
-> > **Customize how the current user is identified in audit entries**
+> **Customize how the current user is identified in audit entries**
 
 A user provider returns information about the current user for audit entries.
 
@@ -58,7 +65,7 @@ public function __invoke(): ?UserInterface
 ```
 
 (simplified: the actual provider also skips a user without identifier nor email, and adds the impersonator returned by
-the [`impersonator_resolver`](../configuration/index.md#impersonator_resolver) option.)
+the [`impersonator_resolver`](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration.md#impersonator_resolver) option.)
 
 ### 🖥️ Console commands
 
@@ -66,7 +73,7 @@ While an Artisan command runs, the user provider (the default one or a custom on
 command name as identifier and username, as auditor-bundle does: the changes of `php artisan app:import-users` are
 blamed on `app:import-users`, and the provider is restored when the command ends. A command run with `Artisan::call()`
 from an HTTP request or a queued job keeps the user of its caller. A queued job processed by `queue:work` is blamed on
-the user who dispatched it: the user provider returns that user while the job runs, see [Blame Context](blame-context.md).
+the user who dispatched it: the user provider returns that user while the job runs, see [Blame Context](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/blame-context.md).
 
 ## 🔧 Creating a Custom Provider
 
@@ -237,5 +244,5 @@ class CompositeUserProvider implements UserProviderInterface
 
 ## 🚀 Next Steps
 
-- 🛡️ [Role Checker](role-checker.md) - Customize access control
-- 📦 [Extra Data](extra-data.md) - Attach additional context to audit entries
+- 🛡️ [Role Checker](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/role-checker.md) - Customize access control
+- 📦 [Extra Data](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/extra-data.md) - Attach additional context to audit entries

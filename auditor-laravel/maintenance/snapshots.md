@@ -1,6 +1,13 @@
+---
+title: "Snapshots"
+package: damienharper/auditor-laravel
+version: 1.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-laravel/maintenance/snapshots
+source: https://github.com/DamienHarper/auditor-laravel/blob/main/docs/maintenance/snapshots.md
+---
 # Snapshots
 
-> > **Record the current state of existing models with `audit:snapshot`**
+> **Record the current state of existing models with `audit:snapshot`**
 
 The history of a model starts with its first change once auditing is on: the models that existed before have no
 entry. `php artisan audit:snapshot` writes one `insert` entry per existing model, flagged with `"snapshot": true` in
@@ -47,5 +54,5 @@ The command prints, per model, the rows read, the models snapshotted and the one
 
 ## 🚀 Next Steps
 
-- 📤 [Export](export.md)
-- 🧹 [Retention](retention.md)
+- 📤 [Export](https://damienharper.github.io/auditor-docs/auditor-laravel/maintenance/export.md)
+- 🧹 [Retention](https://damienharper.github.io/auditor-docs/auditor-laravel/maintenance/retention.md)

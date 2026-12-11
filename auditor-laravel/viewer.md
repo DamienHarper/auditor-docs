@@ -1,6 +1,13 @@
+---
+title: "Audit Viewer"
+package: damienharper/auditor-laravel
+version: 1.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-laravel/viewer
+source: https://github.com/DamienHarper/auditor-laravel/blob/main/docs/viewer/index.md
+---
 # Audit Viewer
 
-> > **Web interface for browsing audit logs**
+> **Web interface for browsing audit logs**
 
 The package includes a Blade web interface for browsing audit logs, the same as the viewer of
 [auditor-bundle](https://github.com/DamienHarper/auditor-bundle) for Symfony: same pages, same phrases, same theme.
@@ -78,7 +85,7 @@ written by your own code: see [Phrases](#-phrases). The objects they name link t
 ### Object History (`/audit/{entity}/{id}`)
 
 The history of one object and of the models attached to it (`#[AuditRoot]`, `roots` model option, see
-[Histories](../histories.md)), newest first, grouped by day:
+[Histories](https://damienharper.github.io/auditor-docs/auditor-laravel/histories.md)), newest first, grouped by day:
 
 - one row per action: icon, author (linked to their actions), phrase, time, origin (Web, Command line, System),
   blame context and, when the author was impersonated, who impersonated them; the whole row leads to the action page,
@@ -168,12 +175,12 @@ object links to the export of its entries.
 /audit/export?entity=App-Models-Post&format=csv&from=2026-01-01
 ```
 
-It is the `AuditExporter` of the Eloquent provider, as the [`audit:export`](../maintenance/export.md) command: the same
+It is the `AuditExporter` of the Eloquent provider, as the [`audit:export`](https://damienharper.github.io/auditor-docs/auditor-laravel/maintenance/export.md) command: the same
 columns (`Entry::toArray()`, diffs and extra data as JSON in CSV), and a date without time is its midnight. The export
 follows the access rules of the viewer (see [Access Control](#-access-control)): a model the user cannot view is
 refused (403, before the model is even looked up), or left out when no model is given; a model that is not audited
 answers 404; an unknown format or an invalid date answers 400. The parameters are checked, and the queries built
-through the [`read_scope`](../configuration/index.md#read_scope), before the download starts: a model the read scope
+through the [`read_scope`](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration.md#read_scope), before the download starts: a model the read scope
 refuses answers 403 too (and is left out when no model is given). Once the download has started, an error (a database
 failure) can only cut it short.
 
@@ -296,7 +303,7 @@ auditor is disabled), then yours, then `AuthorizeViewer`, which checks the gate:
 ### Model Roles
 
 Restrict the audits of a model to the users granted the abilities of its `view` roles (see
-[Role Checker](../customization/role-checker.md)):
+[Role Checker](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/role-checker.md)):
 
 ```php
 'entities' => [
@@ -323,7 +330,7 @@ the phrases and diffs, an object of such a model is shown as plain text, without
 ### Restricting the Entries (Read Scope)
 
 Roles decide whether the history of a model can be viewed at all. To restrict which entries are shown, for instance
-those of the current tenant, set the [`read_scope`](../configuration/index.md#read_scope) option: the viewer reads
+those of the current tenant, set the [`read_scope`](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration.md#read_scope) option: the viewer reads
 through it, as the `Auditor` facade and the `Reader` do, and the counts and pages only cover the entries in the scope.
 The user and type lists of a model stream then come from the 2,000 most recent entries in the scope, and the activity
 graph, the counts and the authors of a history are not cached.
@@ -354,11 +361,11 @@ The context holds:
   by the `viewAudit` gate or by the `view` roles is logged (`302`, `403`…). For an export, the status is known when
   the download starts: a `200` does not tell that the stream ended without error. Nothing is logged while auditor is
   disabled;
-- `user`: the user of the [user provider](../customization/user-provider.md), as in the audit entries (the email of
+- `user`: the user of the [user provider](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/user-provider.md), as in the audit entries (the email of
   the user, or their id), null for a guest; `impersonator`: the user who impersonates them (the
-  [`impersonator_resolver`](../configuration/index.md#impersonator_resolver)), null otherwise;
-- `ip`: the client IP given by the [security provider](../customization/security-provider.md), as in the audit
-  entries: anonymized when [`anonymize_ip`](../configuration/index.md#anonymize_ip) is on.
+  [`impersonator_resolver`](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration.md#impersonator_resolver)), null otherwise;
+- `ip`: the client IP given by the [security provider](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/security-provider.md), as in the audit
+  entries: anonymized when [`anonymize_ip`](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration.md#anonymize_ip) is on.
 
 To keep these lines apart, give them a channel of their own:
 
@@ -376,7 +383,7 @@ To keep these lines apart, give them a channel of their own:
 
 > [!NOTE]
 > It is an application log, not an audit of reads: nothing is written to the audit tables. The histories that your
-> own pages read (the [`<x-auditor::history>`](../histories.md#-in-your-pages) component, `auditHistory()`) are not
+> own pages read (the [`<x-auditor::history>`](https://damienharper.github.io/auditor-docs/auditor-laravel/histories.md#-in-your-pages) component, `auditHistory()`) are not
 > logged.
 
 ## 🔗 URL Format
@@ -642,7 +649,7 @@ functions of the bundle), which an overridden view can use:
 | `$auditor->isDeleted($reference)` | whether the object of a reference no longer exists, as far as the page checked it |
 | `$auditor->historyItem($entry)` | the action of a single `Entry` |
 | `$auditor->isViewable($modelOrClass)` | whether the current user can open the history of a model |
-| `$auditor->lastChange($model, $field)`, `lastChanges($model, $fields)` | the last `Change` of attributes (see [Histories](../histories.md#-last-changes)) |
+| `$auditor->lastChange($model, $field)`, `lastChanges($model, $fields)` | the last `Change` of attributes (see [Histories](https://damienharper.github.io/auditor-docs/auditor-laravel/histories.md#-last-changes)) |
 | `$auditor->fieldLabel($modelOrClass, $field)` | the label of an attribute |
 | `$auditor->wordDiff($old, $new)` | a word by word comparison of two texts, as runs of `[kind, text]` (`equal`, `delete`, `insert`), or null |
 | `$auditor->valueText($value)` | a value as the action details show it: a text as it is, between quotes only when it would be misread without them, any other value as JSON |
@@ -757,6 +764,6 @@ Its routes are not registered: `/audit` answers 404. While auditor itself is dis
 
 ## 🚀 Next Steps
 
-- 🛡️ [Role Checker](../customization/role-checker.md) - Per-model access control
-- ⚙️ [Configuration](../configuration/index.md) - All viewer options
-- 📜 [Histories](../histories.md) - Histories of a model in your own code
+- 🛡️ [Role Checker](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/role-checker.md) - Per-model access control
+- ⚙️ [Configuration](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration.md) - All viewer options
+- 📜 [Histories](https://damienharper.github.io/auditor-docs/auditor-laravel/histories.md) - Histories of a model in your own code

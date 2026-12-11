@@ -1,6 +1,12 @@
+---
+title: "Which packages do I need?"
+description: "Choose between auditor, auditor-doctrine-provider and auditor-bundle, and pick the versions that work together for your PHP or Symfony application."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor/getting-started/which-packages
+source: https://github.com/DamienHarper/auditor/blob/master/docs/getting-started/which-packages.md
+---
 # Which packages do I need?
-
-> Choose between auditor, auditor-doctrine-provider and auditor-bundle, and pick the versions that work together for your PHP or Symfony application.
 
 > **auditor is a family of three packages: pick the one that matches your application**
 
@@ -10,7 +16,7 @@
 |------------------------------------------|-----------------------------------------------------------|----------------------------------------------------------------|
 | Symfony with Doctrine ORM                | `composer require damienharper/auditor-bundle`            | auditor + Doctrine provider + configuration, commands, viewer  |
 | Doctrine ORM without Symfony             | `composer require damienharper/auditor-doctrine-provider` | auditor + Doctrine provider, wired by hand                     |
-| Another persistence layer or a custom store | `composer require damienharper/auditor`                | the core only: [write your own provider](../providers/custom-provider.md) |
+| Another persistence layer or a custom store | `composer require damienharper/auditor`                | the core only: [write your own provider](https://damienharper.github.io/auditor-docs/auditor/providers/custom-provider.md) |
 
 `auditor-bundle` requires `auditor-doctrine-provider`, which requires `auditor`: installing the bundle installs the other two.
 
@@ -43,11 +49,11 @@ Do not mix lines: `auditor-bundle` 8.x needs auditor 5.x and `auditor-doctrine-p
 ## 🕰️ Older names
 
 `auditor-bundle` was formerly known as `DoctrineAuditBundle` (`damienharper/doctrine-audit-bundle`).
-See [Coming from DoctrineAuditBundle](coming-from-doctrine-audit-bundle.md).
+See [Coming from DoctrineAuditBundle](https://damienharper.github.io/auditor-docs/auditor/getting-started/coming-from-doctrine-audit-bundle.md).
 
 ## Next Steps
 
-- [Installation](installation.md)
-- [Quick Start](quick-start.md)
-- [Common mistakes](../common-mistakes.md)
-- [Upgrade guides](../upgrade/index.md)
+- [Installation](https://damienharper.github.io/auditor-docs/auditor/getting-started/installation.md)
+- [Quick Start](https://damienharper.github.io/auditor-docs/auditor/getting-started/quick-start.md)
+- [Common mistakes](https://damienharper.github.io/auditor-docs/auditor/common-mistakes.md)
+- [Upgrade guides](https://damienharper.github.io/auditor-docs/auditor/upgrade.md)

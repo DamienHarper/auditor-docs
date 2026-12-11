@@ -1,0 +1,2 @@
+import{Cn as e,Lt as t,Ut as n,xn as r}from"./mermaid.core.DcNwF426.js";import{n as i}from"./mermaid-parser.core.BankHgGE.js";var a={parse:e(async e=>{let t=await i(`info`,e);r.debug(t)},`parse`)},o={version:`12.4.1`},s={parser:a,db:{getVersion:e(()=>o.version,`getVersion`)},renderer:{draw:e((e,i,a)=>{r.debug(`rendering info diagram
+`+e);let o=t(i);n(o,100,400,!0),o.append(`g`).append(`text`).attr(`x`,100).attr(`y`,40).attr(`class`,`version`).attr(`font-size`,32).style(`text-anchor`,`middle`).text(`v${a}`)},`draw`)}};export{s as diagram};

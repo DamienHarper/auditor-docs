@@ -1,6 +1,12 @@
+---
+title: "Entry Reference"
+description: "Reference of the Entry model returned by audit queries: virtual properties, blame fields, getDiffs() on schema v1 and v2 diffs, snapshots and timezone."
+package: damienharper/auditor-doctrine-provider
+version: 2.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying/entry
+source: https://github.com/DamienHarper/auditor-doctrine-provider/blob/main/docs/querying/entry.md
+---
 # Entry Reference
-
-> Reference of the Entry model returned by audit queries: virtual properties, blame fields, getDiffs() on schema v1 and v2 diffs, snapshots and timezone.
 
 > **The audit log entry model**
 
@@ -40,7 +46,7 @@ use DH\Auditor\Model\Entry;
 | `$rootPath`      | `string\|null`         | Path that led to the root in the history of a root (`null` for the root itself) |
 
 `isDeepDiff($field)` tells whether a field's changeset is a JSON deep diff, and `getSortKey()` gives a total order
-of entries across tables (see [Histories](history.md)).
+of entries across tables (see [Histories](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying/history.md)).
 
 > [!IMPORTANT]
 > - `$entry->type` is a plain `string` (e.g. `'insert'`, `'update'`), not an enum.
@@ -224,6 +230,6 @@ foreach ($entries as $entry) {
 
 ## Related
 
-- 🔍 [Querying Audits](index.md)
-- 🔧 [Filters Reference](filters.md)
-- 💡 [Extra Data](../extra-data.md)
+- 🔍 [Querying Audits](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying.md)
+- 🔧 [Filters Reference](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying/filters.md)
+- 💡 [Extra Data](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/extra-data.md)

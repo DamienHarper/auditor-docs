@@ -1,6 +1,12 @@
+---
+title: "Quick Start Guide"
+description: "Set up audit logging of Doctrine ORM entities without Symfony: Auditor, DoctrineProvider, DBAL middleware, auditable entities, audit tables and the Reader."
+package: damienharper/auditor-doctrine-provider
+version: 2.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/getting-started/quick-start
+source: https://github.com/DamienHarper/auditor-doctrine-provider/blob/main/docs/getting-started/quick-start.md
+---
 # Quick Start Guide
-
-> Set up audit logging of Doctrine ORM entities without Symfony: Auditor, DoctrineProvider, DBAL middleware, auditable entities, audit tables and the Reader.
 
 > **Set up auditing for your Doctrine entities in minutes**
 
@@ -102,6 +108,7 @@ $auditor->registerProvider($provider);
 > $connection = DriverManager::getConnection($connectionParams, $dbalConfiguration);
 > // then create the EntityManager on $connection
 > ```
+
 
 ## 3️⃣ Step 3: Mark Entities as Auditable
 
@@ -258,7 +265,7 @@ foreach ($entries as $entry) {
 
 ## What's Next?
 
-- ⚙️ [Configuration Reference](../providers/doctrine/configuration.md) — Detailed configuration options
-- 🏷️ [Attributes Reference](../providers/doctrine/attributes.md) — Complete attributes documentation
-- 🔍 [Querying Audits](../querying/index.md) — Advanced query techniques
-- 🗄️ [Multi-Database Setup](../providers/doctrine/multi-database.md) — Separate audit storage
+- ⚙️ [Configuration Reference](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/configuration.md) — Detailed configuration options
+- 🏷️ [Attributes Reference](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/attributes.md) — Complete attributes documentation
+- 🔍 [Querying Audits](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying.md) — Advanced query techniques
+- 🗄️ [Multi-Database Setup](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/multi-database.md) — Separate audit storage

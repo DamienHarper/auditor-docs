@@ -1,6 +1,13 @@
+---
+title: "Configuration Reference"
+package: damienharper/auditor-laravel
+version: 1.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-laravel/configuration
+source: https://github.com/DamienHarper/auditor-laravel/blob/main/docs/configuration/index.md
+---
 # Configuration Reference
 
-> > **All configuration options available in auditor-laravel**
+> **All configuration options available in auditor-laravel**
 
 This section covers all configuration options for auditor-laravel.
 
@@ -132,7 +139,7 @@ This is the connection on which Eloquent model events are tracked.
 When `null`, audit entries are stored on the same connection as `connection`.
 
 > [!NOTE]
-> See [Storage Configuration](storage.md) for details on using a dedicated audit database.
+> See [Storage Configuration](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration/storage.md) for details on using a dedicated audit database.
 
 ### storage_mapper
 
@@ -147,7 +154,7 @@ Required when you configure multiple storage connections and need custom routing
 ```
 
 > [!NOTE]
-> See [Storage Configuration](storage.md) for details.
+> See [Storage Configuration](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration/storage.md) for details.
 
 ### table_prefix / table_suffix
 
@@ -177,7 +184,7 @@ AUDITOR_MASK_SECRET=change-me
 ```
 
 > [!TIP]
-> See [Entity Attributes](attributes.md#-mask) for `#[Mask]`.
+> See [Entity Attributes](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration/attributes.md#-mask) for `#[Mask]`.
 
 ### ignored_columns
 
@@ -242,7 +249,7 @@ invokable class resolved from the container, implementing `DH\Auditor\Contract\E
 ```
 
 The label is written in clear when the entries are written: keep masked values out of it. See
-[Diff Label Resolvers](../customization/diff-label-resolvers.md#-labels-of-the-models).
+[Diff Label Resolvers](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/diff-label-resolvers.md#-labels-of-the-models).
 
 ### root_resolver
 
@@ -250,7 +257,7 @@ The label is written in clear when the entries are written: keep masked values o
 |--------------------------|---------|--------------------------------------------------------------|
 | `callable\|string\|null` | `null`  | Extra audit roots of a model that no relation path reaches   |
 
-[`#[AuditRoot]`](attributes.md#-auditroot) and the `roots` model option follow relations. When a root cannot be reached
+[`#[AuditRoot]`](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration/attributes.md#-auditroot) and the `roots` model option follow relations. When a root cannot be reached
 that way (a root computed from several columns, a model of another connection…), this callable returns extra roots of
 a model, keyed by a path or a role of your choice (`callable(Model): array<string, ?Model>`):
 
@@ -287,7 +294,7 @@ final class PaymentRoots
 |--------------------------|---------|------------------------------------------------------------------|
 | `callable\|string\|null` | `null`  | Restricts every query of the reader, for instance to one tenant  |
 
-This callable is applied to every query the reader creates: the [viewer](../viewer/index.md), the `Auditor` facade and
+This callable is applied to every query the reader creates: the [viewer](https://damienharper.github.io/auditor-docs/auditor-laravel/viewer.md), the `Auditor` facade and
 the `Reader` (`createQuery()`, `getLastChanges()`, `getFieldHistory()`, the transaction queries…). It receives the
 query and the class of the model it reads (`callable(Query $query, string $entity): void`), and adds filters to the
 query, for instance to keep the entries written by the members of the current team:
@@ -315,7 +322,7 @@ final class TeamScope
 ```
 
 To keep the entries of the current tenant, record the tenant in the extra data of the entries with an
-[extra data provider](../customization/extra-data.md), and filter on it with a `JsonFilter`:
+[extra data provider](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/extra-data.md), and filter on it with a `JsonFilter`:
 
 ```php
 namespace App\Audit;
@@ -353,7 +360,7 @@ final class TenantScope
 ```
 
 Native JSON support is needed (MySQL 5.7, MariaDB 10.2.3, PostgreSQL 9.4, SQLite 3.38 or later); see
-[Filtering by Extra Data](../customization/extra-data.md#-filtering-by-extra-data-jsonfilter).
+[Filtering by Extra Data](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/extra-data.md#-filtering-by-extra-data-jsonfilter).
 
 - The filters of the scope are ANDed with those of the caller, even on the same column, and `resetQueryPart('filters')`
   keeps them: a caller cannot widen the scope.
@@ -477,9 +484,9 @@ converts the columns back, without losing data.
 | `ignored_columns` | `array`  | `[]`    | Columns to ignore for this model                    |
 | `audited_columns` | `?array` | `null`  | Allowlist: only these columns are audited (`null`: all) |
 | `roles.view`      | `array`  | `[]`    | Gate abilities required to view audits              |
-| `diff_label_resolvers` | `array` | `[]` | Label resolvers, `field => resolver class` (see [Diff Label Resolvers](../customization/diff-label-resolvers.md)) |
-| `roots`           | `array`  | `[]`    | Audit root paths, added to those of [`#[AuditRoot]`](attributes.md#-auditroot) |
-| `max_age`         | `?string` | `null` | Retention: entries older than this ISO 8601 duration are deleted by `audit:clean` (see [Retention](../maintenance/retention.md)) |
+| `diff_label_resolvers` | `array` | `[]` | Label resolvers, `field => resolver class` (see [Diff Label Resolvers](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/diff-label-resolvers.md)) |
+| `roots`           | `array`  | `[]`    | Audit root paths, added to those of [`#[AuditRoot]`](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration/attributes.md#-auditroot) |
+| `max_age`         | `?string` | `null` | Retention: entries older than this ISO 8601 duration are deleted by `audit:clean` (see [Retention](https://damienharper.github.io/auditor-docs/auditor-laravel/maintenance/retention.md)) |
 | `max_entries`     | `?int`   | `null`  | Retention: only the N most recent entries are kept by `audit:clean` (digits accepted) |
 
 **Audited columns.** A column is audited when it is not in the global `ignored_columns`, not in the model
@@ -498,7 +505,7 @@ recorded as a deep diff: only the keys that changed, nested like the value, and 
 changed order are not a change.
 
 > [!TIP]
-> You can also configure entities via PHP attributes on the model class. See [Entity Attributes](attributes.md).
+> You can also configure entities via PHP attributes on the model class. See [Entity Attributes](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration/attributes.md).
 
 ### discover
 
@@ -542,7 +549,7 @@ another connection than the one of the audited models (`--database=…`, tenant 
 | `retention.default_max_age` | `?string` | `null`  | ISO 8601 duration applied by the scheduled pruning to the models without `max_age` |
 
 Nothing is deleted automatically unless `schedule` is set (`AUDITOR_RETENTION_SCHEDULE="0 3 * * *"`). The scheduled
-run applies the retention policies of the models only. See [Retention](../maintenance/retention.md).
+run applies the retention policies of the models only. See [Retention](https://damienharper.github.io/auditor-docs/auditor-laravel/maintenance/retention.md).
 
 ### user_provider
 
@@ -561,7 +568,7 @@ from the service container (its constructor dependencies are injected). Any othe
 `InvalidArgumentException` when auditor starts.
 
 > [!TIP]
-> See [User Provider Customization](../customization/user-provider.md) for creating custom providers.
+> See [User Provider Customization](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/user-provider.md) for creating custom providers.
 
 ### impersonator_resolver
 
@@ -590,7 +597,7 @@ A closure prevents `php artisan config:cache`: put the resolver in an invokable 
 | `callable\|string\|null` | `null`  | Override the default `SecurityProvider`            |
 
 When `null`, the built-in `SecurityProvider` records the client IP (`Request::ip()`) and the guard of the HTTP
-request, and nothing outside a request. See [Security Provider](../customization/security-provider.md).
+request, and nothing outside a request. See [Security Provider](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/security-provider.md).
 
 ### anonymize_ip
 
@@ -618,7 +625,7 @@ When `null`, the built-in `RoleChecker` is used (delegates to `Gate::allows()`).
 that sets abilities is refused.
 
 > [!TIP]
-> See [Role Checker Customization](../customization/role-checker.md) for creating custom checkers.
+> See [Role Checker Customization](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/role-checker.md) for creating custom checkers.
 
 ### extra_data_provider
 
@@ -634,7 +641,7 @@ The callable must return `?array`. The built-in `DH\AuditorLaravel\ExtraData\Ext
 route of the HTTP request (`{"route": "posts.update"}`), as auditor-bundle's.
 
 > [!TIP]
-> See [Extra Data](../customization/extra-data.md) for details and examples.
+> See [Extra Data](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/extra-data.md) for details and examples.
 
 ### blame_job_dispatcher
 
@@ -643,7 +650,7 @@ route of the HTTP request (`{"route": "posts.update"}`), as auditor-bundle's.
 | `bool` | `true`  | Blame the user who dispatched a queued job for its changes     |
 
 The user is added to the hidden data of Laravel's [Context](https://laravel.com/docs/context), which travels in the
-payload of the job (`AUDITOR_BLAME_JOB_DISPATCHER=false` to turn it off). See [Blame Context](../customization/blame-context.md#-queued-jobs).
+payload of the job (`AUDITOR_BLAME_JOB_DISPATCHER=false` to turn it off). See [Blame Context](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/blame-context.md#-queued-jobs).
 
 ## 👁️ Viewer Options
 
@@ -685,7 +692,7 @@ An integer string (`'25'`) is accepted; a value below 1 or not an integer falls 
 ```
 
 The `viewAudit` gate, when it is defined, is checked after them on every page: see
-[Access Control](../viewer/index.md#-access-control).
+[Access Control](https://damienharper.github.io/auditor-docs/auditor-laravel/viewer.md#-access-control).
 
 ### viewer.prefix
 
@@ -724,7 +731,7 @@ Result: viewer available at `/admin/audit`.
 
 `false` (or `'activity_graph' => env(…)` set to `0`, `off`…) hides the graph; `'cache' => false` turns its cache off.
 A missing or null key keeps its default, a `days` value out of range is brought back to 1 or 30, an unknown layout
-falls back to `bottom`. See [Activity Graph](../viewer/index.md#-activity-graph).
+falls back to `bottom`. See [Activity Graph](https://damienharper.github.io/auditor-docs/auditor-laravel/viewer.md#-activity-graph).
 
 ### viewer.access_log
 
@@ -742,7 +749,7 @@ falls back to `bottom`. See [Activity Graph](../viewer/index.md#-activity-graph)
 ```
 
 `true` (or `AUDITOR_VIEWER_ACCESS_LOG` set to `1`, `on`…) turns it on, in the default channel; an empty channel is the
-default one. See [Access Log](../viewer/index.md#access-log).
+default one. See [Access Log](https://damienharper.github.io/auditor-docs/auditor-laravel/viewer.md#access-log).
 
 ## 💬 change_describers
 
@@ -759,7 +766,7 @@ default one. See [Access Log](../viewer/index.md#access-log).
 Each class implements `DH\AuditorLaravel\History\ChangeDescriberInterface` and carries
 `#[DH\AuditorLaravel\Attribute\AsChangeDescriber]` (the model, and optionally the attribute, it describes). Anything
 else, or two describers of the same changes, throws when the viewer first builds its phrases. See
-[Phrases](../viewer/index.md#with-php).
+[Phrases](https://damienharper.github.io/auditor-docs/auditor-laravel/viewer.md#with-php).
 
 ## 📝 Complete Example
 
@@ -834,6 +841,6 @@ AUDITOR_COMPRESSION=false
 
 ## 🚀 Next Steps
 
-- 🏷️ [Entity Attributes](attributes.md) - Configure models with PHP attributes
-- 🗄️ [Storage Configuration](storage.md) - Multi-database setup
-- 🔧 [Customization](../customization/index.md) - Custom providers
+- 🏷️ [Entity Attributes](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration/attributes.md) - Configure models with PHP attributes
+- 🗄️ [Storage Configuration](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration/storage.md) - Multi-database setup
+- 🔧 [Customization](https://damienharper.github.io/auditor-docs/auditor-laravel/customization.md) - Custom providers

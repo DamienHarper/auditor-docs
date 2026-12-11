@@ -1,6 +1,12 @@
+---
+title: "Diff Label Resolvers"
+description: "Store readable labels next to raw values in audit diffs with #[DiffLabel] and DiffLabelResolverInterface services, and show them in the audit log viewer."
+package: damienharper/auditor-bundle
+version: 8.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-bundle/customization/diff-label-resolvers
+source: https://github.com/DamienHarper/auditor-bundle/blob/master/docs/customization/diff-label-resolvers.md
+---
 # Diff Label Resolvers
-
-> Store readable labels next to raw values in audit diffs with #[DiffLabel] and DiffLabelResolverInterface services, and show them in the audit log viewer.
 
 > **Display human-readable labels instead of raw IDs in audit diffs**
 
@@ -264,5 +270,5 @@ The resulting audit diff for an update to both fields:
 
 ## 🚀 Next Steps
 
-- 🏷️ [Entity Attributes](../configuration/attributes.md) — Full attribute reference
-- 📦 [Extra Data](extra-data.md) — Attach request-level context to audit entries
+- 🏷️ [Entity Attributes](https://damienharper.github.io/auditor-docs/auditor-bundle/configuration/attributes.md) — Full attribute reference
+- 📦 [Extra Data](https://damienharper.github.io/auditor-docs/auditor-bundle/customization/extra-data.md) — Attach request-level context to audit entries

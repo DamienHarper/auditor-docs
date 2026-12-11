@@ -1,6 +1,13 @@
+---
+title: "Retention"
+package: damienharper/auditor-laravel
+version: 1.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-laravel/maintenance/retention
+source: https://github.com/DamienHarper/auditor-laravel/blob/main/docs/maintenance/retention.md
+---
 # Retention
 
-> > **Delete the old audit entries with `audit:clean`, by hand or on a schedule**
+> **Delete the old audit entries with `audit:clean`, by hand or on a schedule**
 
 Audit tables only grow. `php artisan audit:clean` deletes the entries created before a cutoff, following the
 retention policies of the models. It wraps the `RetentionPruner` of the Eloquent provider, as `audit:clean` of
@@ -29,17 +36,17 @@ php artisan audit:clean --dry-run --dump-sql               # print the DELETE st
 | `--force`         | Do not ask for confirmation (asked in production only)                                      |
 | `--isolated`      | Do nothing if another `audit:clean --isolated` is running (Laravel's isolatable commands)   |
 
-- Dates are compared in the auditor [`timezone`](../configuration/index.md#timezone), in which the entries are written:
+- Dates are compared in the auditor [`timezone`](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration.md#timezone), in which the entries are written:
   `--date` is read in that timezone too.
 - A model named in `--include` or `--exclude` that has no audit table makes the command fail before anything is
   deleted, and so does a `--date` that is not in the past (`now`, `tomorrow`, a typo in the year), which would delete
   every entry.
 - The command cleans audit tables: it prints each one with its models (see [Shared audit tables](#shared-audit-tables)).
-- When the entries of an audit table are cleaned, the rows of the [audit root index](../configuration/attributes.md#-auditroot)
+- When the entries of an audit table are cleaned, the rows of the [audit root index](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration/attributes.md#-auditroot)
   of that table whose entry is gone are deleted too, also once no model has roots any more (the index is then only
   queried while it has rows of the table).
 - The command does not count the deleted entries: `--dump-sql` prints the statements it ran.
-- The command does not read through the reader: the [`read_scope`](../configuration/index.md#read_scope) and the
+- The command does not read through the reader: the [`read_scope`](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration.md#read_scope) and the
   `view` roles do not apply, the entries of every tenant are cleaned.
 
 ## 📜 Retention Policies
@@ -140,6 +147,6 @@ as the Doctrine provider's command) and `--include`, and `--force` where the com
 
 ## 🚀 Next Steps
 
-- 📤 [Export](export.md) the entries before deleting them
-- ⚙️ [Configuration Reference](../configuration/index.md)
-- 🏷️ [Entity Attributes](../configuration/attributes.md)
+- 📤 [Export](https://damienharper.github.io/auditor-docs/auditor-laravel/maintenance/export.md) the entries before deleting them
+- ⚙️ [Configuration Reference](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration.md)
+- 🏷️ [Entity Attributes](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration/attributes.md)

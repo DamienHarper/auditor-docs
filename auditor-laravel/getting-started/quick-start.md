@@ -1,8 +1,15 @@
+---
+title: "Quick Start"
+package: damienharper/auditor-laravel
+version: 1.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-laravel/getting-started/quick-start
+source: https://github.com/DamienHarper/auditor-laravel/blob/main/docs/getting-started/quick-start.md
+---
 # Quick Start
 
-> > **Audit your first Eloquent model**
+> **Audit your first Eloquent model**
 
-This guide assumes auditor-laravel is [installed](installation.md).
+This guide assumes auditor-laravel is [installed](https://damienharper.github.io/auditor-docs/auditor-laravel/getting-started/installation.md).
 
 ## 🏷️ Mark Your Models as Auditable
 
@@ -29,7 +36,7 @@ its options, or when it lives elsewhere:
 ],
 ```
 
-See [Entity Attributes](../configuration/attributes.md) for `#[Ignore]` and `#[Security]`.
+See [Entity Attributes](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration/attributes.md) for `#[Ignore]` and `#[Security]`.
 
 ## 🗄️ Create the Audit Tables
 
@@ -65,7 +72,7 @@ $entries = Auditor::createQuery(Post::class)->execute();
 ```
 
 To read the history of a model, with the models attached to it, and who changed a field last, see
-[Histories](../histories.md); to assert in your tests what was recorded, see [Testing](../testing.md).
+[Histories](https://damienharper.github.io/auditor-docs/auditor-laravel/histories.md); to assert in your tests what was recorded, see [Testing](https://damienharper.github.io/auditor-docs/auditor-laravel/testing.md).
 
 ## 🔗 Many-to-Many Relations
 
@@ -101,6 +108,8 @@ php artisan audit:snapshot --all                                  # record the c
 php artisan audit:export --format=csv --output=audit.csv          # export the entries (ndjson, json or csv)
 ```
 
+<a id="known-caveats"></a>
+
 ## ⚠️ Known Caveats
 
 - **Bulk queries are not audited**: `Model::query()->update([...])` and `Model::query()->delete()` bypass the
@@ -110,6 +119,6 @@ php artisan audit:export --format=csv --output=audit.csv          # export the e
 
 ## 🚀 Next Steps
 
-- ⚙️ [Configuration Reference](../configuration/index.md) - All configuration options
-- 👁️ [Audit Viewer](../viewer/index.md) - Browse the audit logs in your application
-- 🔧 [Customization](../customization/index.md) - User provider, role checker, extra data
+- ⚙️ [Configuration Reference](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration.md) - All configuration options
+- 👁️ [Audit Viewer](https://damienharper.github.io/auditor-docs/auditor-laravel/viewer.md) - Browse the audit logs in your application
+- 🔧 [Customization](https://damienharper.github.io/auditor-docs/auditor-laravel/customization.md) - User provider, role checker, extra data

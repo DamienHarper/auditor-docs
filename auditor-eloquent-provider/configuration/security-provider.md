@@ -1,6 +1,13 @@
+---
+title: "Security Provider Configuration"
+package: damienharper/auditor-eloquent-provider
+version: 1.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/configuration/security-provider
+source: https://github.com/DamienHarper/auditor-eloquent-provider/blob/main/docs/configuration/security-provider.md
+---
 # Security Provider Configuration
 
-> > **Capture contextual security information for each audit event**
+> **Capture contextual security information for each audit event**
 
 The security provider captures additional contextual information about each audit event, such as the client IP address and context name.
 
@@ -150,5 +157,5 @@ The IP address is stored as `ip` in the `blame` JSON column, as returned by the 
 
 ## Related
 
-- 👤 [User Provider Configuration](user-provider.md)
-- 🛡️ [Role Checker Configuration](role-checker.md)
+- 👤 [User Provider Configuration](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/configuration/user-provider.md)
+- 🛡️ [Role Checker Configuration](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/configuration/role-checker.md)

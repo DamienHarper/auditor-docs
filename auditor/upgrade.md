@@ -1,6 +1,12 @@
+---
+title: "Upgrade Guide"
+description: "Choose the upgrade guide between auditor major versions, check which versions are supported with which PHP and Symfony releases, and update with Composer."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor/upgrade
+source: https://github.com/DamienHarper/auditor/blob/master/docs/upgrade/index.md
+---
 # Upgrade Guide
-
-> Choose the upgrade guide between auditor major versions, check which versions are supported with which PHP and Symfony releases, and update with Composer.
 
 > **Navigate between major versions of auditor**
 
@@ -8,9 +14,9 @@ This guide helps you upgrade between major versions of auditor.
 
 ## 📚 Upgrade Paths
 
-- [⬆️ Upgrading to 5.x from 4.x](v5.md)
-- [⬆️ Upgrading to 4.x from 3.x](v4.md)
-- [⬆️ Upgrading to 3.x from 2.x](v3.md)
+- [⬆️ Upgrading to 5.x from 4.x](https://damienharper.github.io/auditor-docs/auditor/upgrade/v5.md)
+- [⬆️ Upgrading to 4.x from 3.x](https://damienharper.github.io/auditor-docs/auditor/upgrade/v4.md)
+- [⬆️ Upgrading to 3.x from 2.x](https://damienharper.github.io/auditor-docs/auditor/upgrade/v3.md)
 
 ## 📋 Version Support
 

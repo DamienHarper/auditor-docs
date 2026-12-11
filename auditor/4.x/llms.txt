@@ -1,0 +1,27 @@
+# auditor 4.x
+
+> Core library. Composer package: damienharper/auditor.
+
+This is an older major. The current one is 5.x: https://damienharper.github.io/auditor-docs/auditor/llms.txt
+
+Every page is also available as Markdown at its URL followed by ".md". All pages in one file: https://damienharper.github.io/auditor-docs/auditor/4.x/llms-full.txt
+
+## Docs
+
+- [auditor](https://damienharper.github.io/auditor-docs/auditor/4.x.md)
+- [Installation](https://damienharper.github.io/auditor-docs/auditor/4.x/getting-started/installation.md)
+- [Quick Start Guide](https://damienharper.github.io/auditor-docs/auditor/4.x/getting-started/quick-start.md)
+- [Configuration Reference](https://damienharper.github.io/auditor-docs/auditor/4.x/configuration.md)
+- [User Provider Configuration](https://damienharper.github.io/auditor-docs/auditor/4.x/configuration/user-provider.md)
+- [Security Provider Configuration](https://damienharper.github.io/auditor-docs/auditor/4.x/configuration/security-provider.md)
+- [Role Checker Configuration](https://damienharper.github.io/auditor-docs/auditor/4.x/configuration/role-checker.md)
+- [DoctrineProvider](https://damienharper.github.io/auditor-docs/auditor/4.x/providers/doctrine.md)
+- [Building a Custom Provider](https://damienharper.github.io/auditor-docs/auditor/4.x/providers/custom-provider.md)
+- [Querying Audits](https://damienharper.github.io/auditor-docs/auditor/4.x/querying.md)
+- [Console Commands](https://damienharper.github.io/auditor-docs/auditor/4.x/commands.md)
+- [API Reference](https://damienharper.github.io/auditor-docs/auditor/4.x/api.md)
+- [Extra Data](https://damienharper.github.io/auditor-docs/auditor/4.x/extra-data.md)
+- [Contributing](https://damienharper.github.io/auditor-docs/auditor/4.x/contributing.md)
+- [Upgrade Guide](https://damienharper.github.io/auditor-docs/auditor/4.x/upgrade.md)
+- [Upgrading to 3.x from 2.x](https://damienharper.github.io/auditor-docs/auditor/4.x/upgrade/v3.md)
+- [Upgrading to 4.x from 3.x](https://damienharper.github.io/auditor-docs/auditor/4.x/upgrade/v4.md)

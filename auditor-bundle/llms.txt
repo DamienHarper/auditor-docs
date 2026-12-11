@@ -1,0 +1,28 @@
+# auditor-bundle 8.x
+
+> Symfony integration. Composer package: damienharper/auditor-bundle.
+
+Every page is also available as Markdown at its URL followed by ".md". All pages in one file: https://damienharper.github.io/auditor-docs/auditor-bundle/llms-full.txt
+
+## Docs
+
+- [auditor-bundle](https://damienharper.github.io/auditor-docs/auditor-bundle.md): Overview of auditor-bundle, the Symfony bundle that records Doctrine ORM entity changes in audit tables, with its features and version compatibility.
+- [Installation](https://damienharper.github.io/auditor-docs/auditor-bundle/getting-started/installation.md): Install auditor-bundle in a Symfony application, with its requirements, Composer install, bundle and route registration, audit tables and assets.
+- [Configuration Reference](https://damienharper.github.io/auditor-docs/auditor-bundle/configuration.md): Reference of every dh_auditor option in Symfony, from global providers to Doctrine ORM provider options, entities, viewer, retention and logging.
+- [Storage Configuration](https://damienharper.github.io/auditor-docs/auditor-bundle/configuration/storage.md): Configure where audit entries are stored: table naming, a separate audit database with several entity managers, storage mapper and schema updates.
+- [Entity Attributes](https://damienharper.github.io/auditor-docs/auditor-bundle/configuration/attributes.md): Configure audited Doctrine ORM entities with the #[Auditable], #[Ignore], #[Mask], #[Security], #[DiffLabel] and #[AuditRoot] attributes, combined with YAML.
+- [Customization](https://damienharper.github.io/auditor-docs/auditor-bundle/customization.md): Overview of the customizable services of auditor-bundle: user provider, security provider, role checker, console user tracking and other extension points.
+- [User Provider](https://damienharper.github.io/auditor-docs/auditor-bundle/customization/user-provider.md): Customize how the user who made a change is identified in audit entries with a UserProviderInterface service, and how console commands are blamed.
+- [Security Provider](https://damienharper.github.io/auditor-docs/auditor-bundle/customization/security-provider.md): Customize how the client IP address and firewall name are recorded in audit entries with a SecurityProviderInterface service, for example behind a proxy.
+- [Role Checker](https://damienharper.github.io/auditor-docs/auditor-bundle/customization/role-checker.md): Control who can view the audit logs of each entity in the audit log viewer and export with roles.view, #[Security] or a custom RoleCheckerInterface service.
+- [Extra Data](https://damienharper.github.io/auditor-docs/auditor-bundle/customization/extra-data.md): Attach extra data to audit entries in Symfony with the extra_data_provider option or a LifecycleEvent listener, then read and filter it with JsonFilter.
+- [Blame Context](https://damienharper.github.io/auditor-docs/auditor-bundle/customization/blame-context.md): Record how a change was made (an import, a console command, a Messenger message) in audit entries with BlameContextStack and the Messenger middleware.
+- [Diff Label Resolvers](https://damienharper.github.io/auditor-docs/auditor-bundle/customization/diff-label-resolvers.md): Store readable labels next to raw values in audit diffs with #[DiffLabel] and DiffLabelResolverInterface services, and show them in the audit log viewer.
+- [Histories](https://damienharper.github.io/auditor-docs/auditor-bundle/customization/histories.md): Show the history of a business object across entities: audit roots, root queries, field labels, phrases, Twig functions and the History Twig component.
+- [Custom Audit Provider](https://damienharper.github.io/auditor-docs/auditor-bundle/customization/custom-provider.md): Register a custom auditor provider in a Symfony application with the dh_auditor.provider service tag, alone or next to the Doctrine ORM provider.
+- [Audit Viewer](https://damienharper.github.io/auditor-docs/auditor-bundle/viewer.md): Enable, secure and customize the audit log viewer of auditor-bundle: routes, pages, export, activity graph, access control, URL generation and templates.
+- [Testing](https://damienharper.github.io/auditor-docs/auditor-bundle/testing.md): Assert in the tests of a Symfony application what auditor-bundle recorded: AuditAssertionsTrait for KernelTestCase and WebTestCase, single table inheritance, JSON deep diffs, DAMA DoctrineTestBundle.
+- [Contributing](https://damienharper.github.io/auditor-docs/auditor-bundle/contributing.md): Contribute to auditor-bundle: report bugs, set up the development environment, run the tests and QA tools locally or with Docker, open pull requests.
+- [Upgrade Guide](https://damienharper.github.io/auditor-docs/auditor-bundle/upgrade.md): Find the upgrade guide between auditor-bundle major versions, the supported versions and the audit table schema commands to run after an upgrade.
+- [Upgrading to 7.0](https://damienharper.github.io/auditor-docs/auditor-bundle/upgrade/v7.md): Upgrade auditor-bundle from 6.x to 7.0: new PHP, Symfony, Doctrine and auditor requirements, removed classes, renamed viewer routes and other breaking changes.
+- [Upgrading to 8.0](https://damienharper.github.io/auditor-docs/auditor-bundle/upgrade/v8.md): Upgrade auditor-bundle from 7.x to 8.0: auditor 5 and auditor-doctrine-provider 2, migration of audit tables to schema v2, breaking changes and new features.

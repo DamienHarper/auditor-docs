@@ -1,0 +1,24 @@
+# auditor-doctrine-provider 1.x
+
+> Doctrine ORM provider. Composer package: damienharper/auditor-doctrine-provider.
+
+This is an older major. The current one is 2.x: https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/llms.txt
+
+Every page is also available as Markdown at its URL followed by ".md". All pages in one file: https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/1.x/llms-full.txt
+
+## Docs
+
+- [auditor-doctrine-provider](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/1.x.md)
+- [Installation](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/1.x/getting-started/installation.md)
+- [Quick Start Guide](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/1.x/getting-started/quick-start.md)
+- [DoctrineProvider](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/1.x/providers/doctrine.md)
+- [DoctrineProvider Configuration](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/1.x/providers/doctrine/configuration.md)
+- [Schema Management](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/1.x/providers/doctrine/schema.md)
+- [Attributes Reference](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/1.x/providers/doctrine/attributes.md)
+- [Services](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/1.x/providers/doctrine/services.md)
+- [Multi-Database Setup](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/1.x/providers/doctrine/multi-database.md)
+- [Querying Audits](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/1.x/querying.md)
+- [Entry Reference](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/1.x/querying/entry.md)
+- [Filters Reference](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/1.x/querying/filters.md)
+- [Extra Data](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/1.x/extra-data.md)
+- [Contributing](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/1.x/contributing.md)

@@ -1,6 +1,12 @@
+---
+title: "Audit Viewer"
+description: "Enable, secure and customize the audit log viewer of auditor-bundle: routes, pages, export, activity graph, access control, URL generation and templates."
+package: damienharper/auditor-bundle
+version: 8.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-bundle/viewer
+source: https://github.com/DamienHarper/auditor-bundle/blob/master/docs/viewer/index.md
+---
 # Audit Viewer
-
-> Enable, secure and customize the audit log viewer of auditor-bundle: routes, pages, export, activity graph, access control, URL generation and templates.
 
 > **Web interface for browsing audit logs**
 
@@ -69,7 +75,7 @@ dh_auditor:
 
 The viewer tells each action (a database transaction) as a phrase, such as *alice changed Status: Draft → Published
 and added to Tags: symfony and audit*, with its technical details one click away. The phrases come from the
-[history phrases](../customization/histories.md#-phrases): translate or describe them to speak the words of your
+[history phrases](https://damienharper.github.io/auditor-docs/auditor-bundle/customization/histories.md#-phrases): translate or describe them to speak the words of your
 application. The objects they name link to their history, and are marked *(deleted)* when they no longer exist (when
 their identifier is an integer or a string; an object hidden by a Doctrine SQL filter, such as a soft delete, is
 marked as well).
@@ -89,7 +95,7 @@ marked as well).
 ### Object History (`/audit/{entity}/{id}`)
 
 The history of one object and of the entities attached to it (`#[AuditRoot]`, `roots` entity option, see
-[Histories](../customization/histories.md)), newest first, grouped by day:
+[Histories](https://damienharper.github.io/auditor-docs/auditor-bundle/customization/histories.md)), newest first, grouped by day:
 
 - one row per action: icon, author (linked to their actions), phrase, time, origin (Web, Command line, Messenger,
   System), blame context and, when the author was impersonated (switch user), who impersonated them; the whole row
@@ -406,7 +412,7 @@ The context holds:
 - `user`: the user identifier, null for an anonymous request; `impersonator`: the identifier of the user who
   impersonates it (`switch_user`), null otherwise;
 - `ip`: the client IP given by the `security_provider`, as in the audit entries: anonymized when
-  [`anonymize_ip`](../configuration/index.md#anonymize_ip) is on.
+  [`anonymize_ip`](https://damienharper.github.io/auditor-docs/auditor-bundle/configuration.md#anonymize_ip) is on.
 
 To keep these lines apart, route the channel to a handler of its own:
 
@@ -591,7 +597,7 @@ of Tailwind; a layout that extends yours does not need it.
 > The rules of the viewer sit in the cascade layers of Tailwind (`base`, `components`, `utilities`). A rule of your
 > application outside any layer (Bootstrap, plain CSS such as `select { padding: … }`) wins over all of them on the
 > elements it matches, whatever the order of the stylesheets. Put such rules in a layer, or scope them out of the
-> viewer. An application that compiles the viewer itself (see [Styling](../customization/histories.md#styling))
+> viewer. An application that compiles the viewer itself (see [Styling](https://damienharper.github.io/auditor-docs/auditor-bundle/customization/histories.md#styling))
 > does not load `app.css` as well.
 
 ### Template Blocks
@@ -650,5 +656,5 @@ Routes are not registered, `/audit` returns 404. While auditor itself is disable
 
 ## 🚀 Next Steps
 
-- 🛡️ [Role Checker](../customization/role-checker.md) - Access control
-- ⚙️ [Configuration](../configuration/index.md) - All options
+- 🛡️ [Role Checker](https://damienharper.github.io/auditor-docs/auditor-bundle/customization/role-checker.md) - Access control
+- ⚙️ [Configuration](https://damienharper.github.io/auditor-docs/auditor-bundle/configuration.md) - All options

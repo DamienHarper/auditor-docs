@@ -1,7 +1,11 @@
-# Introduction
-
-> Doctrine ORM provider of the auditor library: records inserts, updates, deletes and many-to-many changes of entities in audit tables, in the flush transaction.
-
+---
+title: "auditor-doctrine-provider"
+description: "Doctrine ORM provider of the auditor library: records inserts, updates, deletes and many-to-many changes of entities in audit tables, in the flush transaction."
+package: damienharper/auditor-doctrine-provider
+version: 2.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-doctrine-provider
+source: https://github.com/DamienHarper/auditor-doctrine-provider/blob/main/docs/index.md
+---
 # auditor-doctrine-provider
 
 > **Doctrine ORM provider for the auditor audit-log library**
@@ -113,14 +117,14 @@ flowchart TD
 
 ## Quick Links
 
-- [Installation Guide](getting-started/installation.md)
-- [Quick Start](getting-started/quick-start.md)
-- [DoctrineProvider](providers/doctrine/index.md)
-- [Configuration Reference](providers/doctrine/configuration.md)
-- [Querying Audits](querying/index.md)
-- [Histories](querying/history.md)
-- [Performance](providers/doctrine/performance.md)
-- [Upgrade Guide](upgrade/index.md)
+- [Installation Guide](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/getting-started/installation.md)
+- [Quick Start](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/getting-started/quick-start.md)
+- [DoctrineProvider](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine.md)
+- [Configuration Reference](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/configuration.md)
+- [Querying Audits](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying.md)
+- [Histories](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying/history.md)
+- [Performance](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/performance.md)
+- [Upgrade Guide](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/upgrade.md)
 
 ## Related Projects
 

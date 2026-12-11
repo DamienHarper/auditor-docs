@@ -1,7 +1,11 @@
-# Introduction
-
-> Overview of auditor, a provider-based PHP audit log library: features, architecture and data flow, available providers, supported databases and versions.
-
+---
+title: "auditor"
+description: "Overview of auditor, a provider-based PHP audit log library: features, architecture and data flow, available providers, supported databases and versions."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor
+source: https://github.com/DamienHarper/auditor/blob/master/docs/index.md
+---
 # auditor
 
 > **The missing audit log library for PHP**
@@ -97,7 +101,7 @@ flowchart TD
 
 1. **Entity Change** → Your application modifies data
 2. **Detection** → The provider's `AuditingService` detects the change
-3. **Processing** → `TransactionProcessor` computes diffs and prepares audit data (`extra_data` comes from the [extra data provider](extra-data.md) when one is set, `null` otherwise)
+3. **Processing** → `TransactionProcessor` computes diffs and prepares audit data (`extra_data` comes from the [extra data provider](https://damienharper.github.io/auditor-docs/auditor/extra-data.md) when one is set, `null` otherwise)
 4. **Event** → A `LifecycleEvent` is dispatched with the audit payload and the entity object
 5. **Enrichment** *(optional)* → Your listener(s) inspect the entity and populate `extra_data` in the payload
 6. **Persistence** → The provider's `StorageService` persists the audit entry to the database
@@ -106,10 +110,10 @@ flowchart TD
 
 | Provider | Package | Storage technology |
 |----------|---------|-------------------|
-| DoctrineProvider | [auditor-doctrine-provider](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider) | Doctrine ORM / DBAL |
-| EloquentProvider | [auditor-eloquent-provider](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider) | Eloquent ORM (Laravel or standalone Illuminate Database) |
+| DoctrineProvider | [auditor-doctrine-provider](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider.md) | Doctrine ORM / DBAL |
+| EloquentProvider | [auditor-eloquent-provider](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider.md) | Eloquent ORM (Laravel or standalone Illuminate Database) |
 
-> Need a different backend? See [Building a Custom Provider](providers/custom-provider.md).
+> Need a different backend? See [Building a Custom Provider](https://damienharper.github.io/auditor-docs/auditor/providers/custom-provider.md).
 
 ## Database Support
 
@@ -137,15 +141,15 @@ Database support depends on the provider used. Via **DoctrineProvider**:
 
 ## Quick Links
 
-- [Installation Guide](getting-started/installation.md)
-- [Quick Start](getting-started/quick-start.md)
-- [Configuration Reference](configuration/index.md)
-- [DoctrineProvider](providers/doctrine/index.md)
-- [Building a Custom Provider](providers/custom-provider.md)
-- [Querying Audits](querying/index.md)
-- [Histories](history.md)
-- [Extra Data](extra-data.md)
-- [API Reference](api/index.md)
+- [Installation Guide](https://damienharper.github.io/auditor-docs/auditor/getting-started/installation.md)
+- [Quick Start](https://damienharper.github.io/auditor-docs/auditor/getting-started/quick-start.md)
+- [Configuration Reference](https://damienharper.github.io/auditor-docs/auditor/configuration.md)
+- [DoctrineProvider](https://damienharper.github.io/auditor-docs/auditor/providers/doctrine.md)
+- [Building a Custom Provider](https://damienharper.github.io/auditor-docs/auditor/providers/custom-provider.md)
+- [Querying Audits](https://damienharper.github.io/auditor-docs/auditor/querying.md)
+- [Histories](https://damienharper.github.io/auditor-docs/auditor/history.md)
+- [Extra Data](https://damienharper.github.io/auditor-docs/auditor/extra-data.md)
+- [API Reference](https://damienharper.github.io/auditor-docs/auditor/api.md)
 
 ## Related Projects
 

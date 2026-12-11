@@ -1,6 +1,12 @@
+---
+title: "DoctrineProvider Configuration"
+description: "All DoctrineProvider options: audit table prefix and suffix, ignored and audited columns, entity options, batch INSERT, compression, mask secret, storage mapper."
+package: damienharper/auditor-doctrine-provider
+version: 2.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/configuration
+source: https://github.com/DamienHarper/auditor-doctrine-provider/blob/main/docs/providers/doctrine/configuration.md
+---
 # DoctrineProvider Configuration
-
-> All DoctrineProvider options: audit table prefix and suffix, ignored and audited columns, entity options, batch INSERT, compression, mask secret, storage mapper.
 
 > **All configuration options for the DoctrineProvider**
 
@@ -50,9 +56,9 @@ $configuration = new Configuration([
 | `skip_disabled_entities` | `bool`    | `false`    | No audit table for entities disabled by their configuration (see below) |
 | `compression`    | `bool`            | `false`    | Store `diffs`/`extra_data` compressed (MariaDB)  |
 | `ignored_columns_resolver` | `callable\|null` | `null` | Returns the properties to ignore for a given entity object (see below) |
-| `root_resolver`  | `callable\|null`  | `null`     | Returns extra audit roots of an entity object (see [Histories](../../querying/history.md)) |
-| `entity_label_resolver` | `callable\|null` | `null` | Builds the label of an entity written in the diffs (see [Histories](../../querying/history.md#-entity-labels)) |
-| `read_scope`     | `callable\|null`  | `null`     | Applied to every query the reader creates, to restrict what can be read (see [Histories](../../querying/history.md#-read-scope)) |
+| `root_resolver`  | `callable\|null`  | `null`     | Returns extra audit roots of an entity object (see [Histories](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying/history.md)) |
+| `entity_label_resolver` | `callable\|null` | `null` | Builds the label of an entity written in the diffs (see [Histories](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying/history.md#-entity-labels)) |
+| `read_scope`     | `callable\|null`  | `null`     | Applied to every query the reader creates, to restrict what can be read (see [Histories](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying/history.md#-read-scope)) |
 
 ## 📛 Table Naming
 
@@ -245,7 +251,7 @@ $configuration = new Configuration([
 | `roles`           | `array`    | `null`  | View permissions (`['view' => ['ROLE_X']]`)     |
 | `max_age`         | `?string`  | `null`  | Retention: ISO 8601 duration applied by `audit:clean` instead of the global cutoff |
 | `max_entries`     | `?int`     | `null`  | Retention: number of most recent entries kept by `audit:clean` |
-| `roots`           | `list<string>` | `[]` | Audit root paths, merged with `#[AuditRoot]` (see [Histories](../../querying/history.md)) |
+| `roots`           | `list<string>` | `[]` | Audit root paths, merged with `#[AuditRoot]` (see [Histories](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying/history.md)) |
 
 `max_age` and `max_entries` take precedence over the `#[Auditable(maxAge: ..., maxEntries: ...)]` values, key by key:
 setting only `max_age` keeps the attribute `maxEntries`, and an explicit `null` disables the attribute value.
@@ -321,7 +327,7 @@ The snapshot makes `remove` entries larger, and lets `ChangedFieldFilter` match 
 ## 🎭 Masked Values
 
 `mask_secret` keys the HMAC-SHA256 that `#[Mask(strategy: MaskStrategy::KeyedHash)]` stores instead of a value
-(see [Attributes](attributes.md#-mask)). It must be at least 32 bytes long. Without it, an entity with a keyed hash
+(see [Attributes](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/attributes.md#-mask)). It must be at least 32 bytes long. Without it, an entity with a keyed hash
 mask fails when the attributes are loaded.
 
 ```php
@@ -347,7 +353,7 @@ $configuration = new Configuration([
 
 > [!TIP]
 > With 500 to 1,000 audited entities per flush, `batch_size: 500` made a flush 10 to 18 % faster on SQLite, 19 to
-> 51 % faster on MySQL and 44 to 67 % faster on PostgreSQL in our measurements: see [Performance](performance.md) for
+> 51 % faster on MySQL and 44 to 67 % faster on PostgreSQL in our measurements: see [Performance](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/performance.md) for
 > the method, the full results and how to reproduce them.
 
 **Why is it off by default?** Only because of the `id`: a `LifecycleEvent` listener, or another storage provider, that
@@ -377,7 +383,7 @@ nothing else: the entries are written in the same database transaction, and a fa
   audit entries cannot be written, the commit fails with the first of these failures and the audited transaction is
   rolled back, so that no change is committed without its audit entries (as with `batch_size: 0`, where a failure to
   write an audit entry also fails the flush). This includes audit entries
-  stored on another connection (see [Multi-Database Configuration](multi-database.md)): those already written by an
+  stored on another connection (see [Multi-Database Configuration](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/multi-database.md)): those already written by an
   early batch are deleted when the audited transaction is rolled back, as they are with `batch_size: 0`.
 - **Outside of a commit**: `DoctrineProvider::persist()` called directly, outside of the commit of an audited
   transaction, still writes the audit entry immediately.
@@ -396,7 +402,7 @@ $configuration = new Configuration([
 |------------|----------------------------------------------------------------------------------------------|
 | MariaDB    | `diffs` and `extra_data` are declared `JSON COMPRESSED` (transparent column compression)      |
 | PostgreSQL | None: large `JSONB` values are already compressed by PostgreSQL (TOAST)                      |
-| MySQL      | None: MySQL has no column compression (see [Schema Management](schema.md#mysql--mariadb))     |
+| MySQL      | None: MySQL has no column compression (see [Schema Management](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/schema.md#mysql--mariadb))     |
 | SQLite     | None                                                                                          |
 
 MariaDB compresses and decompresses the values transparently: reading audit entries, `JsonFilter` and JSON functions in
@@ -454,7 +460,7 @@ $configuration = new Configuration([
 When using multiple storage EntityManagers, the storage mapper determines where to store audits for each entity.
 
 > [!NOTE]
-> See [Multi-Database Configuration](multi-database.md) for detailed information.
+> See [Multi-Database Configuration](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/multi-database.md) for detailed information.
 
 ```php
 use DH\Auditor\Provider\Doctrine\Service\StorageService;
@@ -583,7 +589,7 @@ $configuration = new Configuration([
 
 ## Next Steps
 
-- 🏷️ [Attributes Reference](attributes.md)
-- 🗄️ [Multi-Database Setup](multi-database.md)
-- 🛠️ [Schema Management](schema.md)
-- 📊 [Performance](performance.md)
+- 🏷️ [Attributes Reference](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/attributes.md)
+- 🗄️ [Multi-Database Setup](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/multi-database.md)
+- 🛠️ [Schema Management](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/schema.md)
+- 📊 [Performance](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/performance.md)

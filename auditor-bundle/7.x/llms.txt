@@ -1,0 +1,24 @@
+# auditor-bundle 7.x
+
+> Symfony integration. Composer package: damienharper/auditor-bundle.
+
+This is an older major. The current one is 8.x: https://damienharper.github.io/auditor-docs/auditor-bundle/llms.txt
+
+Every page is also available as Markdown at its URL followed by ".md". All pages in one file: https://damienharper.github.io/auditor-docs/auditor-bundle/7.x/llms-full.txt
+
+## Docs
+
+- [auditor-bundle](https://damienharper.github.io/auditor-docs/auditor-bundle/7.x.md)
+- [Installation](https://damienharper.github.io/auditor-docs/auditor-bundle/7.x/getting-started/installation.md)
+- [Configuration Reference](https://damienharper.github.io/auditor-docs/auditor-bundle/7.x/configuration.md)
+- [Storage Configuration](https://damienharper.github.io/auditor-docs/auditor-bundle/7.x/configuration/storage.md)
+- [Entity Attributes](https://damienharper.github.io/auditor-docs/auditor-bundle/7.x/configuration/attributes.md)
+- [Customization](https://damienharper.github.io/auditor-docs/auditor-bundle/7.x/customization.md)
+- [User Provider](https://damienharper.github.io/auditor-docs/auditor-bundle/7.x/customization/user-provider.md)
+- [Security Provider](https://damienharper.github.io/auditor-docs/auditor-bundle/7.x/customization/security-provider.md)
+- [Role Checker](https://damienharper.github.io/auditor-docs/auditor-bundle/7.x/customization/role-checker.md)
+- [Extra Data](https://damienharper.github.io/auditor-docs/auditor-bundle/7.x/customization/extra-data.md)
+- [Audit Viewer](https://damienharper.github.io/auditor-docs/auditor-bundle/7.x/viewer.md)
+- [Contributing](https://damienharper.github.io/auditor-docs/auditor-bundle/7.x/contributing.md)
+- [Upgrade Guide](https://damienharper.github.io/auditor-docs/auditor-bundle/7.x/upgrade.md)
+- [Upgrading to 7.0](https://damienharper.github.io/auditor-docs/auditor-bundle/7.x/upgrade/v7.md)

@@ -1,6 +1,13 @@
+---
+title: "Configuration Reference"
+package: damienharper/auditor-eloquent-provider
+version: 1.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/configuration
+source: https://github.com/DamienHarper/auditor-eloquent-provider/blob/main/docs/configuration/index.md
+---
 # Configuration Reference
 
-> > **All configuration options available in auditor**
+> **All configuration options available in auditor**
 
 This section covers all configuration options available in the auditor core.
 
@@ -91,7 +98,7 @@ interface UserInterface
 }
 ```
 
-See [User Provider Configuration](user-provider.md) for more details.
+See [User Provider Configuration](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/configuration/user-provider.md) for more details.
 
 ## 🔐 Security Provider
 
@@ -109,7 +116,7 @@ $configuration->setSecurityProvider(function (): array {
 });
 ```
 
-See [Security Provider Configuration](security-provider.md) for more details.
+See [Security Provider Configuration](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/configuration/security-provider.md) for more details.
 
 ## 🛡️ Role Checker
 
@@ -123,11 +130,11 @@ $configuration->setRoleChecker(function (string $entity, string $scope): bool {
 });
 ```
 
-See [Role Checker Configuration](role-checker.md) for more details.
+See [Role Checker Configuration](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/configuration/role-checker.md) for more details.
 
 ## 🗄️ EloquentProvider Configuration
 
-The EloquentProvider has its own configuration. See [EloquentProvider Configuration](../providers/eloquent/configuration.md) for details.
+The EloquentProvider has its own configuration. See [EloquentProvider Configuration](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/configuration.md) for details.
 
 ## 📝 Configuration Summary
 
@@ -173,7 +180,7 @@ $auditor = new Auditor($configuration, new EventDispatcher());
 
 ## Next Steps
 
-- 👤 [User Provider Configuration](user-provider.md)
-- 🔐 [Security Provider Configuration](security-provider.md)
-- 🛡️ [Role Checker Configuration](role-checker.md)
-- 🗄️ [EloquentProvider Configuration](../providers/eloquent/configuration.md)
+- 👤 [User Provider Configuration](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/configuration/user-provider.md)
+- 🔐 [Security Provider Configuration](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/configuration/security-provider.md)
+- 🛡️ [Role Checker Configuration](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/configuration/role-checker.md)
+- 🗄️ [EloquentProvider Configuration](https://damienharper.github.io/auditor-docs/auditor-eloquent-provider/providers/eloquent/configuration.md)

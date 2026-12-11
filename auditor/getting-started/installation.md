@@ -1,6 +1,12 @@
+---
+title: "Installation"
+description: "Install the auditor PHP audit log library with Composer, check the PHP and Symfony requirements, and add the Doctrine ORM provider or the Symfony bundle."
+package: damienharper/auditor
+version: 5.x
+canonical: https://damienharper.github.io/auditor-docs/auditor/getting-started/installation
+source: https://github.com/DamienHarper/auditor/blob/master/docs/getting-started/installation.md
+---
 # Installation
-
-> Install the auditor PHP audit log library with Composer, check the PHP and Symfony requirements, and add the Doctrine ORM provider or the Symfony bundle.
 
 > **Install auditor using Composer**
 
@@ -76,7 +82,7 @@ composer require damienharper/auditor-bundle
 
 The library can be used without Symfony. You'll need to manually configure the Auditor and register providers.
 
-See the [Quick Start Guide](quick-start.md) for a complete setup example.
+See the [Quick Start Guide](https://damienharper.github.io/auditor-docs/auditor/getting-started/quick-start.md) for a complete setup example.
 
 ## 📚 Dependencies
 
@@ -101,6 +107,6 @@ Provider packages bring their own additional dependencies. For example, `auditor
 
 ## Next Steps
 
-- 🚀 [Quick Start Guide](quick-start.md) - Set up auditing in your project
-- ⚙️ [Configuration](../configuration/index.md) - Configure auditor for your needs
-- 🗄️ [DoctrineProvider](../providers/doctrine/index.md) - Learn about the Doctrine provider
+- 🚀 [Quick Start Guide](https://damienharper.github.io/auditor-docs/auditor/getting-started/quick-start.md) - Set up auditing in your project
+- ⚙️ [Configuration](https://damienharper.github.io/auditor-docs/auditor/configuration.md) - Configure auditor for your needs
+- 🗄️ [DoctrineProvider](https://damienharper.github.io/auditor-docs/auditor/providers/doctrine.md) - Learn about the Doctrine provider

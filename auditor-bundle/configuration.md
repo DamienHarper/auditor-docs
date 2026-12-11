@@ -1,6 +1,12 @@
+---
+title: "Configuration Reference"
+description: "Reference of every dh_auditor option in Symfony, from global providers to Doctrine ORM provider options, entities, viewer, retention and logging."
+package: damienharper/auditor-bundle
+version: 8.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-bundle/configuration
+source: https://github.com/DamienHarper/auditor-bundle/blob/master/docs/configuration/index.md
+---
 # Configuration Reference
-
-> Reference of every dh_auditor option in Symfony, from global providers to Doctrine ORM provider options, entities, viewer, retention and logging.
 
 > **All configuration options available in auditor-bundle**
 
@@ -85,7 +91,7 @@ dh_auditor:
 ```
 
 > [!TIP]
-> See [User Provider Customization](../customization/user-provider.md) for creating custom providers.
+> See [User Provider Customization](https://damienharper.github.io/auditor-docs/auditor-bundle/customization/user-provider.md) for creating custom providers.
 
 ### security_provider
 
@@ -99,7 +105,7 @@ dh_auditor:
 ```
 
 > [!TIP]
-> See [Security Provider Customization](../customization/security-provider.md) for creating custom providers.
+> See [Security Provider Customization](https://damienharper.github.io/auditor-docs/auditor-bundle/customization/security-provider.md) for creating custom providers.
 
 ### anonymize_ip
 
@@ -130,7 +136,7 @@ dh_auditor:
 ```
 
 > [!TIP]
-> See [Role Checker Customization](../customization/role-checker.md) for creating custom checkers.
+> See [Role Checker Customization](https://damienharper.github.io/auditor-docs/auditor-bundle/customization/role-checker.md) for creating custom checkers.
 
 ## 🗄️ Doctrine Provider Options
 
@@ -211,7 +217,7 @@ properties: it never audits a property ignored by the configuration or left out 
 | `entity_label_resolver` | `?string` | `~` | Service ID of an `EntityLabelResolverInterface`: label of an entity in the diffs |
 | `read_scope` | `?string` | `~` | Service ID of a callable `(Query, string $entity): void` applied to every query of the reader |
 
-See [Histories](../customization/histories.md).
+See [Histories](https://damienharper.github.io/auditor-docs/auditor-bundle/customization/histories.md).
 
 ### entities
 
@@ -261,7 +267,7 @@ dh_auditor:
 | `roles.view`            | `array`   | `[]`    | Roles required to view audits                          |
 | `retention.max_age`     | `?string` | `~`     | Entries older than this ISO 8601 duration are pruned   |
 | `retention.max_entries` | `?int`    | `~`     | Only the N most recent entries are kept                |
-| `roots`                 | `array`   | `[]`    | Audit root paths, merged with `#[AuditRoot]` (see [Histories](../customization/histories.md)) |
+| `roots`                 | `array`   | `[]`    | Audit root paths, merged with `#[AuditRoot]` (see [Histories](https://damienharper.github.io/auditor-docs/auditor-bundle/customization/histories.md)) |
 
 **Audited properties.** A property is audited when it is not in the global `ignored_columns`, not in the entity
 `ignored_columns` nor marked with `#[Ignore]`, listed in `audited_columns` (when set) and not returned by the
@@ -299,7 +305,7 @@ dh_auditor:
 ```
 
 > [!NOTE]
-> See [Multi-Database Setup](storage.md) for details on using multiple storage services.
+> See [Multi-Database Setup](https://damienharper.github.io/auditor-docs/auditor-bundle/configuration/storage.md) for details on using multiple storage services.
 
 ### auditing_services
 
@@ -332,7 +338,7 @@ dh_auditor:
 ```
 
 > [!NOTE]
-> See [Multi-Database Setup](storage.md) for details.
+> See [Multi-Database Setup](https://damienharper.github.io/auditor-docs/auditor-bundle/configuration/storage.md) for details.
 
 ### utf8_convert
 
@@ -387,7 +393,7 @@ dh_auditor:
 With `0`, each audit entry is written with its own `INSERT`. A positive value buffers the audit entries of the
 database transaction being committed and writes them with multi-row `INSERT`s, right before the `COMMIT` or as soon as
 `batch_size` entries are buffered: flushes of many entities are faster. Values between `100` and `1000` are a good
-start; the `LifecycleEvent` payload of a buffered entry has no `id`. See the provider's [Batch INSERT](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/configuration#-batch-insert)
+start; the `LifecycleEvent` payload of a buffered entry has no `id`. See the provider's [Batch INSERT](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/configuration.md#-batch-insert)
 documentation for the trade-offs.
 
 ```yaml
@@ -401,7 +407,7 @@ dh_auditor:
 > The default stays `0` only because a buffered entry has no `id` in its `LifecycleEvent` payload. If no listener of
 > your application reads `$payload['id']`, `batch_size: 500` makes flushes of hundreds of entities 10 to 18 % faster
 > on SQLite, 19 to 51 % on MySQL and 44 to 67 % on PostgreSQL (see the provider's
-> [Performance](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/performance)
+> [Performance](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/performance.md)
 > page).
 
 ### compression
@@ -459,7 +465,7 @@ uncompressed columns without losing data.
 | `string \| null` | `null`  | Secret of the `#[Mask(strategy: MaskStrategy::KeyedHash)]` fields, at least 32 bytes |
 
 Keys the HMAC-SHA256 stored instead of the value of a field marked with `#[Mask(strategy: MaskStrategy::KeyedHash)]` (see
-[Attributes](attributes.md#-mask)). A flush that writes a keyed hash without it throws.
+[Attributes](https://damienharper.github.io/auditor-docs/auditor-bundle/configuration/attributes.md#-mask)). A flush that writes a keyed hash without it throws.
 
 ```yaml
 dh_auditor:
@@ -525,8 +531,8 @@ dh_auditor:
 |-------------|--------|---------|---------------------|
 | `enabled`   | `bool` | `false` | Enable the viewer   |
 | `page_size` | `int`  | `50`    | Actions per page of the lists of actions; revisions per page of the revisions of an object; default entries per page of the `<twig:DhAuditor:History>` component |
-| `access_log` | `bool` | `false` | Log each request of the viewer and of the export (`auditor` channel), see [Access Log](../viewer/index.md#access-log) |
-| `activity_graph` | `array` | | Activity graph of the overview (`enabled`, `days`, `layout`, `cache`), see [Activity Graph](../viewer/index.md#-activity-graph) |
+| `access_log` | `bool` | `false` | Log each request of the viewer and of the export (`auditor` channel), see [Access Log](https://damienharper.github.io/auditor-docs/auditor-bundle/viewer.md#access-log) |
+| `activity_graph` | `array` | | Activity graph of the overview (`enabled`, `days`, `layout`, `cache`), see [Activity Graph](https://damienharper.github.io/auditor-docs/auditor-bundle/viewer.md#-activity-graph) |
 
 ### retention
 
@@ -661,6 +667,6 @@ dh_auditor:
 
 ## 🚀 Next Steps
 
-- 🏷️ [Entity Attributes](attributes.md) - Configure entities with PHP attributes
-- 🗄️ [Storage Configuration](storage.md) - Multi-database setup
-- 🔧 [Customization](../customization/index.md) - Custom providers
+- 🏷️ [Entity Attributes](https://damienharper.github.io/auditor-docs/auditor-bundle/configuration/attributes.md) - Configure entities with PHP attributes
+- 🗄️ [Storage Configuration](https://damienharper.github.io/auditor-docs/auditor-bundle/configuration/storage.md) - Multi-database setup
+- 🔧 [Customization](https://damienharper.github.io/auditor-docs/auditor-bundle/customization.md) - Custom providers

@@ -1,6 +1,12 @@
+---
+title: "DoctrineProvider"
+description: "Overview of the DoctrineProvider: what it tracks on flush, the audit table columns and action types, its architecture, and limitations such as DQL and raw SQL."
+package: damienharper/auditor-doctrine-provider
+version: 2.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine
+source: https://github.com/DamienHarper/auditor-doctrine-provider/blob/main/docs/providers/doctrine/index.md
+---
 # DoctrineProvider
-
-> Overview of the DoctrineProvider: what it tracks on flush, the audit table columns and action types, its architecture, and limitations such as DQL and raw SQL.
 
 > **The Doctrine ORM provider for the auditor library**
 
@@ -39,7 +45,7 @@ For each audited entity, a corresponding audit table is created:
 | `object_id`      | `string(255)` | ID of the audited entity                                          |
 | `discriminator`  | `string(255)` | Entity class (for inheritance hierarchies)                        |
 | `transaction_id` | `char(26)`    | ULID grouping related changes from the same flush                 |
-| `diffs`          | `json`        | The actual changes — see [schema reference](schema.md)            |
+| `diffs`          | `json`        | The actual changes — see [schema reference](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/schema.md)            |
 | `extra_data`     | `json`        | Custom extra data (populated via listener)                        |
 | `blame_id`       | `string(255)` | User identifier                                                   |
 | `blame`          | `json`        | Blame context: `username`, `user_fqdn`, `user_firewall`, `ip`, plus `impersonator` and `via` when set |
@@ -97,12 +103,12 @@ flowchart TB
 
 ## 📚 Sections
 
-- [Configuration](configuration.md) — Configure the DoctrineProvider
-- [Attributes](attributes.md) — Mark entities and fields for auditing
-- [Services](services.md) — AuditingService and StorageService
-- [Schema Management](schema.md) — Audit table management
-- [Multi-Database](multi-database.md) — Store audits in a separate database
-- [Performance](performance.md) — Flush benchmarks and schema v2 migration duration
+- [Configuration](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/configuration.md) — Configure the DoctrineProvider
+- [Attributes](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/attributes.md) — Mark entities and fields for auditing
+- [Services](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/services.md) — AuditingService and StorageService
+- [Schema Management](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/schema.md) — Audit table management
+- [Multi-Database](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/multi-database.md) — Store audits in a separate database
+- [Performance](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/performance.md) — Flush benchmarks and schema v2 migration duration
 
 ## 🚀 Basic Usage
 
@@ -138,6 +144,6 @@ $auditor->registerProvider($provider);
 
 ## Next Steps
 
-- ⚙️ [Configuration Reference](configuration.md)
-- 🏷️ [Attributes Reference](attributes.md)
-- 🔍 [Querying Audits](../../querying/index.md)
+- ⚙️ [Configuration Reference](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/configuration.md)
+- 🏷️ [Attributes Reference](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/attributes.md)
+- 🔍 [Querying Audits](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying.md)

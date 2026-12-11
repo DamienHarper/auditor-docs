@@ -1,6 +1,12 @@
+---
+title: "Testing"
+description: "Assert in the tests of a Symfony application what auditor-bundle recorded: AuditAssertionsTrait for KernelTestCase and WebTestCase, single table inheritance, JSON deep diffs, DAMA DoctrineTestBundle."
+package: damienharper/auditor-bundle
+version: 8.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-bundle/testing
+source: https://github.com/DamienHarper/auditor-bundle/blob/master/docs/testing.md
+---
 # Testing
-
-> Assert in the tests of a Symfony application what auditor-bundle recorded: AuditAssertionsTrait for KernelTestCase and WebTestCase, single table inheritance, JSON deep diffs, DAMA DoctrineTestBundle.
 
 > **Assert in your tests what the audit recorded**
 

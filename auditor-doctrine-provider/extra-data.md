@@ -1,6 +1,12 @@
+---
+title: "Extra Data"
+description: "Attach custom JSON to Doctrine audit entries in extra_data, with an extra_data_provider or a LifecycleEvent listener, then filter and index it with JsonFilter."
+package: damienharper/auditor-doctrine-provider
+version: 2.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/extra-data
+source: https://github.com/DamienHarper/auditor-doctrine-provider/blob/main/docs/extra-data.md
+---
 # Extra Data
-
-> Attach custom JSON to Doctrine audit entries in extra_data, with an extra_data_provider or a LifecycleEvent listener, then filter and index it with JsonFilter.
 
 > **Attach custom contextual information to audit entries**
 
@@ -210,7 +216,7 @@ $entries = $query->execute();
 | `IS NOT NULL` | Key holds a value other than `null` | `new JsonFilter('extra_data', 'dept', null, 'IS NOT NULL')` |
 
 Values are compared as JSON writes them: `3` and `'3'` both match the number `3` and the string `"3"`, `true` matches
-the boolean `true`. See the [Filters Reference](querying/filters.md#-jsonfilter) for the details.
+the boolean `true`. See the [Filters Reference](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying/filters.md#-jsonfilter) for the details.
 
 ### Supported Databases
 
@@ -274,7 +280,7 @@ CREATE INDEX idx_extra_department ON user_audit ((extra_data->>'department'));
 
 ## Related
 
-- 🚀 [Quick Start](getting-started/quick-start.md)
-- 📦 [Entry Reference](querying/entry.md)
-- 🎯 [Filters Reference](querying/filters.md)
-- ⚙️ [Configuration Reference](providers/doctrine/configuration.md)
+- 🚀 [Quick Start](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/getting-started/quick-start.md)
+- 📦 [Entry Reference](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying/entry.md)
+- 🎯 [Filters Reference](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/querying/filters.md)
+- ⚙️ [Configuration Reference](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/configuration.md)

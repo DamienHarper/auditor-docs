@@ -1,6 +1,12 @@
+---
+title: "Installation"
+description: "Install auditor-doctrine-provider with Composer: PHP, Doctrine DBAL/ORM and auditor requirements of the 2.x and 1.x lines, and when to use auditor-bundle."
+package: damienharper/auditor-doctrine-provider
+version: 2.x
+canonical: https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/getting-started/installation
+source: https://github.com/DamienHarper/auditor-doctrine-provider/blob/main/docs/getting-started/installation.md
+---
 # Installation
-
-> Install auditor-doctrine-provider with Composer: PHP, Doctrine DBAL/ORM and auditor requirements of the 2.x and 1.x lines, and when to use auditor-bundle.
 
 > **Install auditor-doctrine-provider using Composer**
 
@@ -61,13 +67,13 @@ Some packages the provider uses are not required directly:
 
 > [!NOTE]
 > The `audit:*` commands are Symfony Console commands. Without the bundle, register them in your own
-> `Symfony\Component\Console\Application` (see [Registering Commands](../providers/doctrine/schema.md#registering-commands-standalone))
+> `Symfony\Component\Console\Application` (see [Registering Commands](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/schema.md#registering-commands-standalone))
 > and require `symfony/console` explicitly if you rely on it directly.
 
 ---
 
 ## Next Steps
 
-- 🚀 [Quick Start Guide](quick-start.md)
-- ⚙️ [Configuration Reference](../providers/doctrine/configuration.md)
-- 🗄️ [DoctrineProvider](../providers/doctrine/index.md)
+- 🚀 [Quick Start Guide](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/getting-started/quick-start.md)
+- ⚙️ [Configuration Reference](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine/configuration.md)
+- 🗄️ [DoctrineProvider](https://damienharper.github.io/auditor-docs/auditor-doctrine-provider/providers/doctrine.md)
