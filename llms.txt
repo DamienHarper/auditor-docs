@@ -1,8 +1,8 @@
 # auditor
 
-> auditor is a family of PHP packages for audit logs: auditor (provider-agnostic core), auditor-doctrine-provider (Doctrine ORM change tracking and audit tables), auditor-eloquent-provider (Eloquent ORM change tracking and audit tables) and auditor-bundle (Symfony integration and audit viewer, formerly DoctrineAuditBundle).
+> auditor is a family of PHP packages for audit logs: auditor (provider-agnostic core), auditor-doctrine-provider (Doctrine ORM change tracking and audit tables), auditor-eloquent-provider (Eloquent ORM change tracking and audit tables), auditor-bundle (Symfony integration and audit viewer, formerly DoctrineAuditBundle) and auditor-laravel (Laravel integration and audit viewer).
 
-Symfony applications install damienharper/auditor-bundle; Doctrine ORM applications without Symfony install damienharper/auditor-doctrine-provider; Eloquent ORM applications (Laravel or standalone Illuminate Database) install damienharper/auditor-eloquent-provider; damienharper/auditor alone is the core. These docs describe the latest line of each package; older lines are listed on the site.
+Symfony applications install damienharper/auditor-bundle; Laravel applications install damienharper/auditor-laravel; Doctrine ORM applications without Symfony install damienharper/auditor-doctrine-provider; Eloquent ORM applications without Laravel (standalone Illuminate Database) install damienharper/auditor-eloquent-provider; damienharper/auditor alone is the core. These docs describe the latest line of each package; older lines are listed on the site.
 
 ## auditor (core)
 
@@ -90,3 +90,25 @@ Symfony applications install damienharper/auditor-bundle; Doctrine ORM applicati
 - [Upgrading to 7.0](https://damienharper.github.io/auditor-docs/auditor-bundle/upgrade/v7.md): Upgrade auditor-bundle from 6.x to 7.0: new PHP, Symfony, Doctrine and auditor requirements, removed classes, renamed viewer routes and other break...
 - [Upgrading to 8.0](https://damienharper.github.io/auditor-docs/auditor-bundle/upgrade/v8.md): Upgrade auditor-bundle from 7.x to 8.0: auditor 5 and auditor-doctrine-provider 2, migration of audit tables to schema v2, breaking changes and new...
 - [Audit Viewer](https://damienharper.github.io/auditor-docs/auditor-bundle/viewer.md): Enable, secure and customize the audit log viewer of auditor-bundle: routes, pages, export, activity graph, access control, URL generation and temp...
+
+## auditor-laravel
+
+- [Introduction](https://damienharper.github.io/auditor-docs/auditor-laravel.md): > **Laravel integration for the auditor library**
+- [Installation](https://damienharper.github.io/auditor-docs/auditor-laravel/getting-started/installation.md): > **Install auditor-laravel in your Laravel application**
+- [Quick Start](https://damienharper.github.io/auditor-docs/auditor-laravel/getting-started/quick-start.md): > **Audit your first Eloquent model**
+- [Entity Attributes](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration/attributes.md): > **Configure auditing with PHP 8 attributes**
+- [Configuration Reference](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration.md): > **All configuration options available in auditor-laravel**
+- [Storage Configuration](https://damienharper.github.io/auditor-docs/auditor-laravel/configuration/storage.md): > **Configure audit storage, including multi-database setups**
+- [Blame Context](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/blame-context.md): > **Record how a change was made: an Artisan command, a queued job, an import…**
+- [Diff Label Resolvers](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/diff-label-resolvers.md): Store readable labels next to raw values in audit diffs with #[DiffLabel] resolvers built by the Laravel container, and label the models written in...
+- [Extra Data](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/extra-data.md): > **Store additional contextual information in audit entries**
+- [Customization](https://damienharper.github.io/auditor-docs/auditor-laravel/customization.md): > **Customize the package's providers for your specific needs**
+- [Role Checker](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/role-checker.md): > **Customize access control for the audit viewer**
+- [Security Provider](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/security-provider.md): > **Customize how the client IP and the guard are recorded in audit entries**
+- [User Provider](https://damienharper.github.io/auditor-docs/auditor-laravel/customization/user-provider.md): > **Customize how the current user is identified in audit entries**
+- [Histories](https://damienharper.github.io/auditor-docs/auditor-laravel/histories.md): Read the history of a model in a Laravel application: the HasAuditHistory trait, audit roots, cursor pages, the last change of a field, the Auditor...
+- [Export](https://damienharper.github.io/auditor-docs/auditor-laravel/maintenance/export.md): > **Export audit entries as NDJSON, JSON or CSV with `audit:export`**
+- [Retention](https://damienharper.github.io/auditor-docs/auditor-laravel/maintenance/retention.md): > **Delete the old audit entries with `audit:clean`, by hand or on a schedule**
+- [Snapshots](https://damienharper.github.io/auditor-docs/auditor-laravel/maintenance/snapshots.md): > **Record the current state of existing models with `audit:snapshot`**
+- [Testing](https://damienharper.github.io/auditor-docs/auditor-laravel/testing.md): Assert in the tests of a Laravel application what auditor recorded: the InteractsWithAudits trait, models or class and key, JSON deep diffs and the...
+- [Audit Viewer](https://damienharper.github.io/auditor-docs/auditor-laravel/viewer.md): > **Web interface for browsing audit logs**
