@@ -4,12 +4,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "prepare-content": "node scripts/prepare-content.mjs",
+    "sources:update": "node scripts/resolve-sources.mjs",
+    "sources:fetch": "node scripts/fetch-sources.mjs",
+    "prepare-content": "node scripts/fetch-sources.mjs && node scripts/prepare-content.mjs",
     "dev": "npm run prepare-content && astro dev --port 4000",
     "build": "npm run prepare-content && astro build",
     "preview": "astro preview --port 4000",
     "astro": "astro",
-    "docusaurus": "node scripts/docusaurus-compat.mjs"
+    "check-links": "node scripts/check-links.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.4.0",

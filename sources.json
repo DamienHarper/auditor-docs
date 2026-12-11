@@ -1,0 +1,10 @@
+{
+  "$comment": "Packages of the site, in the order of the site. Every major from `since` is read from the docs/ folder of its highest X.Y.Z tag (scripts/resolve-sources.mjs writes sources.lock.json); `archived` majors, whose tags have no docs/, are served from archive/<id>/<N>.x/.",
+  "packages": [
+    { "id": "auditor", "label": "auditor", "group": "Core", "short": "Core library", "composer": "damienharper/auditor", "repo": "DamienHarper/auditor", "branch": "master", "since": 4, "archived": ["3.x"] },
+    { "id": "auditor-bundle", "label": "auditor-bundle", "group": "Integrations", "short": "Symfony integration", "composer": "damienharper/auditor-bundle", "repo": "DamienHarper/auditor-bundle", "branch": "master", "since": 7, "archived": ["6.x"] },
+    { "id": "auditor-laravel", "label": "auditor-laravel", "group": "Integrations", "short": "Laravel integration", "composer": "damienharper/auditor-laravel", "repo": "DamienHarper/auditor-laravel", "branch": "main", "since": 1, "archived": [] },
+    { "id": "auditor-doctrine-provider", "label": "auditor-doctrine-provider", "group": "Providers", "short": "Doctrine ORM provider", "composer": "damienharper/auditor-doctrine-provider", "repo": "DamienHarper/auditor-doctrine-provider", "branch": "main", "since": 1, "archived": [] },
+    { "id": "auditor-eloquent-provider", "label": "auditor-eloquent-provider", "group": "Providers", "short": "Eloquent ORM provider", "composer": "damienharper/auditor-eloquent-provider", "repo": "DamienHarper/auditor-eloquent-provider", "branch": "main", "since": 1, "archived": [] }
+  ]
+}

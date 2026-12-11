@@ -1,0 +1,54 @@
+name: Check
+
+# Builds the site and checks its links, without deploying it.
+# - On the pull requests of auditor-docs.
+# - Called by the docs-check.yml workflow of a package, on its pull requests that change docs/: the site is built with
+#   the docs/ folder of the pull request in place of the latest major of the package.
+# The built site is attached to the run (artifact "site"): download it and serve it to preview the pull request.
+on:
+  pull_request:
+  workflow_call:
+    inputs:
+      package:
+        description: 'Package whose docs/ folder replaces its latest major, e.g. auditor-bundle'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout auditor-docs
+        uses: actions/checkout@v7
+        with:
+          repository: DamienHarper/auditor-docs
+          ref: ${{ github.repository == 'DamienHarper/auditor-docs' && github.ref || 'master' }}
+          path: site
+      - name: Checkout the package
+        if: inputs.package != ''
+        uses: actions/checkout@v7
+        with:
+          path: package
+          sparse-checkout: docs
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+        working-directory: site
+      - name: Build
+        working-directory: site
+        env:
+          DOCS_LOCAL: ${{ inputs.package != '' && format('{0}={1}/package/docs', inputs.package, github.workspace) || '' }}
+        run: npm run build
+      - run: npm run check-links
+        working-directory: site
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: site/dist
+          retention-days: 7
