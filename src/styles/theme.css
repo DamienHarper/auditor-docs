@@ -133,3 +133,33 @@ pre.mermaid {
 .sl-markdown-content td:first-child code {
   white-space: nowrap;
 }
+
+/* Emojis of the docs drawn as line icons (src/remark/emoji-icons.mjs). */
+.au-icon,
+.sl-markdown-content .au-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-inline-end: 0.4em;
+  vertical-align: -0.125em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--sl-color-text-accent);
+  flex: none;
+  /* Starlight spaces the last non-inline child of a list item: an icon is inline. */
+  margin-block: 0 !important;
+}
+.sl-markdown-content :is(h2, h3, h4) > .au-icon {
+  width: 0.85em;
+  height: 0.85em;
+  vertical-align: -0.08em;
+  margin-inline-end: 0.35em;
+}
+.au-icon--ok { color: #10b981; }
+.au-icon--ko { color: #ef4444; }
+.au-icon--warn { color: #f59e0b; }
+td > .au-icon:only-child,
+td > .au-icon:last-child { margin-inline-end: 0; }

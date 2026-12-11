@@ -6,7 +6,8 @@ import sitemap from '@astrojs/sitemap';
 import starlightGitHubAlerts from 'starlight-github-alerts';
 import fs from 'node:fs';
 import path from 'node:path';
-import headingIdsWithoutVariationSelector from './src/remark/heading-ids-without-variation-selector.mjs';
+import { unified } from '@astrojs/markdown-remark';
+import emojiIcons from './src/remark/emoji-icons.mjs';
 import { redirects } from './src/redirects.mjs';
 
 // Written by scripts/prepare-content.mjs (npm run build runs it first).
@@ -60,7 +61,8 @@ export default defineConfig({
   trailingSlash: 'never',
   build: { format: 'file' },
   markdown: {
-    remarkPlugins: [headingIdsWithoutVariationSelector],
+    // unified (remark) rather than Astro's default Sätteri processor, for the remark plugin of the emojis.
+    processor: unified({ remarkPlugins: [emojiIcons] }),
   },
   integrations: [
     // Must come before Starlight.

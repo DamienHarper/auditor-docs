@@ -1,0 +1,19 @@
+{
+  "✅": "circle-check", "🔍": "search", "🚀": "rocket", "📦": "package", "⚙": "settings", "🗄": "database",
+  "🔧": "wrench", "📋": "clipboard-list", "📝": "notebook-pen", "🏷": "tag", "⚠": "triangle-alert", "🔐": "lock-keyhole",
+  "📚": "library-big", "👤": "user", "🛡": "shield", "🔗": "link", "❌": "circle-x", "📖": "book-open",
+  "🔄": "refresh-cw", "💡": "lightbulb", "🌐": "globe", "🔒": "lock", "🔌": "plug", "🔀": "shuffle",
+  "⬆": "circle-arrow-up", "📜": "scroll-text", "🛠": "hammer", "🚫": "ban", "🏗": "blocks", "👁": "eye",
+  "📄": "file-text", "🧭": "compass", "🌳": "git-fork", "🧩": "puzzle", "❓": "circle-help", "🎯": "target",
+  "📤": "upload", "🔎": "scan-search", "🗑": "trash-2", "📊": "chart-column", "🖥": "monitor", "🧹": "brush-cleaning",
+  "✨": "sparkles", "🐛": "bug", "🧪": "flask-conical", "💬": "message-square", "🎨": "palette", "🔢": "hash",
+  "🌍": "earth", "📅": "calendar", "🎭": "venetian-mask", "🎵": "music", "📸": "camera", "📛": "badge",
+  "💾": "save", "🤝": "handshake", "⭐": "star", "💻": "laptop", "🐳": "container", "🤖": "bot",
+  "✏": "pencil", "🔑": "key-round", "🛤": "route", "📁": "folder", "⚡": "zap", "📐": "ruler",
+  "🙈": "eye-off", "⏰": "alarm-clock", "♻": "recycle", "📥": "download", "🌙": "moon", "🗃": "archive",
+  "🗺": "map", "🤔": "message-circle-question", "🗳": "vote", "🎧": "headphones", "🔵": "circle-dot", "📃": "file",
+  "🕰": "clock", "📣": "megaphone", "🎉": "party-popper", "🔡": "case-lower", "🆕": "badge-plus", "🕵": "user-search",
+  "🏁": "flag", "📨": "mail", "🗜": "file-archive", "⏭": "skip-forward", "🧱": "brick-wall", "✍": "pen-line",
+  "🐘": "database-zap", "💭": "message-circle", "☁": "cloud", "🌩": "cloud-lightning", "📡": "radio-tower",
+  "🔟": "list-ordered", "🩺": "stethoscope", "🗂": "folder-tree", "🧬": "dna", "📌": "pin"
+}
