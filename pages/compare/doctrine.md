@@ -1,5 +1,5 @@
 ---
-title: auditor compared with Gedmo Loggable and EntityAudit
+title: auditor compared with Gedmo Loggable and EntityAuditBundle
 description: "How auditor and auditor-bundle differ from Gedmo Loggable and EntityAuditBundle for Doctrine ORM: what is stored, transactions, associations, viewer and maintenance."
 ---
 
