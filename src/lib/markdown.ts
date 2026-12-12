@@ -1,5 +1,5 @@
 import type { CollectionEntry } from 'astro:content';
-import { locate, pageUrl, PACKAGES, type Package, type PackageVersion } from './packages';
+import { BASE, locate, pageUrl, PACKAGES, type Package, type PackageVersion } from './packages';
 
 export const SITE = 'https://damienharper.github.io';
 
@@ -16,16 +16,17 @@ function absolutize(body: string): string {
 
 /** The Markdown twin of a page: front matter for agents, then the source of the page. */
 export function markdownTwin(entry: CollectionEntry<'docs'>): string {
-  const where = locate(entry.id)!;
-  const url = pageUrl(where.pkg, where.version, where.path);
+  const where = locate(entry.id);
+  const url = where ? pageUrl(where.pkg, where.version, where.path) : `${BASE}/${entry.id}`;
   const front = [
     '---',
     `title: ${JSON.stringify(entry.data.title)}`,
     ...(entry.data.description ? [`description: ${JSON.stringify(entry.data.description)}`] : []),
-    `package: ${where.pkg.composer}`,
-    `version: ${where.version.version}${where.version.latest ? '' : ' (older major)'}`,
+    ...(where
+      ? [`package: ${where.pkg.composer}`, `version: ${where.version.version}${where.version.latest ? '' : ' (older major)'}`]
+      : []),
     `canonical: ${absolute(url)}`,
-    ...(entry.data.source ? [`source: https://github.com/${where.pkg.repo}/blob/${where.pkg.branch}/${entry.data.source}`] : []),
+    ...(where && entry.data.source ? [`source: https://github.com/${where.pkg.repo}/blob/${where.pkg.branch}/${entry.data.source}`] : []),
     '---',
     '',
   ].join('\n');
@@ -33,6 +34,9 @@ export function markdownTwin(entry: CollectionEntry<'docs'>): string {
 }
 
 export const isPackagePage = (entry: CollectionEntry<'docs'>) => locate(entry.id) !== null;
+
+/** Pages of the site itself, copied from pages/ (the comparisons). */
+export const isSitePage = (id: string) => id.startsWith('compare/');
 
 /** Pages of a package version, in the order of its sidebar. */
 export function orderedPages(entries: CollectionEntry<'docs'>[], pkg: Package, version: PackageVersion) {

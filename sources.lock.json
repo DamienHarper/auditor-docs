@@ -58,5 +58,12 @@
         "sha": "0f19b33c657b9c8a8df4d2b01130cc2483bb5267"
       }
     ]
+  },
+  "releases": {
+    "auditor": "23a5594c4a16",
+    "auditor-bundle": "3e9cc2b9ac30",
+    "auditor-laravel": "0624d76d565f",
+    "auditor-doctrine-provider": "68bc1a7f25a3",
+    "auditor-eloquent-provider": "2caa5f05d01a"
   }
 }

@@ -135,6 +135,9 @@ const features = [
           ))
         }
       </div>
+      <p class="switch">
+        Coming from another library? See how auditor compares with <a href={`${BASE}/compare/laravel`}>laravel-auditing and laravel-activitylog</a>, or with <a href={`${BASE}/compare/doctrine`}>Gedmo Loggable and EntityAuditBundle</a>.
+      </p>
     </section>
 
     <section class="band">
@@ -184,6 +187,13 @@ const features = [
     color: var(--au-muted);
     margin: 0.4rem 0 1.75rem;
     font-size: 1.05rem;
+  }
+  .switch {
+    color: var(--au-muted);
+    margin: 1.75rem 0 0;
+  }
+  .switch a {
+    color: var(--sl-color-text-accent);
   }
 
   /* Hero */

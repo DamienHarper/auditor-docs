@@ -1,0 +1,84 @@
+---
+// Release notes of every package, newest first, read from GitHub at build time (src/lib/releases.ts).
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import PackageIcon from '../components/PackageIcon.astro';
+import { allReleases } from '../lib/releases';
+
+const packages = await allReleases();
+const anchor = (tag: string, id: string) => `${id}-${tag}`.replace(/[^\w-]/g, '-');
+const headings = packages.flatMap(({ pkg, releases }) => [
+  { depth: 2, slug: pkg.id, text: pkg.label },
+  ...(releases ?? []).slice(0, 5).map((r) => ({ depth: 3, slug: anchor(r.tag, pkg.id), text: r.tag })),
+]);
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Releases',
+    description: 'Release notes of auditor, auditor-bundle, auditor-laravel and the Doctrine and Eloquent providers, newest first.',
+    tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 3 },
+  }}
+  headings={headings}
+>
+  <p>
+    The ten most recent releases of each package, from GitHub; the notes of the older ones are folded. Upgrade guides are
+    in the documentation of each package.
+  </p>
+  {
+    packages.map(({ pkg, releases, all }) => (
+      <section class="au-releases">
+        <h2 id={pkg.id}>
+          <PackageIcon id={pkg.id} size="1.5rem" /> {pkg.label}
+        </h2>
+        <p class="au-releases-meta">
+          {pkg.short} · <a href={all}>All releases on GitHub</a>
+        </p>
+        {releases === null && <p>The release notes could not be read when the site was built: see GitHub.</p>}
+        {releases?.map((r, i) => (
+          <article class="au-release">
+            <h3 id={anchor(r.tag, pkg.id)}>
+              <a href={r.url}>{r.name}</a>
+              {r.prerelease && <span class="au-badge">pre-release</span>}
+            </h3>
+            <p class="au-releases-meta"><time datetime={r.date}>{r.date}</time></p>
+            {i < 2 ? (
+              <div class="au-release-body" set:html={r.html} />
+            ) : (
+              <details>
+                <summary>Release notes</summary>
+                <div class="au-release-body" set:html={r.html} />
+              </details>
+            )}
+          </article>
+        ))}
+      </section>
+    ))
+  }
+</StarlightPage>
+
+<style>
+  .au-releases h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+  }
+  .au-release h3 a {
+    text-decoration: none;
+  }
+  .au-releases-meta {
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-sm);
+  }
+  .au-release {
+    border-top: 1px solid var(--au-border);
+    padding-top: 1rem;
+  }
+  .au-badge {
+    margin-left: 0.5rem;
+    font: 600 var(--sl-text-xs) var(--sl-font-mono);
+    padding: 0.05rem 0.4rem;
+    border-radius: 0.375rem;
+    background: var(--sl-color-gray-6);
+    vertical-align: middle;
+  }
+</style>

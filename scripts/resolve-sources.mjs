@@ -1,9 +1,11 @@
 // Writes sources.lock.json: for each package of sources.json, the highest X.Y.Z tag of every major from `since`,
 // with its commit, plus the archived majors. A new major, or a new tag of any major (maintenance releases of an older
-// major included), changes the lock; the publish workflow then rebuilds the site.
+// major included), changes the lock; the publish workflow then rebuilds the site. So does a release published or
+// edited on GitHub (a fingerprint of the ten latest releases of each package, for the releases page).
 //
 // Usage: node scripts/resolve-sources.mjs   (prints "changed" or "unchanged"; sets the `changed` output in Actions)
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import { LOCK, major, packages, readJson, writeJson } from './sources.mjs';
 
@@ -36,8 +38,30 @@ for (const pkg of packages()) {
   ].sort((a, b) => major(b.version) - major(a.version));
 }
 
-const previous = fs.existsSync(LOCK) ? JSON.stringify(readJson(LOCK)) : null;
-const next = { packages: result };
+// Fingerprint of the ten latest releases of a package (tag and last edit), or null when GitHub cannot be read.
+async function releases(repo) {
+  const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'auditor-docs' };
+  if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  try {
+    const response = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=10`, { headers });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const list = (await response.json()).filter((r) => !r.draft).map((r) => `${r.tag_name}@${r.updated_at}`);
+    return createHash('sha1').update(list.join('\n')).digest('hex').slice(0, 12);
+  } catch (error) {
+    console.warn(`releases of ${repo} not read: ${error.message}`);
+    return null;
+  }
+}
+
+const previousLock = fs.existsSync(LOCK) ? readJson(LOCK) : null;
+const fingerprints = {};
+for (const pkg of packages()) {
+  // An unreadable API keeps the previous fingerprint: no rebuild for it.
+  fingerprints[pkg.id] = (await releases(pkg.repo)) ?? previousLock?.releases?.[pkg.id] ?? null;
+}
+
+const previous = previousLock ? JSON.stringify(previousLock) : null;
+const next = { packages: result, releases: fingerprints };
 const changed = previous !== JSON.stringify(next);
 if (changed) writeJson(LOCK, next);
 

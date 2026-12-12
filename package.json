@@ -11,7 +11,8 @@
     "build": "npm run prepare-content && astro build",
     "preview": "astro preview --port 4000",
     "astro": "astro",
-    "check-links": "node scripts/check-links.mjs"
+    "check-links": "node scripts/check-links.mjs",
+    "og-images": "node scripts/og-images.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.4.0",

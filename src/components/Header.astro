@@ -38,6 +38,7 @@ const groups = (['Integrations', 'Providers'] as const).map((label) => ({
         </details>
       ))
     }
+    <a href={`${BASE}/releases`} aria-current={Astro.url.pathname.replace(/\.html$/, '').endsWith('/releases') ? 'page' : undefined}>Releases</a>
   </nav>
   <div class="au-search sl-flex print:hidden">{config.pagefind && <Search />}</div>
   <div class="sl-hidden md:sl-flex print:hidden right-group">

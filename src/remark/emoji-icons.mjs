@@ -10,9 +10,10 @@ import { createRequire } from 'node:module';
 import GithubSlugger from 'github-slugger';
 import { toString } from 'mdast-util-to-string';
 import { SKIP, visit } from 'unist-util-visit';
+// Imported rather than read next to this file: the plugin is also bundled into the pages (releases).
+import ICONS from './emoji-icons.json' with { type: 'json' };
 
 const require = createRequire(import.meta.url);
-const ICONS = JSON.parse(fs.readFileSync(new URL('./emoji-icons.json', import.meta.url), 'utf8'));
 const LUCIDE = require.resolve('lucide-static/package.json').replace(/package\.json$/, 'icons/');
 
 // Emojis only: pictographs and symbols, not the arrows of the text ("→"), unless written as emojis ("↕️").

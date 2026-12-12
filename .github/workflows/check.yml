@@ -46,6 +46,8 @@ jobs:
         env:
           DOCS_LOCAL: ${{ inputs.package != '' && format('{0}={1}/package/docs', inputs.package, github.workspace) || '' }}
           DOCS_NEXT: ${{ inputs.package != '' && '1' || '' }}
+          # Release notes of the packages (src/lib/releases.ts): the token lifts the rate limit of the GitHub API.
+          GITHUB_TOKEN: ${{ github.token }}
         run: npm run build
       - run: npm run check-links
         working-directory: site
