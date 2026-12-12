@@ -107,6 +107,7 @@ npm run preview      # sert dist/
 
 npm run sources:update                                    # relit les tags et met à jour sources.lock.json
 DOCS_LOCAL=auditor-bundle=../auditor-bundle/docs npm run dev   # la doc d'un dépôt local à la place de sa dernière majeure
+DOCS_NEXT=1 npm run build                                       # dernière majeure de chaque paquet lue sur sa branche par défaut (comme docs-check)
 ```
 
 Pousser sur `master` publie le site.

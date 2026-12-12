@@ -1,5 +1,8 @@
 // Fetches the docs/ folder of every tag of sources.lock.json into .sources/<package>/<N>.x/ (git-ignored): a shallow,
 // sparse clone of the tag, kept as long as the lock names the same commit.
+// With DOCS_NEXT=1, the latest major of each package is read from the head of its default branch instead of its tag:
+// the docs-check workflow of the packages checks a pull request against the docs that the next tags will publish
+// (a page of the core that is not tagged yet, for instance).
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,13 +11,26 @@ import { CACHE, localDocs, lock, packages } from './sources.mjs';
 const git = (cwd, ...args) => execFileSync('git', args, { cwd, stdio: ['ignore', 'ignore', 'inherit'] });
 const local = localDocs();
 const repos = Object.fromEntries(packages().map((p) => [p.id, p.repo]));
+const branches = Object.fromEntries(packages().map((p) => [p.id, p.branch]));
+const next = ['1', 'true'].includes(process.env.DOCS_NEXT ?? '');
+
+const head = (id) => {
+  const out = execFileSync('git', ['ls-remote', `https://github.com/${repos[id]}.git`, `refs/heads/${branches[id]}`], { encoding: 'utf8' });
+  const sha = out.split(/\s/)[0];
+  if (!sha) throw new Error(`${repos[id]} has no ${branches[id]} branch.`);
+  return sha;
+};
 
 for (const [id, versions] of Object.entries(lock())) {
-  for (const { version, tag, sha } of versions) {
+  for (let { version, tag, sha } of versions) {
     if (!tag) continue;
-    if (local?.id === id && version === versions.find((v) => v.tag)?.version) {
+    const latest = version === versions.find((v) => v.tag)?.version;
+    if (local?.id === id && latest) {
       console.log(`${id} ${version}: local docs ${local.dir}`);
       continue;
+    }
+    if (next && latest) {
+      [tag, sha] = [branches[id], head(id)];
     }
     const dir = path.join(CACHE, id, version);
     const marker = path.join(dir, '.sha');

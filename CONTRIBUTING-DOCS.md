@@ -77,5 +77,9 @@ From a clone of auditor-docs, next to the package:
 DOCS_LOCAL=auditor-bundle=../auditor-bundle/docs npm run dev
 ```
 
-A pull request that changes `docs/` runs `docs-check.yml`, which builds the site with its `docs/`, checks the links
-and attaches the built site to the run.
+A pull request that changes `docs/` runs `docs-check.yml`, which builds the site with its `docs/` and the other
+packages read from their default branch (`DOCS_NEXT=1`), checks the links and attaches the built site to the run.
+
+The site itself is built from the tags: a link to a page of another package only works once that package is tagged
+with it. Link to the packages a package depends on (an integration to the core and its provider), whose tags come
+first, not the other way around.
