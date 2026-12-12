@@ -3,7 +3,8 @@ name: Check
 # Builds the site and checks its links, without deploying it.
 # - On the pull requests of auditor-docs.
 # - Called by the docs-check.yml workflow of a package, on its pull requests that change docs/: the site is built with
-#   the docs/ folder of the pull request in place of the latest major of the package.
+#   the docs/ folder of the pull request in place of the latest major of the package, and the latest major of the other
+#   packages read from their default branch (DOCS_NEXT), so that the pull request can link to pages not tagged yet.
 # The built site is attached to the run (artifact "site"): download it and serve it to preview the pull request.
 on:
   pull_request:
@@ -44,6 +45,7 @@ jobs:
         working-directory: site
         env:
           DOCS_LOCAL: ${{ inputs.package != '' && format('{0}={1}/package/docs', inputs.package, github.workspace) || '' }}
+          DOCS_NEXT: ${{ inputs.package != '' && '1' || '' }}
         run: npm run build
       - run: npm run check-links
         working-directory: site

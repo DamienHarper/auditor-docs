@@ -1,5 +1,5 @@
-// Checks the links of the built site (dist/): every link to a page of the site must reach a page or a redirect, and
-// every anchor must exist on its page. Exits with 1 on a broken link.
+// Checks the links of the built site (dist/): every link to a page of the site must reach a page or a redirect, every
+// anchor must exist on its page, and every redirect must lead to a page. Exits with 1 on a broken link.
 import fs from 'node:fs';
 import path from 'node:path';
 import { root } from './sources.mjs';
@@ -33,7 +33,12 @@ function resolve(target) {
 
 const broken = [];
 for (const [file, page] of pages) {
-  if (page.redirect) continue;
+  if (page.redirect) {
+    const to = /http-equiv="refresh" content="0; url=([^"]+)"/.exec(page.html)?.[1];
+    const target = to?.startsWith(BASE) ? resolve(decode(to).slice(BASE.length).split('#')[0]) : null;
+    if (target === null || pages.get(target)?.redirect) broken.push(`${file}: redirects to ${to} (no such page)`);
+    continue;
+  }
   // Links of the content only: the header, sidebar and footer are the same on every page.
   for (const [, raw] of page.html.matchAll(/<a\s[^>]*?href="([^"]+)"/g)) {
     const href = decode(raw);

@@ -36,7 +36,10 @@ sécurité si un déclenchement a été perdu).
 | `sources.lock.json` | Tag et commit de chaque majeure. Écrit par `npm run sources:update` et par `publish.yml` |
 | `archive/<paquet>/<N>.x/` | Majeures dont les tags n'ont pas de `docs/` (auditor 3.x, auditor-bundle 6.x) |
 | `overrides/<paquet>/<N>.x/` | Fichiers qui remplacent ceux d'un tag (corrections d'une ancienne majeure sans nouveau tag) |
-| `sidebars/<paquet>.json` | Barre latérale de la dernière majeure ; `sidebars/<paquet>/<N>.x.json` pour une ancienne majeure qui a la sienne |
+| `docs/sidebar.json` (dans le paquet) | Barre latérale de la majeure, livrée avec ses pages : prioritaire sur `sidebars/` |
+| `docs/redirects.json` (dans le paquet) | Pages déplacées par la majeure : `{"ancienne/page": "nouvelle/page"}`, ou un chemin du site (`"/auditor-doctrine-provider/commands"`) pour une page partie dans un autre paquet |
+| `sidebars/<paquet>.json` | Barre latérale de la dernière majeure quand son tag n'a pas de `docs/sidebar.json` ; `sidebars/<paquet>/<N>.x.json` pour une ancienne majeure qui a la sienne |
+| `CONTRIBUTING-DOCS.md` | Règles de rédaction communes aux paquets (plan, front matter, liens) |
 
 ---
 
@@ -104,6 +107,8 @@ npm run preview      # sert dist/
 
 npm run sources:update                                    # relit les tags et met à jour sources.lock.json
 DOCS_LOCAL=auditor-bundle=../auditor-bundle/docs npm run dev   # la doc d'un dépôt local à la place de sa dernière majeure
+                                                                # (plusieurs : DOCS_LOCAL=auditor=../auditor/docs,auditor-bundle=../auditor-bundle/docs)
+DOCS_NEXT=1 npm run build                                       # dernière majeure de chaque paquet lue sur sa branche par défaut (comme docs-check)
 ```
 
 Pousser sur `master` publie le site.

@@ -20,13 +20,19 @@ export const lock = () => readJson(LOCK).packages;
 export const major = (version) => parseInt(version, 10);
 
 /**
- * Docs of a package to use instead of those of its latest tag, from DOCS_LOCAL="<id>=<path to a docs/ folder>": the
- * docs-check workflow of the packages builds the site with the docs of a pull request.
+ * Docs of packages to use instead of those of their latest tag, from DOCS_LOCAL="<id>=<path to a docs/ folder>", several
+ * separated by commas: the docs-check workflow of the packages builds the site with the docs of a pull request, and a
+ * change that spans several packages can be previewed at once.
+ * @returns {Record<string, string>} docs folder by package id
  */
 export function localDocs() {
   const value = process.env.DOCS_LOCAL;
-  if (!value) return null;
-  const [id, dir] = value.split('=');
-  if (!id || !dir) throw new Error(`DOCS_LOCAL must read "<package>=<docs folder>", got "${value}".`);
-  return { id, dir: path.resolve(dir) };
+  if (!value) return {};
+  return Object.fromEntries(
+    value.split(',').map((pair) => {
+      const [id, dir] = pair.split('=');
+      if (!id || !dir) throw new Error(`DOCS_LOCAL must read "<package>=<docs folder>[,…]", got "${value}".`);
+      return [id.trim(), path.resolve(dir.trim())];
+    }),
+  );
 }

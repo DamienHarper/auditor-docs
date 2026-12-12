@@ -4,8 +4,11 @@
 // - .sources/<package>/<N>.x/      docs/ folder of the highest tag of each major (scripts/fetch-sources.mjs)
 // - archive/<package>/<N>.x/       archived majors, whose tags have no docs/ folder
 // - overrides/<package>/<N>.x/     files that replace those of a tag (fixes of an older major that will get no tag)
-// - sidebars/<package>.json        navigation of the latest major; sidebars/<package>/<N>.x.json for an older major
-//                                  that needs its own (else the latest one, without the pages the major lacks)
+// - docs/sidebar.json of a tag      navigation of that major, kept by the package next to its pages; else
+//   sidebars/<package>.json        the navigation of the latest major, and sidebars/<package>/<N>.x.json for an older
+//                                  major that needs its own (else the latest one, without the pages the major lacks)
+// - docs/redirects.json of a tag    pages that the major moved: {"old/page": "new/page"}, or a site path
+//                                  ("/auditor-doctrine-provider/commands") for a page that went to another package
 // The latest major of a package is served at /<package>/…, the others at /<package>/<N>.x/….
 //
 // Output (git-ignored, rebuilt by `npm run prepare-content`, which `npm run dev` and `npm run build` run first):
@@ -16,6 +19,7 @@
 // - the first `# Heading` becomes the `title` (Starlight renders the title as the h1), Docusaurus keys go away;
 // - relative `.md` links become site URLs (a link that works on GitHub works on the site);
 // - links to the published site are made relative to it, so that the site works on any domain;
+// - `since` (the version that brought what the page describes) is kept for the page title;
 // - pages of older majors get a banner, `noindex` and stay out of the search index.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -29,6 +33,13 @@ const SITE_URL = 'https://damienharper.github.io/auditor-docs';
 export const PACKAGES = packages().map(({ since, archived, ...meta }) => meta);
 
 const EXCLUDED = /(^|\/)changelogs\//;
+
+// Emojis that src/remark/emoji-icons.mjs renders as line icons: another one at the start of a heading stays an emoji.
+const ICONS = new Set(Object.keys(readJson(path.join(root, 'src/remark/emoji-icons.json'))).map((e) => e.replace(/\uFE0F/g, '')));
+const unknownIcons = (source) =>
+  [...outsideCode(source, (text) => text).matchAll(/^#{2,6}[ \t]+(\p{Extended_Pictographic}[\uFE0F\u200D\p{Extended_Pictographic}]*)/gmu)]
+    .map((m) => m[1].replace(/\uFE0F/g, ''))
+    .filter((e) => !ICONS.has(e));
 
 function walk(dir) {
   if (!fs.existsSync(dir)) return [];
@@ -97,6 +108,9 @@ function convertPage(source, { pkg, version, latest, prefix, relDir, pages, rel 
   if (data.sidebar_position !== undefined) {
     front.sidebar = { ...(front.sidebar ?? {}), order: data.sidebar_position };
   }
+  if (data.since !== undefined) {
+    front.since = String(data.since);
+  }
   // Explicit slug: the default one would drop the dot of the version folders ("7.x" → "7x").
   front.slug = `${pkg}${prefix}${docId(rel) ? `/${docId(rel)}` : ''}`;
   front.package = pkg;
@@ -136,6 +150,20 @@ function convertSidebar(items, { pkg, prefix, pages }) {
   });
 }
 
+// Moved pages of a major ({"old/page": "new/page" or "/package/page"}) → site paths under the base URL.
+function movedPages(map, { pkg, prefix, pages }) {
+  return Object.fromEntries(
+    Object.entries(map).map(([from, to]) => {
+      const old = docId(from.replace(/^\//, ''));
+      if (pages.has(old)) throw new Error(`${pkg}${prefix}: redirects.json moves ${from}, which is still a page.`);
+      if (to.startsWith('/')) return [`/${pkg}${prefix}/${old}`, to.replace(/\/$/, '')];
+      const target = docId(to);
+      if (!pages.has(target)) throw new Error(`${pkg}${prefix}: redirects.json sends ${from} to ${to}, which is not a page.`);
+      return [`/${pkg}${prefix}/${old}`, `/${pkg}${prefix}${target ? `/${target}` : ''}`];
+    }),
+  );
+}
+
 function prepare() {
   fs.rmSync(out, { recursive: true, force: true });
   const packages = [];
@@ -152,8 +180,8 @@ function prepare() {
       const prefix = version === latest ? '' : `/${version}`;
       const dir = archived
         ? path.join(root, 'archive', meta.id, version)
-        : local?.id === meta.id && version === majors.find((v) => !v.archived).version
-          ? local.dir
+        : local[meta.id] && version === majors.find((v) => !v.archived).version
+          ? local[meta.id]
           : path.join(CACHE, meta.id, version);
       if (!fs.existsSync(dir)) throw new Error(`${dir} is missing: run npm run sources:fetch.`);
       const overrides = path.join(root, 'overrides', meta.id, version);
@@ -174,14 +202,31 @@ function prepare() {
         );
       }
 
-      const own = path.join(root, 'sidebars', meta.id, `${version}.json`);
-      const docusaurusSidebar = readJson(fs.existsSync(own) ? own : path.join(root, 'sidebars', `${meta.id}.json`));
+      // The first of: the sidebar of the tag (or its override), the sidebar kept here for the major, the latest one.
+      const sidebarFile = [
+        path.join(overrides, 'sidebar.json'),
+        path.join(dir, 'sidebar.json'),
+        path.join(root, 'sidebars', meta.id, `${version}.json`),
+        path.join(root, 'sidebars', `${meta.id}.json`),
+      ].find((file) => fs.existsSync(file));
+      const docusaurusSidebar = readJson(sidebarFile);
+      const redirectsFile = [path.join(overrides, 'redirects.json'), path.join(dir, 'redirects.json')].find((file) => fs.existsSync(file));
+      const redirects = redirectsFile ? movedPages(readJson(redirectsFile), { pkg: meta.id, prefix, pages }) : {};
+      const undescribed = files.filter((rel) => !splitFrontMatter(fs.readFileSync(path.join(overridden.has(rel) ? overrides : dir, rel), 'utf8'))[0].description);
+      const iconless = files.flatMap((rel) => unknownIcons(fs.readFileSync(path.join(overridden.has(rel) ? overrides : dir, rel), 'utf8')).map((e) => `${rel} ${e}`));
+      if (version === latest && iconless.length) {
+        console.warn(`  ! ${meta.id} ${version}: heading emoji(s) without an icon in src/remark/emoji-icons.json: ${iconless.join(', ')}`);
+      }
+      if (version === latest && undescribed.length) {
+        console.warn(`  ! ${meta.id} ${version}: ${undescribed.length} page(s) without a description: ${undescribed.join(', ')}`);
+      }
       versions.push({
         version,
         latest: version === latest,
         prefix,
         pages: [...pages].sort(),
         sidebar: convertSidebar(docusaurusSidebar, { pkg: meta.id, prefix, pages }),
+        redirects,
       });
       console.log(`${meta.id} ${version}: ${files.length} pages`);
     }

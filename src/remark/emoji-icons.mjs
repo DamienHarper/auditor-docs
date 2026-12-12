@@ -15,8 +15,8 @@ const require = createRequire(import.meta.url);
 const ICONS = JSON.parse(fs.readFileSync(new URL('./emoji-icons.json', import.meta.url), 'utf8'));
 const LUCIDE = require.resolve('lucide-static/package.json').replace(/package\.json$/, 'icons/');
 
-// Emojis only: pictographs and symbols, not the arrows of the text ("→").
-const EMOJI = /(?:[\u{1F000}-\u{1FAFF}]|[☀-➿⬀-⯿⌀-⏿])️?/gu;
+// Emojis only: pictographs and symbols, not the arrows of the text ("→"), unless written as emojis ("↕️").
+const EMOJI = /(?:[\u{1F000}-\u{1FAFF}]|[☀-➿⬀-⯿⌀-⏿])️?|[←-⇿]️/gu;
 const VARIATION_SELECTOR = /️/g;
 
 // Emojis that carry a meaning in tables (supported or not): named for screen readers, coloured.
