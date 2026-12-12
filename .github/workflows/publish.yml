@@ -3,7 +3,8 @@ name: Publish
 # Builds the site from the docs/ folder of the tags of the packages (sources.lock.json) and deploys it to GitHub Pages.
 # - push on master: the site itself changed;
 # - repository_dispatch "docs-release": a package was tagged (its docs-release.yml workflow);
-# - schedule: safety net, in case a dispatch was missed; nothing is built when no tag changed;
+# - schedule: safety net, in case a dispatch was missed, and release notes published or edited on GitHub; nothing is
+#   built when no tag nor release changed;
 # - workflow_dispatch: by hand.
 on:
   push:
@@ -33,6 +34,8 @@ jobs:
       - name: Resolve the tags of the packages
         id: resolve
         run: node scripts/resolve-sources.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - name: Commit the lock
         if: steps.resolve.outputs.changed == 'true'
         run: |
@@ -57,6 +60,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+        env:
+          # Release notes of the packages (src/lib/releases.ts): the token lifts the rate limit of the GitHub API.
+          GITHUB_TOKEN: ${{ github.token }}
       - run: npm run check-links
       - uses: actions/upload-pages-artifact@v5
         with:
