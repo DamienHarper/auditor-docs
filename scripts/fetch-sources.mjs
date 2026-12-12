@@ -25,8 +25,8 @@ for (const [id, versions] of Object.entries(lock())) {
   for (let { version, tag, sha } of versions) {
     if (!tag) continue;
     const latest = version === versions.find((v) => v.tag)?.version;
-    if (local?.id === id && latest) {
-      console.log(`${id} ${version}: local docs ${local.dir}`);
+    if (local[id] && latest) {
+      console.log(`${id} ${version}: local docs ${local[id]}`);
       continue;
     }
     if (next && latest) {

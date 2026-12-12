@@ -173,8 +173,8 @@ function prepare() {
       const prefix = version === latest ? '' : `/${version}`;
       const dir = archived
         ? path.join(root, 'archive', meta.id, version)
-        : local?.id === meta.id && version === majors.find((v) => !v.archived).version
-          ? local.dir
+        : local[meta.id] && version === majors.find((v) => !v.archived).version
+          ? local[meta.id]
           : path.join(CACHE, meta.id, version);
       if (!fs.existsSync(dir)) throw new Error(`${dir} is missing: run npm run sources:fetch.`);
       const overrides = path.join(root, 'overrides', meta.id, version);
