@@ -1,0 +1,76 @@
+name: Publish
+
+# Builds the site from the docs/ folder of the tags of the packages (sources.lock.json) and deploys it to GitHub Pages.
+# - push on master: the site itself changed;
+# - repository_dispatch "docs-release": a package was tagged (its docs-release.yml workflow);
+# - schedule: safety net, in case a dispatch was missed; nothing is built when no tag changed;
+# - workflow_dispatch: by hand.
+on:
+  push:
+    branches: [master]
+  repository_dispatch:
+    types: [docs-release]
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      changed: ${{ steps.resolve.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Resolve the tags of the packages
+        id: resolve
+        run: node scripts/resolve-sources.mjs
+      - name: Commit the lock
+        if: steps.resolve.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sources.lock.json
+          git commit -m "chore: update sources.lock.json"
+          # A commit pushed with GITHUB_TOKEN starts no workflow: this run builds it.
+          git push
+
+  build:
+    needs: resolve
+    if: github.event_name != 'schedule' || needs.resolve.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: master
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run check-links
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

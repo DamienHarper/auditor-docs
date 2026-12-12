@@ -1,9 +1,12 @@
 // Builds the Starlight content collection from the docs of the packages.
 //
-// Sources (written by the sync-docs.yml workflow of each package):
-// - docs/<package>/                                current major, served at /<package>/…
-// - <package>_versioned_docs/version-<N>.x/        older majors, served at /<package>/<N>.x/…
-// - sidebars-<package>.js, <package>_versioned_sidebars/version-<N>.x-sidebars.json: the navigation
+// Sources (sources.json, sources.lock.json):
+// - .sources/<package>/<N>.x/      docs/ folder of the highest tag of each major (scripts/fetch-sources.mjs)
+// - archive/<package>/<N>.x/       archived majors, whose tags have no docs/ folder
+// - overrides/<package>/<N>.x/     files that replace those of a tag (fixes of an older major that will get no tag)
+// - sidebars/<package>.json        navigation of the latest major; sidebars/<package>/<N>.x.json for an older major
+//                                  that needs its own (else the latest one, without the pages the major lacks)
+// The latest major of a package is served at /<package>/…, the others at /<package>/<N>.x/….
 //
 // Output (git-ignored, rebuilt by `npm run prepare-content`, which `npm run dev` and `npm run build` run first):
 // - src/content/docs/<package>[/<N>.x]/…           the pages, normalised for Starlight
@@ -14,37 +17,21 @@
 // - relative `.md` links become site URLs (a link that works on GitHub works on the site);
 // - links to the published site are made relative to it, so that the site works on any domain;
 // - pages of older majors get a banner, `noindex` and stay out of the search index.
-import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
+import { CACHE, localDocs, lock, packages, readJson, root } from './sources.mjs';
 
-const require = createRequire(import.meta.url);
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'src/content/docs');
 const BASE = '/auditor-docs';
 const SITE_URL = 'https://damienharper.github.io/auditor-docs';
 
-// Order of the packages on the site (home, navbar, llms.txt) and what they are.
-export const PACKAGES = [
-  { id: 'auditor', label: 'auditor', group: 'Core', short: 'Core library', composer: 'damienharper/auditor', repo: 'DamienHarper/auditor', branch: 'master' },
-  { id: 'auditor-bundle', label: 'auditor-bundle', group: 'Integrations', short: 'Symfony integration', composer: 'damienharper/auditor-bundle', repo: 'DamienHarper/auditor-bundle', branch: 'master' },
-  { id: 'auditor-laravel', label: 'auditor-laravel', group: 'Integrations', short: 'Laravel integration', composer: 'damienharper/auditor-laravel', repo: 'DamienHarper/auditor-laravel', branch: 'main' },
-  { id: 'auditor-doctrine-provider', label: 'auditor-doctrine-provider', group: 'Providers', short: 'Doctrine ORM provider', composer: 'damienharper/auditor-doctrine-provider', repo: 'DamienHarper/auditor-doctrine-provider', branch: 'main' },
-  { id: 'auditor-eloquent-provider', label: 'auditor-eloquent-provider', group: 'Providers', short: 'Eloquent ORM provider', composer: 'damienharper/auditor-eloquent-provider', repo: 'DamienHarper/auditor-eloquent-provider', branch: 'main' },
-];
+export const PACKAGES = packages().map(({ since, archived, ...meta }) => meta);
 
 const EXCLUDED = /(^|\/)changelogs\//;
 
-const frozenVersions = (id) => JSON.parse(fs.readFileSync(path.join(root, `${id}_versions.json`), 'utf8'));
-// The published major is the one after the latest frozen version (the sync-docs.yml workflows rely on it).
-const currentVersion = (id) => {
-  const [latest] = frozenVersions(id);
-  return latest ? `${parseInt(latest, 10) + 1}.x` : '1.x';
-};
-
 function walk(dir) {
+  if (!fs.existsSync(dir)) return [];
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(dir, entry.name);
     return entry.isDirectory() ? walk(full) : [full];
@@ -153,23 +140,28 @@ function prepare() {
   fs.rmSync(out, { recursive: true, force: true });
   const packages = [];
 
+  const local = localDocs();
+  const locked = lock();
   for (const meta of PACKAGES) {
-    const latest = currentVersion(meta.id);
-    const sources = [
-      { version: latest, dir: path.join(root, 'docs', meta.id), prefix: '' },
-      ...frozenVersions(meta.id).map((v) => ({
-        version: v,
-        dir: path.join(root, `${meta.id}_versioned_docs`, `version-${v}`),
-        prefix: `/${v}`,
-        sidebar: path.join(root, `${meta.id}_versioned_sidebars`, `version-${v}-sidebars.json`),
-      })),
-    ];
+    const majors = locked[meta.id];
+    if (!majors?.length) throw new Error(`${meta.id} is not in sources.lock.json: run npm run sources:update.`);
+    const latest = majors[0].version;
     const versions = [];
 
-    for (const { version, dir, prefix, sidebar } of sources) {
-      const files = walk(dir)
-        .map((full) => path.relative(dir, full).split(path.sep).join('/'))
-        .filter((rel) => /\.mdx?$/.test(rel) && !EXCLUDED.test(rel));
+    for (const { version, archived } of majors) {
+      const prefix = version === latest ? '' : `/${version}`;
+      const dir = archived
+        ? path.join(root, 'archive', meta.id, version)
+        : local?.id === meta.id && version === majors.find((v) => !v.archived).version
+          ? local.dir
+          : path.join(CACHE, meta.id, version);
+      if (!fs.existsSync(dir)) throw new Error(`${dir} is missing: run npm run sources:fetch.`);
+      const overrides = path.join(root, 'overrides', meta.id, version);
+      const list = (base) => walk(base).map((full) => path.relative(base, full).split(path.sep).join('/'));
+      const overridden = new Set(list(overrides));
+      const files = [...new Set([...list(dir), ...overridden])]
+        .filter((rel) => /\.mdx?$/.test(rel) && !EXCLUDED.test(rel))
+        .sort();
       const pages = new Set(files.map(docId));
 
       for (const rel of files) {
@@ -178,13 +170,12 @@ function prepare() {
         const relDir = path.posix.dirname(rel) === '.' ? '' : path.posix.dirname(rel);
         fs.writeFileSync(
           target,
-          convertPage(fs.readFileSync(path.join(dir, rel), 'utf8'), { pkg: meta.id, version, latest, prefix, relDir, pages, rel }),
+          convertPage(fs.readFileSync(path.join(overridden.has(rel) ? overrides : dir, rel), 'utf8'), { pkg: meta.id, version, latest, prefix, relDir, pages, rel }),
         );
       }
 
-      const docusaurusSidebar = sidebar
-        ? Object.values(JSON.parse(fs.readFileSync(sidebar, 'utf8')))[0]
-        : Object.values(require(path.join(root, `sidebars-${meta.id}.cjs`)))[0];
+      const own = path.join(root, 'sidebars', meta.id, `${version}.json`);
+      const docusaurusSidebar = readJson(fs.existsSync(own) ? own : path.join(root, 'sidebars', `${meta.id}.json`));
       versions.push({
         version,
         latest: version === latest,

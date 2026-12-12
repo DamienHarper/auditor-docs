@@ -1,0 +1,62 @@
+{
+  "packages": {
+    "auditor": [
+      {
+        "version": "5.x",
+        "tag": "5.1.0",
+        "sha": "94063c0c45e6dd7c6f1c235440086454109ecc06"
+      },
+      {
+        "version": "4.x",
+        "tag": "4.4.0",
+        "sha": "c9d831d9b6eda377f7f9fd9117b0084fb9dec5ff"
+      },
+      {
+        "version": "3.x",
+        "archived": true
+      }
+    ],
+    "auditor-bundle": [
+      {
+        "version": "8.x",
+        "tag": "8.1.0",
+        "sha": "7f9df83527e26fefb664f06d81e89ddec8fc6ee4"
+      },
+      {
+        "version": "7.x",
+        "tag": "7.3.1",
+        "sha": "7fbf825b8af3f07903b00adaec257d5b37cd8fda"
+      },
+      {
+        "version": "6.x",
+        "archived": true
+      }
+    ],
+    "auditor-laravel": [
+      {
+        "version": "1.x",
+        "tag": "1.0.0",
+        "sha": "4255f683b8e35cf15daf9d2715cee9c702d56dd7"
+      }
+    ],
+    "auditor-doctrine-provider": [
+      {
+        "version": "2.x",
+        "tag": "2.1.0",
+        "sha": "126f9e3686ee8f653021873be530069f87129c3b"
+      },
+      {
+        "version": "1.x",
+        "tag": "1.4.0",
+        "sha": "625cdd059ee264485ee60f50194122d3b0fd4803"
+      }
+    ],
+    "auditor-eloquent-provider": [
+      {
+        "version": "1.x",
+        "tag": "1.0.0",
+        "sha": "0f19b33c657b9c8a8df4d2b01130cc2483bb5267"
+      }
+    ]
+  }
+}
