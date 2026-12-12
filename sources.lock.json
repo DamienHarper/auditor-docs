@@ -60,10 +60,10 @@
     ]
   },
   "releases": {
-    "auditor": "92b83ed7aba3",
-    "auditor-bundle": "b1030c28c48a",
-    "auditor-laravel": "b0c3d8848114",
-    "auditor-doctrine-provider": "ac1684929449",
-    "auditor-eloquent-provider": "55a9f64e7e82"
+    "auditor": "b9b216ed74a0",
+    "auditor-bundle": "48a46d58f896",
+    "auditor-laravel": "18b665ae0569",
+    "auditor-doctrine-provider": "cd54fbc4dc4a",
+    "auditor-eloquent-provider": "c910a8baa110"
   }
 }
