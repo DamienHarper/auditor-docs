@@ -34,6 +34,13 @@ export const PACKAGES = packages().map(({ since, archived, ...meta }) => meta);
 
 const EXCLUDED = /(^|\/)changelogs\//;
 
+// Emojis that src/remark/emoji-icons.mjs renders as line icons: another one at the start of a heading stays an emoji.
+const ICONS = new Set(Object.keys(readJson(path.join(root, 'src/remark/emoji-icons.json'))).map((e) => e.replace(/\uFE0F/g, '')));
+const unknownIcons = (source) =>
+  [...outsideCode(source, (text) => text).matchAll(/^#{2,6}[ \t]+(\p{Extended_Pictographic}[\uFE0F\u200D\p{Extended_Pictographic}]*)/gmu)]
+    .map((m) => m[1].replace(/\uFE0F/g, ''))
+    .filter((e) => !ICONS.has(e));
+
 function walk(dir) {
   if (!fs.existsSync(dir)) return [];
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -206,6 +213,10 @@ function prepare() {
       const redirectsFile = [path.join(overrides, 'redirects.json'), path.join(dir, 'redirects.json')].find((file) => fs.existsSync(file));
       const redirects = redirectsFile ? movedPages(readJson(redirectsFile), { pkg: meta.id, prefix, pages }) : {};
       const undescribed = files.filter((rel) => !splitFrontMatter(fs.readFileSync(path.join(overridden.has(rel) ? overrides : dir, rel), 'utf8'))[0].description);
+      const iconless = files.flatMap((rel) => unknownIcons(fs.readFileSync(path.join(overridden.has(rel) ? overrides : dir, rel), 'utf8')).map((e) => `${rel} ${e}`));
+      if (version === latest && iconless.length) {
+        console.warn(`  ! ${meta.id} ${version}: heading emoji(s) without an icon in src/remark/emoji-icons.json: ${iconless.join(', ')}`);
+      }
       if (version === latest && undescribed.length) {
         console.warn(`  ! ${meta.id} ${version}: ${undescribed.length} page(s) without a description: ${undescribed.join(', ')}`);
       }
