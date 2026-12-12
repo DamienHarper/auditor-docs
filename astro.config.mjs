@@ -8,10 +8,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { unified } from '@astrojs/markdown-remark';
 import emojiIcons from './src/remark/emoji-icons.mjs';
-import { redirects } from './src/redirects.mjs';
+import { redirects as formerSites } from './src/redirects.mjs';
 
 // Written by scripts/prepare-content.mjs (npm run build runs it first).
 const packages = JSON.parse(fs.readFileSync(new URL('./src/generated/packages.json', import.meta.url), 'utf8'));
+
+// URLs of the former sites, then the pages that a major of a package moved (its docs/redirects.json).
+const redirects = {
+  ...formerSites,
+  ...Object.assign({}, ...packages.flatMap((pkg) => pkg.versions.map((version) => version.redirects ?? {}))),
+};
 
 const SITE = 'https://damienharper.github.io';
 const BASE = '/auditor-docs';
@@ -22,8 +28,8 @@ const sidebar = packages.flatMap((pkg) =>
 );
 
 /**
- * Redirect pages for the URLs of the former sites (Couscous, then Docusaurus): GitHub Pages has no server-side
- * redirects, so each old URL gets a small HTML page (meta refresh + canonical).
+ * Redirect pages for the URLs of the former sites (Couscous, then Docusaurus) and the moved pages: GitHub Pages has
+ * no server-side redirects, so each old URL gets a small HTML page (meta refresh + canonical).
  * @returns {import('astro').AstroIntegration}
  */
 function redirectPages() {

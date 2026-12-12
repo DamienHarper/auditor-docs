@@ -36,7 +36,10 @@ sécurité si un déclenchement a été perdu).
 | `sources.lock.json` | Tag et commit de chaque majeure. Écrit par `npm run sources:update` et par `publish.yml` |
 | `archive/<paquet>/<N>.x/` | Majeures dont les tags n'ont pas de `docs/` (auditor 3.x, auditor-bundle 6.x) |
 | `overrides/<paquet>/<N>.x/` | Fichiers qui remplacent ceux d'un tag (corrections d'une ancienne majeure sans nouveau tag) |
-| `sidebars/<paquet>.json` | Barre latérale de la dernière majeure ; `sidebars/<paquet>/<N>.x.json` pour une ancienne majeure qui a la sienne |
+| `docs/sidebar.json` (dans le paquet) | Barre latérale de la majeure, livrée avec ses pages : prioritaire sur `sidebars/` |
+| `docs/redirects.json` (dans le paquet) | Pages déplacées par la majeure : `{"ancienne/page": "nouvelle/page"}`, ou un chemin du site (`"/auditor-doctrine-provider/commands"`) pour une page partie dans un autre paquet |
+| `sidebars/<paquet>.json` | Barre latérale de la dernière majeure quand son tag n'a pas de `docs/sidebar.json` ; `sidebars/<paquet>/<N>.x.json` pour une ancienne majeure qui a la sienne |
+| `CONTRIBUTING-DOCS.md` | Règles de rédaction communes aux paquets (plan, front matter, liens) |
 
 ---
 
