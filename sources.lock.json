@@ -42,8 +42,8 @@
     "auditor-doctrine-provider": [
       {
         "version": "2.x",
-        "tag": "2.1.1",
-        "sha": "95be5e7dd30e85249d91c7a59ef106dd1108e202"
+        "tag": "2.2.0",
+        "sha": "61449e2ea3f7efb8c1d23ee508c712df08771270"
       },
       {
         "version": "1.x",
@@ -54,8 +54,8 @@
     "auditor-eloquent-provider": [
       {
         "version": "1.x",
-        "tag": "1.1.0",
-        "sha": "c93cd65a4cc309833f29db0c6249f45e928c81c4"
+        "tag": "1.2.0",
+        "sha": "e13ef3cc099098096c7ebdaaa2f7456dc977a8b1"
       }
     ]
   },
@@ -63,7 +63,7 @@
     "auditor": "aa1171445b7e",
     "auditor-bundle": "48a46d58f896",
     "auditor-laravel": "18b665ae0569",
-    "auditor-doctrine-provider": "cd54fbc4dc4a",
-    "auditor-eloquent-provider": "c910a8baa110"
+    "auditor-doctrine-provider": "3941ba2e2a46",
+    "auditor-eloquent-provider": "c2973b0ab223"
   }
 }
