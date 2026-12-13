@@ -71,14 +71,18 @@ header.header {
   border-radius: 0.375rem;
   padding: 0.1em 0.35em;
 }
+.sl-markdown-content .au-table {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--au-border);
+  border-radius: 0.625rem;
+}
 .sl-markdown-content table {
   display: table;
   width: 100%;
+  margin: 0;
   border-collapse: separate;
   border-spacing: 0;
-  border: 1px solid var(--au-border);
-  border-radius: 0.625rem;
-  overflow: hidden;
   font-size: var(--sl-text-sm);
 }
 .sl-markdown-content :is(th, td) {

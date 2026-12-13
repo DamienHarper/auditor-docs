@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { unified } from '@astrojs/markdown-remark';
 import emojiIcons from './src/remark/emoji-icons.mjs';
+import tableScroll from './src/rehype/table-scroll.mjs';
 import { redirects as formerSites } from './src/redirects.mjs';
 
 // Written by scripts/prepare-content.mjs (npm run build runs it first).
@@ -68,7 +69,7 @@ export default defineConfig({
   build: { format: 'file' },
   markdown: {
     // unified (remark) rather than Astro's default Sätteri processor, for the remark plugin of the emojis.
-    processor: unified({ remarkPlugins: [emojiIcons] }),
+    processor: unified({ remarkPlugins: [emojiIcons], rehypePlugins: [tableScroll] }),
   },
   integrations: [
     // Must come before Starlight.
