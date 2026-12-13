@@ -61,8 +61,8 @@
     "auditor-eloquent-provider": [
       {
         "version": "1.x",
-        "tag": "1.2.0",
-        "sha": "e13ef3cc099098096c7ebdaaa2f7456dc977a8b1"
+        "tag": "1.2.1",
+        "sha": "4921949badf7a3714ebd1c3a9977d6f61e67c16e"
       }
     ]
   },
@@ -72,6 +72,6 @@
     "auditor-laravel": "f3cdd5e56e08",
     "auditor-mcp": "14dc47fb066f",
     "auditor-doctrine-provider": "3941ba2e2a46",
-    "auditor-eloquent-provider": "c2973b0ab223"
+    "auditor-eloquent-provider": "0e003fa3c3b8"
   }
 }
