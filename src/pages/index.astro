@@ -18,7 +18,7 @@ const stacks = [
   { ...latest('auditor-eloquent-provider'), name: 'Eloquent', text: 'Without Laravel: standalone Illuminate Database, pivot events included.' },
 ];
 const core = latest('auditor');
-const laravel = latest('auditor-laravel');
+const mcp = latest('auditor-mcp');
 
 const doctrine = `use DH\\Auditor\\Attribute\\Auditable;
 use DH\\Auditor\\Attribute\\Mask;
@@ -69,7 +69,7 @@ const features = [
   <div class="home not-content">
     <section class="hero">
       <div>
-        <a class="pill" href={laravel.url}><b>New</b> auditor-laravel {laravel.version.version.replace('.x', '.0')} and the Eloquent provider are out →</a>
+        <a class="pill" href={mcp.url}><b>New</b> auditor-mcp {mcp.version.version.replace('.x', '.0')}: ask your AI assistant who changed what →</a>
         <h1>The missing <span class="grad">audit log</span><br />for PHP applications.</h1>
         <p class="sub">
           Record every insert, update and delete of your Doctrine entities or Eloquent models, who made it and from
@@ -118,6 +118,11 @@ const features = [
         <PackageIcon id="auditor" size="2.75rem" />
         <span><b>auditor</b> <span class="ver">{core.version.version}</span> · the provider-agnostic core: attributes, entries, histories, reader contract. Build your own provider on it.</span>
         <span class="go">Core docs →</span>
+      </a>
+      <a class="core" href={mcp.url}>
+        <PackageIcon id="auditor-mcp" size="2.75rem" />
+        <span><b>auditor-mcp</b> <span class="ver">{mcp.version.version}</span> · a read-only MCP server of the audit log: Claude, your IDE or a support tool answer “who changed what, and when?”, within the access rules of the viewer.</span>
+        <span class="go">MCP docs →</span>
       </a>
     </section>
 

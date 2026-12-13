@@ -59,6 +59,7 @@ export const whichPackage = [
   '- Laravel application: damienharper/auditor-laravel',
   '- Doctrine ORM without Symfony: damienharper/auditor-doctrine-provider',
   '- Eloquent ORM without Laravel (standalone Illuminate Database): damienharper/auditor-eloquent-provider',
+  '- AI assistants reading the audit log (read-only MCP server, run by auditor-bundle or auditor-laravel): damienharper/auditor-mcp',
   '- Custom provider, or the core concepts only: damienharper/auditor',
 ].join('\n');
 

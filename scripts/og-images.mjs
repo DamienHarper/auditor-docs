@@ -15,6 +15,7 @@ const brandPath = (name) => new RegExp(`const ${name} = "([^"]+)"`).exec(brands)
 const marks = {
   'auditor-bundle': { path: brandPath('symfony'), color: '#ffffff' },
   'auditor-laravel': { path: brandPath('laravel'), color: '#ff2d20' },
+  'auditor-mcp': { path: brandPath('mcp'), color: '#ffffff' },
   'auditor-eloquent-provider': { path: brandPath('laravel'), color: '#ff2d20' },
   'auditor-doctrine-provider': { path: brandPath('doctrine'), color: '#fc6a31' },
 };
