@@ -3,8 +3,8 @@
     "auditor": [
       {
         "version": "5.x",
-        "tag": "5.1.1",
-        "sha": "94728a72558470ac6e84460fc4acd2ab1377f72a"
+        "tag": "5.2.0",
+        "sha": "ce6fdfdedb37337644afe3bd41d56ef4022fc2fa"
       },
       {
         "version": "4.x",
@@ -60,7 +60,7 @@
     ]
   },
   "releases": {
-    "auditor": "b9b216ed74a0",
+    "auditor": "aa1171445b7e",
     "auditor-bundle": "48a46d58f896",
     "auditor-laravel": "18b665ae0569",
     "auditor-doctrine-provider": "cd54fbc4dc4a",
