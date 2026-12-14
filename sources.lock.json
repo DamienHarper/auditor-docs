@@ -49,8 +49,8 @@
     "auditor-doctrine-provider": [
       {
         "version": "2.x",
-        "tag": "2.2.0",
-        "sha": "61449e2ea3f7efb8c1d23ee508c712df08771270"
+        "tag": "2.2.1",
+        "sha": "b7313b448f70e96c95d20d6dda49e81625e96242"
       },
       {
         "version": "1.x",
@@ -71,7 +71,7 @@
     "auditor-bundle": "c5a4ad352eec",
     "auditor-laravel": "f3cdd5e56e08",
     "auditor-mcp": "14dc47fb066f",
-    "auditor-doctrine-provider": "3941ba2e2a46",
+    "auditor-doctrine-provider": "00f3c02a63b5",
     "auditor-eloquent-provider": "0e003fa3c3b8"
   }
 }
