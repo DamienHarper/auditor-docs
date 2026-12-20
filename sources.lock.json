@@ -35,8 +35,8 @@
     "auditor-laravel": [
       {
         "version": "1.x",
-        "tag": "1.1.0",
-        "sha": "e771fa4388f079055d2d568ef3eedbb608182750"
+        "tag": "1.2.0",
+        "sha": "c516d3235255c20aa3d95e81713fcb5b06cf9003"
       }
     ],
     "auditor-mcp": [
@@ -69,7 +69,7 @@
   "releases": {
     "auditor": "62bb7d841016",
     "auditor-bundle": "807ca8f79d62",
-    "auditor-laravel": "f3cdd5e56e08",
+    "auditor-laravel": "88d7b141417f",
     "auditor-mcp": "8feaa8978a3e",
     "auditor-doctrine-provider": "266c530f2618",
     "auditor-eloquent-provider": "f46febce54d0"
