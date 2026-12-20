@@ -3,8 +3,8 @@
     "auditor": [
       {
         "version": "5.x",
-        "tag": "5.2.0",
-        "sha": "ce6fdfdedb37337644afe3bd41d56ef4022fc2fa"
+        "tag": "5.3.0",
+        "sha": "69af56660c3890d8aab9302a054e488d86a882a5"
       },
       {
         "version": "4.x",
@@ -19,8 +19,8 @@
     "auditor-bundle": [
       {
         "version": "8.x",
-        "tag": "8.2.0",
-        "sha": "953adfb36e0e24b391aca74788b98b368dcc2ae2"
+        "tag": "8.3.0",
+        "sha": "0ae3c0ec6a1396bfa28b83b42f387cf9eabe8d1a"
       },
       {
         "version": "7.x",
@@ -42,15 +42,15 @@
     "auditor-mcp": [
       {
         "version": "1.x",
-        "tag": "1.0.0",
-        "sha": "b2d2e8043f1c01d05c20ac3e75813879998248ba"
+        "tag": "1.1.0",
+        "sha": "ce0e19ea4b1af5522cd0bf0b524991e3f1383f1e"
       }
     ],
     "auditor-doctrine-provider": [
       {
         "version": "2.x",
-        "tag": "2.2.1",
-        "sha": "b7313b448f70e96c95d20d6dda49e81625e96242"
+        "tag": "2.3.0",
+        "sha": "a53823a9de4198810b26c2e727eb5e2ca35639a6"
       },
       {
         "version": "1.x",
@@ -61,17 +61,17 @@
     "auditor-eloquent-provider": [
       {
         "version": "1.x",
-        "tag": "1.2.1",
-        "sha": "4921949badf7a3714ebd1c3a9977d6f61e67c16e"
+        "tag": "1.3.0",
+        "sha": "2f80d832cfe44ba5388e68c5939bd68c218bc577"
       }
     ]
   },
   "releases": {
-    "auditor": "aa1171445b7e",
-    "auditor-bundle": "c5a4ad352eec",
+    "auditor": "62bb7d841016",
+    "auditor-bundle": "807ca8f79d62",
     "auditor-laravel": "f3cdd5e56e08",
-    "auditor-mcp": "14dc47fb066f",
-    "auditor-doctrine-provider": "00f3c02a63b5",
-    "auditor-eloquent-provider": "0e003fa3c3b8"
+    "auditor-mcp": "8feaa8978a3e",
+    "auditor-doctrine-provider": "266c530f2618",
+    "auditor-eloquent-provider": "f46febce54d0"
   }
 }
