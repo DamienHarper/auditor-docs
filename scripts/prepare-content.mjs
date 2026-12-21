@@ -9,7 +9,7 @@
 //                                  major that needs its own (else the latest one, without the pages the major lacks)
 // - docs/redirects.json of a tag    pages that the major moved: {"old/page": "new/page"}, or a site path
 //                                  ("/auditor-doctrine-provider/commands") for a page that went to another package
-// - pages/                         pages of the site itself (the comparisons), copied as they are
+// - pages/                         pages of the site itself (the comparisons, the sponsors), copied as they are
 // The latest major of a package is served at /<package>/…, the others at /<package>/<N>.x/….
 //
 // Output (git-ignored, rebuilt by `npm run prepare-content`, which `npm run dev` and `npm run build` run first):

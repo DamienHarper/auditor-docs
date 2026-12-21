@@ -21,7 +21,11 @@ The pages are not written here. Each package keeps its documentation in its own 
 - `sources.json` lists the packages and the majors to publish; `sources.lock.json` pins the tags (rewritten by the `publish` workflow).
 - A tag pushed in a package triggers the publication (`docs-release` workflow of the package, then `publish.yml` here); an hourly run catches up on anything missed.
 - A pull request that changes the `docs/` of a package builds the site with it and checks every link (`check.yml`, called by the `docs-check` workflow of the package).
-- `archive/` holds the majors whose tags have no `docs/` folder, `overrides/` fixes published pages without a new tag, `pages/` holds the pages of the site itself (comparisons).
+- `archive/` holds the majors whose tags have no `docs/` folder, `overrides/` fixes published pages without a new tag, `pages/` holds the pages of the site itself (comparisons, sponsors).
+
+## Sponsoring
+
+auditor is free and MIT licensed. If you or your company rely on it, [sponsor its development on GitHub](https://github.com/sponsors/DamienHarper); see the [Sponsors page](https://damienharper.github.io/auditor-docs/sponsors) of the site.
 
 ## Contributing
 

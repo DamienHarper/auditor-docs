@@ -35,8 +35,8 @@ export function markdownTwin(entry: CollectionEntry<'docs'>): string {
 
 export const isPackagePage = (entry: CollectionEntry<'docs'>) => locate(entry.id) !== null;
 
-/** Pages of the site itself, copied from pages/ (the comparisons). */
-export const isSitePage = (id: string) => id.startsWith('compare/');
+/** Pages of the site itself, copied from pages/ (the comparisons, the sponsors). */
+export const isSitePage = (id: string) => id.startsWith('compare/') || id === 'sponsors';
 
 /** Pages of a package version, in the order of its sidebar. */
 export function orderedPages(entries: CollectionEntry<'docs'>[], pkg: Package, version: PackageVersion) {
