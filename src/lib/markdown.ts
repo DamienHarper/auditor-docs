@@ -57,6 +57,7 @@ export const llmsIntro = `auditor records the changes of Doctrine entities and E
 export const whichPackage = [
   '- Symfony application: damienharper/auditor-bundle',
   '- Laravel application: damienharper/auditor-laravel',
+  '- Filament panel of a Laravel application (viewer in the panel, history of a record; installed with auditor-laravel): damienharper/auditor-filament',
   '- Doctrine ORM without Symfony: damienharper/auditor-doctrine-provider',
   '- Eloquent ORM without Laravel (standalone Illuminate Database): damienharper/auditor-eloquent-provider',
   '- AI assistants reading the audit log (read-only MCP server, run by auditor-bundle or auditor-laravel): damienharper/auditor-mcp',

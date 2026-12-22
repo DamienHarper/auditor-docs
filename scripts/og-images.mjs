@@ -15,6 +15,7 @@ const brandPath = (name) => new RegExp(`const ${name} = "([^"]+)"`).exec(brands)
 const marks = {
   'auditor-bundle': { path: brandPath('symfony'), color: '#ffffff' },
   'auditor-laravel': { path: brandPath('laravel'), color: '#ff2d20' },
+  'auditor-filament': { path: brandPath('filament'), color: '#fdae4b', viewBox: '-1.2 9.4 5.2 5.2' },
   'auditor-mcp': { path: brandPath('mcp'), color: '#ffffff' },
   'auditor-eloquent-provider': { path: brandPath('laravel'), color: '#ff2d20' },
   'auditor-doctrine-provider': { path: brandPath('doctrine'), color: '#fc6a31' },
@@ -45,7 +46,7 @@ const html = (card) => {
   </style></head><body>
   <div class="top">${logo}<span>auditor</span>${card.group ? `<span class="group">${card.group}</span>` : ''}</div>
   <div class="main">
-    ${mark?.path ? `<div class="mark"><svg viewBox="0 0 24 24"><path fill="${mark.color}" d="${mark.path}"/></svg></div>` : ''}
+    ${mark?.path ? `<div class="mark"><svg viewBox="${mark.viewBox ?? '0 0 24 24'}"><path fill="${mark.color}" d="${mark.path}"/></svg></div>` : ''}
     <div><h1>${card.title}</h1><p>${card.subtitle}</p></div>
   </div>
   <div class="foot">damienharper.github.io/auditor-docs</div>

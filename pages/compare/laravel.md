@@ -39,7 +39,7 @@ the one that fits. It reflects the packages as of December 2026: check their doc
 | Retention | per-model threshold | `activitylog:clean` (days) | `audit:clean`, policies per model, scheduled |
 | Export | ❌ | ❌ | ✅ NDJSON, JSON, CSV (command and viewer) |
 | Snapshot of existing rows | ❌ | ❌ | ✅ `audit:snapshot` |
-| Built-in viewer | ❌ (third-party Filament plugins) | ❌ (third-party plugins) | ✅ Blade viewer, protected by a Gate |
+| Built-in viewer | ❌ (third-party Filament plugins) | ❌ (third-party plugins) | ✅ Blade viewer, protected by a Gate, also in a [Filament](/auditor-docs/auditor-filament) panel |
 | Test assertions | ❌ | ❌ | ✅ `InteractsWithAudits` |
 | Laravel versions | 11 to 13 | 12, 13 | 13 |
 
@@ -62,3 +62,4 @@ converted; keep the old table readable for the period it must be kept, or export
 - [What auditor-laravel records](/auditor-docs/auditor-laravel)
 - [Quick start](/auditor-docs/auditor-laravel/getting-started/quick-start)
 - [Histories](/auditor-docs/auditor-laravel/histories)
+- [auditor in a Filament panel](/auditor-docs/auditor-filament)
