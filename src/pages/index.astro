@@ -18,6 +18,7 @@ const stacks = [
   { ...latest('auditor-eloquent-provider'), name: 'Eloquent', text: 'Without Laravel: standalone Illuminate Database, pivot events included.' },
 ];
 const core = latest('auditor');
+const filament = latest('auditor-filament');
 const mcp = latest('auditor-mcp');
 
 const doctrine = `use DH\\Auditor\\Attribute\\Auditable;
@@ -69,7 +70,7 @@ const features = [
   <div class="home not-content">
     <section class="hero">
       <div>
-        <a class="pill" href={mcp.url}><b>New</b> auditor-mcp {mcp.version.version.replace('.x', '.0')}: ask your AI assistant who changed what →</a>
+        <a class="pill" href={filament.url}><b>New</b> auditor-filament {filament.version.version.replace('.x', '.0')}: the audit log in your Filament panel →</a>
         <h1>The missing <span class="grad">audit log</span><br />for PHP applications.</h1>
         <p class="sub">
           Record every insert, update and delete of your Doctrine entities or Eloquent models, who made it and from
@@ -118,6 +119,11 @@ const features = [
         <PackageIcon id="auditor" size="2.75rem" />
         <span><b>auditor</b> <span class="ver">{core.version.version}</span> · the provider-agnostic core: attributes, entries, histories, reader contract. Build your own provider on it.</span>
         <span class="go">Core docs →</span>
+      </a>
+      <a class="core" href={filament.url}>
+        <PackageIcon id="auditor-filament" size="2.75rem" />
+        <span><b>auditor-filament</b> <span class="ver">{filament.version.version}</span> · the Filament plugin of auditor-laravel: the viewer inside a panel, the history of a record on its page or in a slide-over.</span>
+        <span class="go">Filament docs →</span>
       </a>
       <a class="core" href={mcp.url}>
         <PackageIcon id="auditor-mcp" size="2.75rem" />

@@ -27,7 +27,11 @@ jobs:
     outputs:
       changed: ${{ steps.resolve.outputs.changed }}
     steps:
+      # The tip of master, not the commit of the event: a run that waited for another one would push its lock from a
+      # stale commit, and be rejected.
       - uses: actions/checkout@v7
+        with:
+          ref: master
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
