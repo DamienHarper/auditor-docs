@@ -1,0 +1,16 @@
+version: 2
+updates:
+  # Actions are pinned to a commit SHA, with the version in a comment: Dependabot updates both. A compromised release is
+  # usually found within days. GitHub raises no alert for an action pinned to a SHA, so a security fix comes with these
+  # updates too: when one is announced, update the pin by hand without waiting.
+  # No npm entry: Dependabot opens the security updates of the npm packages without one.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns:
+          - "*"
