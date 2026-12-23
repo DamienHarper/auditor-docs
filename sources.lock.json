@@ -42,8 +42,8 @@
     "auditor-filament": [
       {
         "version": "1.x",
-        "tag": "1.0.0",
-        "sha": "e9968f623b732d53810de3d8b11182941c47b3ca"
+        "tag": "1.0.1",
+        "sha": "b0af16f6d1578c53f098fe9d04fb1e14da31260d"
       }
     ],
     "auditor-mcp": [
@@ -77,7 +77,7 @@
     "auditor": "62bb7d841016",
     "auditor-bundle": "c7fdd43315ff",
     "auditor-laravel": "3f0fb2500e4c",
-    "auditor-filament": "ee4682794c28",
+    "auditor-filament": "bb34600d6789",
     "auditor-mcp": "8feaa8978a3e",
     "auditor-doctrine-provider": "266c530f2618",
     "auditor-eloquent-provider": "f46febce54d0"
