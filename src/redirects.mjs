@@ -22,11 +22,13 @@ const couscous = {
   '/docs/auditor-bundle/customization/security-provider.html': '/auditor-bundle/customization/security-provider',
   '/docs/auditor-bundle/customization/user-provider.html': '/auditor-bundle/customization/user-provider',
   '/docs/auditor-bundle/usage/viewer.html': '/auditor-bundle/viewer',
-  '/docs/auditor-bundle/usage/querying.html': '/auditor-bundle',
-  '/docs/auditor-bundle/usage/events.html': '/auditor-bundle',
-  '/docs/auditor-bundle/usage/enabling-disabling-at-runtime.html': '/auditor-bundle',
-  '/docs/auditor-bundle/usage/maintenance.html': '/auditor-bundle',
-  '/docs/auditor-bundle/usage/schema-manipulation.html': '/auditor-bundle',
+  '/docs/auditor-bundle/usage/querying.html': '/auditor-doctrine-provider/querying',
+  // The page that shows how to listen to LifecycleEvent in a Symfony application.
+  '/docs/auditor-bundle/usage/events.html': '/auditor-bundle/customization/extra-data',
+  // Its section "Enabling/Disabling at Runtime": disableAuditFor() and enableAuditFor().
+  '/docs/auditor-bundle/usage/enabling-disabling-at-runtime.html': '/auditor-doctrine-provider/providers/doctrine/attributes',
+  '/docs/auditor-bundle/usage/maintenance.html': '/auditor-bundle/maintenance/retention',
+  '/docs/auditor-bundle/usage/schema-manipulation.html': '/auditor-doctrine-provider/providers/doctrine/schema',
 };
 
 // Each Couscous URL also existed without ".html" (and "index" for the entry pages).
