@@ -31,6 +31,7 @@ const sidebar = packages.flatMap((pkg) =>
 /**
  * Redirect pages for the URLs of the former sites (Couscous, then Docusaurus) and the moved pages: GitHub Pages has
  * no server-side redirects, so each old URL gets a small HTML page (meta refresh + canonical).
+ * No noindex on them: search engines follow an instant meta refresh as a permanent redirect, noindex contradicts it.
  * @returns {import('astro').AstroIntegration}
  */
 function redirectPages() {
@@ -42,7 +43,7 @@ function redirectPages() {
         for (const [from, to] of Object.entries(redirects)) {
           const target = `${BASE}${to}`;
           const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Redirecting…</title>` +
-            `<link rel="canonical" href="${SITE}${target}"><meta name="robots" content="noindex">` +
+            `<link rel="canonical" href="${SITE}${target}">` +
             `<meta http-equiv="refresh" content="0; url=${target}"></head>` +
             `<body><a href="${target}">${target}</a></body></html>`;
           // /docs/x.html is served from docs/x.html; /docs/x and /docs/x/ from docs/x.html and docs/x/index.html.
