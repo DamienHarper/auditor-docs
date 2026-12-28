@@ -2,6 +2,10 @@
 title: "Upgrading"
 ---
 
+> [!TIP]
+> **On Symfony 7.4 (LTS)?** You can leave 3.x without moving to Symfony 8: auditor 5.4 and later support Symfony 7.4. With
+> auditor-bundle, see [From 6.x on Symfony 7.4](https://damienharper.github.io/auditor-docs/auditor-bundle/upgrade/symfony-7-4).
+
 Jump to the [Upgrading from a previous version](upgrading.html#upgrading-from-a-previous-version) section 
 if you're not upgrading from `DoctrineAuditBundle`
 

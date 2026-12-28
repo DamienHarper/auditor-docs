@@ -3,6 +3,10 @@ title: "Upgrading"
 ---
 
 
+> [!TIP]
+> **On Symfony 7.4 (LTS)?** You can leave 6.x without moving to Symfony 8: auditor-bundle 8.5 and later support Symfony 7.4,
+> and convert the audit tables of 6.x. See [From 6.x on Symfony 7.4](https://damienharper.github.io/auditor-docs/auditor-bundle/upgrade/symfony-7-4).
+
 Jump to the [Upgrading from a previous version](upgrading.html#upgrading-from-a-previous-version) section 
 if you're not upgrading from `DoctrineAuditBundle`
 
