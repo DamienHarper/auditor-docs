@@ -19,8 +19,8 @@
     "auditor-bundle": [
       {
         "version": "8.x",
-        "tag": "8.5.0",
-        "sha": "d7a58907a2b30c3bd98cc9a94341db61eb393965"
+        "tag": "8.5.1",
+        "sha": "a808efb3f0bd06aacc3b271e4566c0a1d5bd984e"
       },
       {
         "version": "7.x",
@@ -68,18 +68,18 @@
     "auditor-eloquent-provider": [
       {
         "version": "1.x",
-        "tag": "1.4.0",
-        "sha": "782bc5def62ec1292c7303c8a1cd00955810fde6"
+        "tag": "1.4.1",
+        "sha": "c0295c7ec38b08859f70aa7ff2d74cc8712f3515"
       }
     ]
   },
   "releases": {
     "auditor": "cb7e1f043603",
-    "auditor-bundle": "1654b9e9e65d",
+    "auditor-bundle": "48ad60a2e4ad",
     "auditor-laravel": "c20794a70210",
     "auditor-filament": "bb34600d6789",
     "auditor-mcp": "35137850be61",
     "auditor-doctrine-provider": "a2bca6c69887",
-    "auditor-eloquent-provider": "53cd0ecd1adc"
+    "auditor-eloquent-provider": "b768c5336503"
   }
 }
